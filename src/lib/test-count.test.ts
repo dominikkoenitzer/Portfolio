@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { PROJECTS, countInTarball } from "../../api/test-count.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import handler, { PROJECTS, countInTarball } from "../../api/test-count.js";
 
 // Built with web APIs only: this file is checked against the app's browser
 // types, which have no Node globals.
@@ -82,4 +82,35 @@ describe("countInTarball", () => {
     );
     expect(countInTarball(tar, include, marker)).toEqual({ count: 2, files: 2 });
   });
+});
+
+describe("test-count handler", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each(["constructor", "__proto__"])(
+    "answers 404 for %s without asking GitHub",
+    async (project) => {
+      const fetch = vi.fn();
+      vi.stubGlobal("fetch", fetch);
+      const sent = { status: 0 };
+      const res = {
+        setHeader() {},
+        status(code: number) {
+          sent.status = code;
+          return res;
+        },
+        json() {
+          return res;
+        },
+        end() {
+          return res;
+        },
+      };
+      await handler({ method: "GET", query: { project } }, res);
+      expect(sent.status).toBe(404);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 });

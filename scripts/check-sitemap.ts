@@ -57,10 +57,10 @@ const expected = new Set<string>([
 ]);
 
 const sitemap = readFileSync("public/sitemap.xml", "utf8");
-const escaped = BASE.replace(/[.]/g, "\\.");
+// Taken as written: a trailing slash redirects (trailingSlash: false) and another origin is not this site.
 const actual = new Set<string>(
-  [...sitemap.matchAll(new RegExp(`<loc>${escaped}(/[^<]*)</loc>`, "g"))].map(
-    (m) => norm(m[1])
+  [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) =>
+    m[1].startsWith(`${BASE}/`) ? m[1].slice(BASE.length) : m[1]
   )
 );
 

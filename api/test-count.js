@@ -94,7 +94,9 @@ export default async function handler(req, res) {
   const requested = Array.isArray(req.query?.project)
     ? req.query.project[0]
     : req.query?.project || "";
-  const project = PROJECTS[String(requested).toLowerCase()];
+  const name = String(requested).toLowerCase();
+  // Own keys only: "constructor" or "__proto__" would otherwise pass as a project.
+  const project = Object.hasOwn(PROJECTS, name) ? PROJECTS[name] : undefined;
   if (!project) return res.status(404).json({ error: "Unknown project" });
 
   // The repositories are public, so the token only lifts the rate limit.
