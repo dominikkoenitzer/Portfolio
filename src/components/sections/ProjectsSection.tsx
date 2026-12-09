@@ -30,6 +30,7 @@ import { REVEAL, SPRING_FLUID, stagger } from "@/lib/motion";
 import { techChipText } from "@/lib/tech-chip";
 import { translations } from "@/lib/translations";
 import { fillTemplate } from "@/lib/fill-template";
+import { normalizeText } from "@/lib/search";
 import { SectionHeading } from "../layout/SectionHeading";
 import { PrivateSource } from "./PrivateSource";
 
@@ -215,24 +216,22 @@ export function ProjectsSection() {
     );
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeText(query.trim());
     const list = projects.filter((project) => {
       if (type !== "all" && (type === "desktop") !== isDesktopApp(project)) {
         return false;
       }
       if (tech && !project.stack.includes(tech)) return false;
       if (!q) return true;
-      return [
+      const text = [
         project.title,
         project.tagline,
         project.description,
         project.year,
         project.dateLabel,
         ...project.tags,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
+      ].join(" ");
+      return normalizeText(text).includes(q);
     });
     // The base array is ordered by repo creation date, oldest first.
     if (sort === "newest") return [...list].reverse();
