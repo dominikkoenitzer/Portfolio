@@ -108,18 +108,19 @@ export const AnimatedRoutes = () => {
                 </div>
               }
             >
+              {/* Case-sensitive like the host, which has no file for /About and answers 404. */}
               <Routes location={location}>
-                <Route element={<Home />} path="/" />
-                <Route element={<About />} path="/about" />
-                <Route element={<Experience />} path="/experience" />
-                <Route element={<Skills />} path="/skills" />
-                <Route element={<Projects />} path="/projects" />
-                <Route element={<ProjectDetails />} path="/projects/:projectSlug" />
-                <Route element={<Services />} path="/services" />
-                <Route element={<Contact />} path="/contact" />
-                <Route element={<Donate />} path="/donate" />
-                <Route element={<Privacy />} path="/privacy" />
-                <Route element={<Diagnostics />} path="/diag" />
+                <Route caseSensitive element={<Home />} path="/" />
+                <Route caseSensitive element={<About />} path="/about" />
+                <Route caseSensitive element={<Experience />} path="/experience" />
+                <Route caseSensitive element={<Skills />} path="/skills" />
+                <Route caseSensitive element={<Projects />} path="/projects" />
+                <Route caseSensitive element={<ProjectDetails />} path="/projects/:projectSlug" />
+                <Route caseSensitive element={<Services />} path="/services" />
+                <Route caseSensitive element={<Contact />} path="/contact" />
+                <Route caseSensitive element={<Donate />} path="/donate" />
+                <Route caseSensitive element={<Privacy />} path="/privacy" />
+                <Route caseSensitive element={<Diagnostics />} path="/diag" />
                 <Route element={<NotFound />} path="*" />
               </Routes>
               <RouteReady onReady={handleRouteReady} path={location.pathname} />

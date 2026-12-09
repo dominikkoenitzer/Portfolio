@@ -11,7 +11,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,6 +28,13 @@ if (process.argv[2] === "--check") {
   if (bad.length) {
     console.error(`vendored diag files changed by hand: ${bad.map(([n]) => n).join(", ")}`);
     console.error("  Sync them again with scripts/sync-diag.mjs instead.");
+    process.exit(1);
+  }
+  // A sync copies only .js files, so any other .js file here was added by hand or dropped upstream.
+  const unlisted = readdirSync(target).filter((n) => n.endsWith(".js") && !Object.hasOwn(manifest.files, n));
+  if (unlisted.length) {
+    console.error(`vendored diag files not in upstream.json: ${unlisted.join(", ")}`);
+    console.error("  Remove them, or sync again with scripts/sync-diag.mjs.");
     process.exit(1);
   }
   console.log(`diag client matches upstream ${manifest.commit.slice(0, 7)} (${Object.keys(manifest.files).length} files)`);
@@ -48,6 +55,10 @@ const names = git("ls-tree", "--name-only", "HEAD", "src/client/")
   .map((n) => n.slice("src/client/".length));
 
 mkdirSync(target, { recursive: true });
+// A .js file upstream no longer has goes too; --check fails on any it finds.
+for (const name of readdirSync(target)) {
+  if (name.endsWith(".js") && !names.includes(name)) rmSync(join(target, name));
+}
 const files = {};
 for (const name of names) {
   const content = git("show", `HEAD:src/client/${name}`);
