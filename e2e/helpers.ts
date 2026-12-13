@@ -7,14 +7,18 @@ import type { Page } from "@playwright/test";
  */
 export function watchErrors(page: Page, { notFound = false } = {}) {
   const errors: string[] = [];
+  const documents = new Set<string>();
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents.add(request.url());
+  });
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
-    // On the 404 page Chromium reports the document's own 404 status.
+    // On the 404 page the browser reports the document's own 404 status; WebKit does so before page.url() changes.
     if (
       notFound &&
       message.text().startsWith("Failed to load resource") &&
-      message.location().url === page.url()
+      documents.has(message.location().url)
     ) {
       return;
     }
