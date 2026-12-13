@@ -126,10 +126,17 @@ function body(file, type, accept) {
   return { data: compressed.get(key), encoding };
 }
 
+// WebKit can lose a navigation whose response swaps its process for Cross-Origin-Opener-Policy (WebKit bug 325840).
+const isWebKit = (ua) => /AppleWebKit/.test(ua) && !/Chrome\//.test(ua);
+
 function send(req, res, status, file, pathname) {
+  const skipCoop = isWebKit(String(req.headers["user-agent"] ?? ""));
   for (const rule of headerRules) {
     if (rule.match.test(pathname)) {
-      for (const { key, value } of rule.headers) res.setHeader(key, value);
+      for (const { key, value } of rule.headers) {
+        if (skipCoop && key === "Cross-Origin-Opener-Policy") continue;
+        res.setHeader(key, value);
+      }
     }
   }
   const type = TYPES[extname(file)] ?? "application/octet-stream";
