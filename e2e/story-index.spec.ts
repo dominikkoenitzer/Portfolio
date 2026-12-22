@@ -33,7 +33,7 @@ test.describe("a project's contents by keyboard", () => {
 test.describe("the privacy contents by keyboard", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("Tab after a jump reaches the link in that section", async ({ page }) => {
+  test("Tab after a jump reaches the link in that section", async ({ page, browserName }) => {
     await page.goto("/privacy");
     await page.waitForLoadState("networkidle");
     const contents = page.getByRole("navigation", { name: "On this page" });
@@ -45,6 +45,9 @@ test.describe("the privacy contents by keyboard", () => {
       .toBeLessThan(200);
     await expect(section).toBeFocused();
     await expect(section).toHaveCSS("outline-style", "none");
+    // WebKit, like Safari out of the box, moves Tab between form controls only
+    // and never to a link, so the Tab step is walked in the other two.
+    if (browserName === "webkit") return;
     await page.keyboard.press("Tab");
     await expect(section.getByRole("link")).toBeFocused();
   });
