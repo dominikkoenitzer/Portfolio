@@ -31,7 +31,7 @@ bun run dev     # dev server on http://localhost:1000
 
 Before pushing, run `bun run typecheck`, `bun run lint`, `bun run test` and
 `bun run build`. CI runs those four, the two SEO guards and `bun run check:diag`
-on every push to `main` and every PR.
+on every push to `main`, every PR, on a schedule and when started by hand.
 The tests are vitest in a node environment with no DOM, so they cover pure
 modules and components rendered to static markup only; anything else a
 component does has to be checked in a browser, by hand or with the Playwright

@@ -10,11 +10,24 @@ const read = (file: string) => readFileSync(join(root, file), "utf8");
 const scripts: Record<string, string> = JSON.parse(read("package.json")).scripts;
 const docs = ["README.md", "CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md"];
 
-/** The `bun run` steps of the verify job, the gates every push and pull request must pass. */
+/** The `bun run` steps of the verify job, the gates every run of CI must pass. */
 const verifySteps = () => {
   const ci = read(".github/workflows/ci.yml");
   const job = ci.slice(ci.indexOf("\n  verify:"), ci.indexOf("\n  build:"));
   return [...job.matchAll(/run: bun run (\S+)/g)].map((m) => m[1]);
+};
+
+/** The events under `on:` in ci.yml, with the words a document uses for each. */
+const TRIGGER_WORDS: Record<string, string> = {
+  push: "push to `main`",
+  pull_request: "PR",
+  schedule: "on a schedule",
+  workflow_dispatch: "by hand",
+};
+const triggers = () => {
+  const ci = read(".github/workflows/ci.yml");
+  const on = ci.slice(ci.indexOf("\non:\n"), ci.search(/\n(?!on:)\w[\w-]*:/));
+  return [...on.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
 };
 
 describe("the documents and the code", () => {
@@ -45,6 +58,22 @@ describe("the documents and the code", () => {
     const steps = verifySteps();
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) expect(doc.includes(`\`${step}\``) || doc.includes(`\`bun run ${step}\``), step).toBe(true);
+  });
+
+  it.each(["README.md", "CONTRIBUTING.md"])("%s names every event that starts CI", (file) => {
+    const sentence = read(file)
+      .replace(/\n> ?/g, "\n")
+      .split(/\n\s*\n/)
+      .find((p) => p.includes("CI runs"))
+      ?.replace(/\s+/g, " ");
+    expect(sentence).toBeDefined();
+    const events = triggers();
+    expect(events.length).toBeGreaterThan(0);
+    for (const event of events) {
+      expect(TRIGGER_WORDS[event], `no words for ${event}`).toBeDefined();
+      expect(sentence, event).toContain(TRIGGER_WORDS[event]);
+    }
+    expect(read(".github/workflows/ci.yml")).toMatch(/push:\n\s+branches: \[main\]/);
   });
 
   it(".env.example lists every variable the API functions read", () => {
