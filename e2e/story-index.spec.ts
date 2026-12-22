@@ -17,6 +17,9 @@ test.describe("a project's contents by keyboard", () => {
     await expect
       .poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
       .toBeLessThan(200);
+    // Focus is on the section itself, without the ring a keyboard focus would draw around it.
+    await expect(section).toBeFocused();
+    await expect(section).toHaveCSS("outline-style", "none");
     await page.keyboard.press("Tab");
     const after = await section.evaluate(
       (el) =>
@@ -40,6 +43,8 @@ test.describe("the privacy contents by keyboard", () => {
     await expect
       .poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
       .toBeLessThan(200);
+    await expect(section).toBeFocused();
+    await expect(section).toHaveCSS("outline-style", "none");
     await page.keyboard.press("Tab");
     await expect(section.getByRole("link")).toBeFocused();
   });
