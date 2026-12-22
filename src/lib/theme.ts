@@ -66,7 +66,12 @@ export const setTheme = (theme: Theme) => {
     apply(theme);
     return;
   }
-  document.startViewTransition(() => flushSync(() => apply(theme)));
+  const transition = document.startViewTransition(() =>
+    flushSync(() => apply(theme)),
+  );
+  // A switch cut short by a reload or the next switch rejects these with nothing listening; the theme is set either way.
+  transition.ready.catch(() => {});
+  transition.finished.catch(() => {});
 };
 
 let watching = false;
