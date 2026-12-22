@@ -28,11 +28,12 @@ import { dirname, join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const TRANSIENT = join(tmpdir(), "resvg", "node_modules");
+// The temp folder first: under bun a bare name with no node_modules resolves from bun's global cache instead.
 const transient = <T>(name: string, ...segments: string[]): T => {
   try {
-    return require(name) as T;
-  } catch {
     return require(join(TRANSIENT, ...segments)) as T;
+  } catch {
+    return require(name) as T;
   }
 };
 const { Resvg } = transient<typeof import("@resvg/resvg-js")>("@resvg/resvg-js", "@resvg", "resvg-js");
