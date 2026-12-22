@@ -57,10 +57,13 @@ describe("rememberOffset / recallOffset", () => {
   it("keeps an entry alive when it is re-written", () => {
     rememberOffset("keep", 42);
     for (let i = 0; i < 49; i += 1) {
-      rememberOffset(`k${i}`, i);
-      rememberOffset("keep", 42);
+      rememberOffset(`k${i}`, i + 1);
     }
-    expect(recallOffset("keep")).toBe(42);
+    rememberOffset("keep", 43);
+    // One past the cap: the oldest entry is now k0, not keep.
+    rememberOffset("new", 1);
+    expect(recallOffset("keep")).toBe(43);
+    expect(recallOffset("k0")).toBe(0);
   });
 });
 

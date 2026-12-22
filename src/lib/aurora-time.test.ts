@@ -49,4 +49,9 @@ describe("warmStops", () => {
     expect(warm).not.toEqual(day);
     expect(warmStops(day, 5, false)).toEqual(warm);
   });
+
+  it("leans each stop 14% of the way to the low sun of its theme", () => {
+    expect(warmStops(auroraStops(12, false), 1, false)).toEqual(["#8a6999", "#93ac78", "#ca8f95"]);
+    expect(warmStops(auroraStops(12, true), 1, true)).toEqual(["#7c47b3", "#8ea939", "#c96682"]);
+  });
 });
