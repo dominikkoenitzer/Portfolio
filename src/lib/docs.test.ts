@@ -30,6 +30,12 @@ const triggers = () => {
   return [...on.matchAll(/^ {2}(\w+):/gm)].map((m) => m[1]);
 };
 
+/** The names in the LOCAL_API_ROUTES list of vite.config.ts. */
+const localApiRoutes = () => {
+  const list = read("vite.config.ts").match(/const LOCAL_API_ROUTES = \[([\s\S]*?)\] as const;/)?.[1];
+  return [...(list ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+};
+
 describe("the documents and the code", () => {
   it.each(docs)("%s only names scripts package.json has", (file) => {
     const named = [...read(file).matchAll(/bun run ([\w:-]+)/g)].map((m) => m[1]);
@@ -86,5 +92,20 @@ describe("the documents and the code", () => {
     names.delete("VERCEL_ENV");
     expect(names.size).toBeGreaterThan(0);
     for (const name of names) expect(example, name).toMatch(new RegExp(`^${name}=`, "m"));
+  });
+});
+
+describe("the configuration still matches the code", () => {
+  it("names a Tailwind config in components.json only if that file is there", () => {
+    const config = JSON.parse(read("components.json")).tailwind?.config as string;
+    if (!config) return;
+    expect(existsSync(join(root, config)), `components.json names ${config}`).toBe(true);
+  });
+
+  it("serves every handler in api/ from the local dev and preview server", () => {
+    const handlers = readdirSync(join(root, "api"))
+      .filter((name: string) => name.endsWith(".js") && !name.startsWith("_"))
+      .map((name: string) => name.replace(/\.js$/, ""));
+    expect([...handlers].sort()).toEqual([...localApiRoutes()].sort());
   });
 });

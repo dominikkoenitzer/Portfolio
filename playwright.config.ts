@@ -4,7 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Browser gate over the built site: every route in Chromium, Firefox and
  * WebKit, served from `dist` by scripts/serve-dist.mjs with the production
- * headers. Run `bun run build` first, then `bun run test:e2e`.
+ * headers. Install the browsers once with `npx playwright install`, run
+ * `bun run build`, then `bun run test:e2e`.
  *
  * Visual baselines are rendered on the Linux runner only (see
  * e2e/visual.spec.ts); on any other system that spec is skipped.
