@@ -18,6 +18,7 @@ import { email } from "@/lib/email";
 import { revealOnScroll } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { moveFocusInList } from "@/lib/list-keys";
+import { holdReload, holdsReload } from "@/lib/reload-hold";
 import { DUR, EASE_OUT, REVEAL, SPRING_FLUID, stagger } from "@/lib/motion";
 import { translations } from "@/lib/translations";
 import { timeoutSignal } from "@/lib/timeout-signal";
@@ -345,7 +346,24 @@ export function ContactSection() {
     }
     setInvalid(fields);
   };
+  // A deploy reload waits while a message stands unsent here and while the confirmation shows.
+  const [unsent, setUnsent] = useState(false);
+  const holding = holdsReload(unsent, status);
+  useEffect(() => (holding ? holdReload() : undefined), [holding]);
+  const noteUnsent = () => {
+    const form = formRef.current;
+    if (!form) return;
+    const data = new FormData(form);
+    setUnsent(
+      ["name", "email", "message"].some((field) => {
+        const value = data.get(field);
+        return typeof value === "string" && value.trim() !== "";
+      }),
+    );
+  };
+
   const clearMark = (event: FormEvent<HTMLFormElement>) => {
+    noteUnsent();
     const el = event.target;
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) {
       return;
@@ -453,6 +471,7 @@ export function ContactSection() {
       // confirmation shows. Focus goes to its title, so a screen reader reads
       // "Sent." instead of only the button, and Tab reaches the button next.
       afterSend.current = () => sentRef.current?.focus();
+      setUnsent(false);
       setStatus("sent");
     } catch {
       toast({
@@ -467,6 +486,7 @@ export function ContactSection() {
 
   const reset = () => {
     formRef.current?.reset();
+    setUnsent(false);
     afterSend.current = () => {
       const field = formRef.current?.elements.namedItem("name");
       if (field instanceof HTMLInputElement) field.focus();
