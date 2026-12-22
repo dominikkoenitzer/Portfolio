@@ -52,9 +52,9 @@ const require = createRequire(import.meta.url);
 const TRANSIENT = join(tmpdir(), "resvg", "node_modules");
 const transient = <T>(name: string, ...segments: string[]): T => {
   try {
-    return require(name) as T;
-  } catch {
     return require(join(TRANSIENT, ...segments)) as T;
+  } catch {
+    return require(name) as T;
   }
 };
 const sharp = transient<typeof import("sharp")>("sharp", "sharp");
