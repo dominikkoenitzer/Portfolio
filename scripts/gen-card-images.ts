@@ -32,6 +32,7 @@
  *
  * Each card picture also gets AVIF copies at the card and middle sizes, held to the error of a quality 82 JPEG of that size.
  */
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -50,12 +51,10 @@ import {
 
 const require = createRequire(import.meta.url);
 const TRANSIENT = join(tmpdir(), "resvg", "node_modules");
+// The temp folder first: bun resolves the bare name from its own cache when nothing else has it.
 const transient = <T>(name: string, ...segments: string[]): T => {
-  try {
-    return require(name) as T;
-  } catch {
-    return require(join(TRANSIENT, ...segments)) as T;
-  }
+  const copy = join(TRANSIENT, ...segments);
+  return require(existsSync(copy) ? copy : name) as T;
 };
 const sharp = transient<typeof import("sharp")>("sharp", "sharp");
 
