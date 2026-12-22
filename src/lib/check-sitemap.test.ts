@@ -15,15 +15,15 @@ const base = "https://portfolio-izanagi.vercel.app";
 
 let dir = "";
 
-/** Runs the check in a copy of the files it reads, with `xml` as the sitemap. */
-function check(xml: string) {
+/** Runs the check in a copy of the files it reads, with `xml` as the sitemap and without `leaveOut`. */
+function check(xml: string, leaveOut = "") {
   dir = mkdtempSync(join(tmpdir(), "sitemap-"));
   for (const file of [
     "src/components/AnimatedRoutes.tsx",
     "src/constants/projects/index.ts",
     "public/cv/curriculum-vitae.html",
     "public/cv/lebenslauf.html",
-  ]) {
+  ].filter((f) => f !== leaveOut)) {
     mkdirSync(join(dir, file, ".."), { recursive: true });
     cpSync(join(root, file), join(dir, file));
   }
@@ -48,5 +48,17 @@ describe("check-sitemap", () => {
   it("fails an entry on another origin", () => {
     const extra = `<url><loc>http://portfolio-izanagi.vercel.app/about</loc></url>\n</urlset>`;
     expect(check(sitemap.replace("</urlset>", extra))).toBe(1);
+  });
+
+  it("fails a route missing from the sitemap", () => {
+    expect(check(sitemap.replace(`<loc>${base}/about</loc>`, ""))).toBe(1);
+  });
+
+  it("fails a project missing from the sitemap", () => {
+    expect(check(sitemap.replace(`<loc>${base}/projects/zephyr</loc>`, ""))).toBe(1);
+  });
+
+  it("fails a listed CV file that does not exist", () => {
+    expect(check(sitemap, "public/cv/lebenslauf.html")).toBe(1);
   });
 });
