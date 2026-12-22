@@ -80,7 +80,7 @@ bun run dev     # → http://localhost:1000
 | `src/constants/projects/` | Project data, one module per project |
 | `src/config/seo-data/` | FAQ and process copy (the FAQ feeds the structured data), project page titles |
 | `public/` | Static assets, `og/` social cards, `llms.txt`, `sitemap.xml` |
-| `api/` | Vercel serverless functions (contact form, GitHub contributions, live test counts) |
+| `api/` | Vercel serverless functions (contact form, GitHub contributions, live test counts, latest Remnants release) |
 
 ## Contributing
 
