@@ -162,8 +162,8 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
-    # 12 for the tests plus 13 for the browser and its system libraries, which come from the runner's package mirror.
-    timeout-minutes: 25
+    # 13 for the browser and its system libraries from the runner's package mirror, 12 for the tests, 2 for checkout, install, build download and uploads.
+    timeout-minutes: 27
     strategy:
       fail-fast: false
       matrix:
@@ -213,6 +213,7 @@ jobs:
         run: npx playwright install-deps ${{ matrix.browser }}
 
       - name: Browser tests
+        timeout-minutes: 12
         if: ${{ !inputs.update_snapshots }}
         env:
           SHEET_DIR: sheet
