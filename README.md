@@ -79,7 +79,7 @@ bun run dev     # → http://localhost:1000
 | `src/components/seo/` | `<SEO>` component → meta tags + JSON-LD |
 | `src/lib/translations/` | Hand-rolled i18n, one module per language |
 | `src/constants/projects/` | Project data, one module per project |
-| `src/config/seo-data/` | FAQ and process copy (the FAQ feeds the structured data), project page titles |
+| `src/config/seo-data/` | FAQ and process copy (the FAQ feeds the structured data), project page titles and descriptions |
 | `public/` | Static assets, `og/` social cards, `llms.txt`, `sitemap.xml` |
 | `api/` | Vercel serverless functions (contact form, GitHub contributions, live test counts, latest Remnants release) |
 

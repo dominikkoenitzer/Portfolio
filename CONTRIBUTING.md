@@ -35,8 +35,9 @@ on every push to `main`, every PR, on a schedule and when started by hand.
 The tests are vitest in a node environment with no DOM, so they cover pure
 modules and components rendered to static markup only; anything else a
 component does has to be checked in a browser, by hand or with the Playwright
-tests in `e2e/` (`bun run build`, then `bun run test:e2e`). There is no formatter, so match the surrounding code style:
-2-space indentation, as described in `.editorconfig`.
+tests in `e2e/` (`bun run build`, then `bun run test:e2e`). There is no
+formatter, so match the surrounding code style: 2-space indentation, as
+described in `.editorconfig`.
 
 ## Conventions
 
