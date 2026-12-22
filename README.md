@@ -73,7 +73,7 @@ bun run dev     # → http://localhost:1000
 
 | Path | What |
 | --- | --- |
-| `src/pages/` | Route pages (default exports, lazy-loaded) |
+| `src/pages/` | Route pages (default exports, lazy-loaded except Home) |
 | `src/components/` | UI components (named exports via barrels) |
 | `src/components/seo/` | `<SEO>` component → meta tags + JSON-LD |
 | `src/lib/translations/` | Hand-rolled i18n, one module per language |
