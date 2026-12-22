@@ -26,3 +26,21 @@ test.describe("a project's contents by keyboard", () => {
     expect(after, "focus after Tab sits in or after the section").toBe(true);
   });
 });
+
+test.describe("the privacy contents by keyboard", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("Tab after a jump reaches the link in that section", async ({ page }) => {
+    await page.goto("/privacy");
+    await page.waitForLoadState("networkidle");
+    const contents = page.getByRole("navigation", { name: "On this page" });
+    await contents.getByRole("link", { name: /Your Rights/ }).focus();
+    await page.keyboard.press("Enter");
+    const section = page.locator("section#your-rights");
+    await expect
+      .poll(() => section.evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+      .toBeLessThan(200);
+    await page.keyboard.press("Tab");
+    await expect(section.getByRole("link")).toBeFocused();
+  });
+});
