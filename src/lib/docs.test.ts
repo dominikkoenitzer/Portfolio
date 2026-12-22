@@ -69,9 +69,9 @@ describe("the documents and the code", () => {
     expect(sentence).toBeDefined();
     const events = triggers();
     expect(events.length).toBeGreaterThan(0);
-    for (const event of events) {
-      expect(TRIGGER_WORDS[event], `no words for ${event}`).toBeDefined();
-      expect(sentence, event).toContain(TRIGGER_WORDS[event]);
+    for (const event of events) expect(TRIGGER_WORDS[event], `no words for ${event}`).toBeDefined();
+    for (const [event, words] of Object.entries(TRIGGER_WORDS)) {
+      expect(sentence?.includes(words), event).toBe(events.includes(event));
     }
     expect(read(".github/workflows/ci.yml")).toMatch(/push:\n\s+branches: \[main\]/);
   });
