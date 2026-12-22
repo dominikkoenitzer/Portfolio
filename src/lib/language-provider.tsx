@@ -11,6 +11,7 @@ import {
   type LanguageContextValue,
 } from "@/lib/language-context";
 import { type Language, SUPPORTED_LANGUAGE_CODES } from "@/config/languages";
+import { reloadWhenFree } from "@/lib/reload-hold";
 import { isTranslationLoaded, loadTranslation } from "@/lib/translations";
 
 const STORAGE_KEY = "preferred-language";
@@ -119,7 +120,7 @@ export function LanguageProvider({
         // exists, and every retry fails the same way. The choice is already
         // stored, so a reload picks the new build up in that language; offline,
         // the page stays as it is and a later switch tries again.
-        if (navigator.onLine) window.location.reload();
+        if (navigator.onLine) reloadWhenFree(() => window.location.reload());
       },
     );
   }, []);
