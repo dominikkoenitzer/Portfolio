@@ -8,6 +8,7 @@
  * outside the repo; only the sized copies land in `public/projects/e/`.
  * Needs `sharp`, kept out of package.json like the other image scripts.
  */
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -15,13 +16,9 @@ import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const TRANSIENT = join(tmpdir(), "resvg", "node_modules");
-const sharp = (() => {
-  try {
-    return require(join(TRANSIENT, "sharp")) as typeof import("sharp");
-  } catch {
-    return require("sharp") as typeof import("sharp");
-  }
-})();
+// The temp folder first: bun resolves the bare name from its own cache when nothing else has it.
+const COPY = join(TRANSIENT, "sharp");
+const sharp = require(existsSync(COPY) ? COPY : "sharp") as typeof import("sharp");
 
 /** Must match the widths `StillFigure` offers in `src/pages/story/kit.tsx`. */
 const WIDTHS = [640, 960, 1280, 1920];

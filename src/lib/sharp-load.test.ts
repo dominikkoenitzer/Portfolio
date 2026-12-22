@@ -39,18 +39,25 @@ export const PORTFOLIO_PROJECTS = [{ slug: "a", image: "/projects/a.jpg", imageW
 
 let dir = "";
 
-/** Runs a copy of `script` under bun with a stalling sharp on the bare name and a working one in the temp folder. */
-function run(script: string, ...args: string[]) {
+const BARE = "node_modules/sharp";
+const TEMP = "tmp/resvg/node_modules/sharp";
+
+/**
+ * Runs a copy of `script` under bun with each sharp in `copies` at its place, by default a stalling sharp on the
+ * bare name and a working one in the temp folder.
+ */
+function start(
+  script: string,
+  args: string[],
+  copies: Record<string, string> = { [BARE]: sharpStandIn(STALLS), [TEMP]: sharpStandIn(WORKS) },
+) {
   dir = mkdtempSync(join(tmpdir(), "sharp-load-"));
   mkdirSync(join(dir, "scripts"));
   cpSync(join(root, "scripts", script), join(dir, "scripts", script));
-  for (const [where, settle] of [
-    ["node_modules/sharp", STALLS],
-    ["tmp/resvg/node_modules/sharp", WORKS],
-  ]) {
+  for (const [where, source] of Object.entries(copies)) {
     mkdirSync(join(dir, where), { recursive: true });
     writeFileSync(join(dir, where, "package.json"), '{ "name": "sharp", "main": "index.js" }');
-    writeFileSync(join(dir, where, "index.js"), sharpStandIn(settle));
+    writeFileSync(join(dir, where, "index.js"), source);
   }
   mkdirSync(join(dir, "src/constants/projects"), { recursive: true });
   writeFileSync(join(dir, "src/constants/projects/index.ts"), PROJECTS);
@@ -62,8 +69,10 @@ function run(script: string, ...args: string[]) {
     // @ts-expect-error As above.
     env: { ...process.env, TMPDIR: join(dir, "tmp") },
     timeout: 10_000,
-  }).status;
+  });
 }
+
+const run = (script: string, ...args: string[]) => start(script, args).status;
 
 afterEach(() => {
   if (dir) rmSync(dir, { recursive: true, force: true });
@@ -85,5 +94,24 @@ describe("image scripts load sharp from the temp folder first", () => {
         expect(existsSync(join(dir, "public/projects/e", `still-${width}.${ext}`))).toBe(true);
       }
     }
+  }, 20_000);
+
+  const SCRIPTS = [
+    ["gen-card-images.ts", [], "public/projects/a-card.jpg"],
+    ["gen-story-stills.ts", ["still=capture.png"], "public/projects/e/still-640.jpg"],
+  ] as const;
+
+  it.each(SCRIPTS)("%s falls back to the bare name when the temp folder holds no sharp", (script, args, output) => {
+    expect(start(script, [...args], { [BARE]: sharpStandIn(WORKS) }).status).toBe(0);
+    expect(existsSync(join(dir, output))).toBe(true);
+  }, 20_000);
+
+  it.each(SCRIPTS)("%s stops with the error of a broken sharp in the temp folder", (script, args) => {
+    const result = start(script, [...args], {
+      [BARE]: sharpStandIn(WORKS),
+      [TEMP]: 'throw new Error("the sharp in the temp folder is broken");',
+    });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("the sharp in the temp folder is broken");
   }, 20_000);
 });
