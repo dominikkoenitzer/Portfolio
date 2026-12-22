@@ -162,7 +162,8 @@ jobs:
   e2e:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # 12 for the tests plus 13 for the browser and its system libraries, which come from the runner's package mirror.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -202,10 +203,12 @@ jobs:
           key: playwright-${{ steps.osrel.outputs.id }}-${{ matrix.browser }}-${{ hashFiles('bun.lock') }}
 
       - name: Install ${{ matrix.browser }}
+        timeout-minutes: 13
         if: steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Install ${{ matrix.browser }}'s system libraries
+        timeout-minutes: 13
         if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps ${{ matrix.browser }}
 
