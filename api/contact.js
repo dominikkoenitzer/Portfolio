@@ -48,7 +48,12 @@ const takeSlot = createCap(CAPS);
 const STORE_DEADLINE_MS = () => Number(process.env.CONTACT_STORE_DEADLINE_MS) || 8000;
 const INTENTS = new Set(["job", "freelance", "collab", "other", "service"]);
 const LANGS = new Set(["en", "de", "fr", "zh"]);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// One @, no empty part in the domain, and no header-splitting, control, format, separator or lone surrogate character.
+const NOT_IN_ADDRESS = String.raw`\s\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}@<>()[\],;:"\\`;
+const EMAIL_RE = new RegExp(
+  `^[^${NOT_IN_ADDRESS}]+@[^.${NOT_IN_ADDRESS}]+(?:\\.[^.${NOT_IN_ADDRESS}]+)*\\.[^.${NOT_IN_ADDRESS}]{2,}$`,
+  "u",
+);
 
 // Slicing by UTF-16 unit can cut an emoji in half at exactly the limit, which
 // leaves a lone surrogate that turns into a replacement character in the mail,
@@ -63,6 +68,13 @@ const clean = (v, max) =>
         .slice(0, max)
         .replace(/[\uD800-\uDBFF]$/, "")
     : "";
+
+// A name, an address and a subject are one line: a line break of any kind or a tab inside becomes a space.
+const oneLine = (v, max) =>
+  clean(typeof v === "string" ? v.replace(/[\r\n\t\u0085\u2028\u2029]+/g, " ") : v, max);
+
+// Characters that show nothing (zero-width, direction marks, fillers, the braille blank): a field of only those is empty.
+const INVISIBLE = /[\s\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
 const clientIp = (req) => {
   const fwd = req.headers?.["x-forwarded-for"];
@@ -292,20 +304,22 @@ export default async function handler(req, res) {
   }
 
   const row = {
-    name: clean(body.name, LIMITS.name),
-    email: clean(body.email, LIMITS.email),
-    subject: clean(body.subject, LIMITS.subject),
+    name: oneLine(body.name, LIMITS.name),
+    email: oneLine(body.email, LIMITS.email),
+    subject: oneLine(body.subject, LIMITS.subject),
     message: clean(body.message, LIMITS.message),
     intent: INTENTS.has(body.intent) ? body.intent : null,
     language: LANGS.has(body.language) ? body.language : null,
     user_agent: clean(req.headers?.["user-agent"], 300) || null,
   };
 
-  const missing = ["name", "email", "subject", "message"].filter((k) => !row[k]);
+  const missing = ["name", "email", "subject", "message"].filter((k) => !row[k].replace(INVISIBLE, ""));
   if (missing.length) {
     return res.status(400).json({ error: "Missing fields", fields: missing });
   }
-  if (!EMAIL_RE.test(row.email)) {
+  // Measured as sent, before anything is cut or taken out of it, so a longer address is refused and not turned into another one.
+  const emailLength = typeof body.email === "string" ? body.email.trim().length : 0;
+  if (emailLength > LIMITS.email || !EMAIL_RE.test(row.email)) {
     return res.status(400).json({ error: "Invalid email", fields: ["email"] });
   }
 
