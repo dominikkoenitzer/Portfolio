@@ -17,9 +17,9 @@ const require = createRequire(import.meta.url);
 const TRANSIENT = join(tmpdir(), "resvg", "node_modules");
 const sharp = (() => {
   try {
-    return require("sharp") as typeof import("sharp");
-  } catch {
     return require(join(TRANSIENT, "sharp")) as typeof import("sharp");
+  } catch {
+    return require("sharp") as typeof import("sharp");
   }
 })();
 

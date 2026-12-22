@@ -77,4 +77,13 @@ describe("image scripts load sharp from the temp folder first", () => {
       expect(existsSync(join(dir, "public/projects", file))).toBe(true);
     }
   }, 20_000);
+
+  it("gen-story-stills finishes and writes every size", () => {
+    expect(run("gen-story-stills.ts", "still=capture.png")).toBe(0);
+    for (const width of [640, 960, 1280, 1920]) {
+      for (const ext of ["avif", "webp", "jpg"]) {
+        expect(existsSync(join(dir, "public/projects/e", `still-${width}.${ext}`))).toBe(true);
+      }
+    }
+  }, 20_000);
 });
