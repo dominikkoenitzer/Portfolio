@@ -20,6 +20,7 @@ import { useRoutePrefetch } from "@/hooks/use-route-prefetch";
 import { revealOnScroll } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { projectsBackTarget } from "@/lib/projects-back";
+import { QUIET_FOCUS } from "@/lib/scroll-to-top";
 import {
   createSoftwareApplicationSchema,
   createSoftwareSourceCodeSchema,
@@ -247,6 +248,10 @@ function ProjectStory({ project }: { project: PortfolioProject }) {
     const top = el.getBoundingClientRect().top + window.scrollY - 112;
     if (lenis) lenis.scrollTo(top);
     else window.scrollTo({ top });
+    // Focus follows the jump, so the next Tab continues in that section instead of back at the top.
+    el.tabIndex = -1;
+    el.setAttribute(QUIET_FOCUS, "");
+    el.focus({ preventScroll: true });
   };
 
   // Without a story the page still stands: the tagline as its lead and the

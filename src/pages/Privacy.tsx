@@ -10,6 +10,7 @@ import { revealOnScroll } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { LOCALE_TAG } from "@/lib/locale";
 import { DUR, EASE_OUT, REVEAL, stagger } from "@/lib/motion";
+import { QUIET_FOCUS } from "@/lib/scroll-to-top";
 import { translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 
@@ -323,6 +324,10 @@ const Privacy = () => {
                               window.scrollY -
                               SCROLL_OFFSET,
                           );
+                          // The native jump would have moved the Tab position; focus does it here.
+                          node.tabIndex = -1;
+                          node.setAttribute(QUIET_FOCUS, "");
+                          node.focus({ preventScroll: true });
                         }}
                       >
                         <span

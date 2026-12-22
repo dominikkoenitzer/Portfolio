@@ -759,7 +759,8 @@
   outline-offset: 3px;
 }
 
-/* Back to top hands focus to main, where a ring around the whole page would be noise. */
+/* Back to top hands focus to main, and a contents jump to its section, where a ring
+   around the whole block would be noise. */
 [data-quiet-focus]:focus-visible {
   outline: none;
 }

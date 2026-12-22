@@ -8,7 +8,10 @@ type FocusTarget = {
   removeEventListener: (type: "blur", listener: () => void) => void;
 };
 
-/** index.css drops the focus ring on main while this is set. */
+/**
+ * index.css drops the focus ring while this is set: on main after Back to top,
+ * on a section after a contents jump.
+ */
 export const QUIET_FOCUS = "data-quiet-focus";
 
 function quietFocus(main: FocusTarget): void {
