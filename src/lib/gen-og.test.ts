@@ -28,13 +28,10 @@ function fakes(modules: string, from: string) {
   );
 }
 
-/**
- * Runs a copy of the script under bun with its own temp folder and the fonts
- * already there. `inTemp` and `beside` put fake modules in the temp folder and
- * in a node_modules next to the copy, where the bare name finds them. Returns
- * the home card, which says which of the two was loaded.
- */
-function run({ inTemp, beside }: { inTemp: boolean; beside: boolean }) {
+type Setup = { inTemp: boolean | "broken"; beside: boolean };
+
+/** Runs a copy of the script under bun with its own temp folder, the fonts there and fakes where `setup` puts them. */
+function start({ inTemp, beside }: Setup) {
   dir = mkdtempSync(join(tmpdir(), "gen-og-"));
   const temp = join(dir, "tmp");
   mkdirSync(join(temp, "og-fonts"), { recursive: true });
@@ -42,14 +39,24 @@ function run({ inTemp, beside }: { inTemp: boolean; beside: boolean }) {
     writeFileSync(join(temp, "og-fonts", `${font}.ttf`), "");
   }
   if (inTemp) fakes(join(temp, "resvg/node_modules"), "temp");
+  if (inTemp === "broken") {
+    writeFileSync(
+      join(temp, "resvg/node_modules/@resvg/resvg-js/index.js"),
+      'throw new Error("the resvg in the temp folder is broken");\n',
+    );
+  }
   if (beside) fakes(join(dir, "node_modules"), "bare");
   cpSync(join(root, "scripts/gen-og.ts"), join(dir, "scripts/gen-og.ts"));
-  const { status } = spawnSync("bun", ["scripts/gen-og.ts"], {
+  return spawnSync("bun", ["scripts/gen-og.ts"], {
     cwd: dir,
     env: { ...env, TMPDIR: temp },
     encoding: "utf8",
   });
-  expect(status).toBe(0);
+}
+
+/** Returns the home card, which says whether the temp folder or the bare name was loaded. */
+function run(setup: Setup) {
+  expect(start(setup).status).toBe(0);
   return readFileSync(join(dir, "public/og-image.png"), "utf8");
 }
 
@@ -59,13 +66,18 @@ afterEach(() => {
 });
 
 describe("gen-og", () => {
-  // Under bun a bare name with no node_modules resolves from bun's global
-  // cache, where sharp is a wasm build that never finishes a card.
+  // Under bun a bare name with no node_modules resolves from bun's global cache, where sharp never finishes a card.
   it("loads the modules in the temp folder before the bare name", () => {
     expect(run({ inTemp: true, beside: true })).toBe("temp");
   });
 
   it("loads the modules by bare name when the temp folder has none", () => {
     expect(run({ inTemp: false, beside: true })).toBe("bare");
+  });
+
+  it("stops with the error of a broken module in the temp folder", () => {
+    const result = start({ inTemp: "broken", beside: true });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain("the resvg in the temp folder is broken");
   });
 });
