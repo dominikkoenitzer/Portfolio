@@ -1,5 +1,5 @@
 // @ts-expect-error The app tsconfig has no Node types; vitest runs this file in Node.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 // @ts-expect-error As above.
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -45,5 +45,17 @@ describe("the documents and the code", () => {
     const steps = verifySteps();
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) expect(doc.includes(`\`${step}\``) || doc.includes(`\`bun run ${step}\``), step).toBe(true);
+  });
+
+  it(".env.example lists every variable the API functions read", () => {
+    const example = read(".env.example");
+    const api = readdirSync(join(root, "api"), { recursive: true })
+      .filter((f: string) => f.endsWith(".js"))
+      .map((f: string) => read(join("api", f)))
+      .join("\n");
+    const names = new Set([...api.matchAll(/process\.env\.(\w+)/g)].map((m) => m[1]));
+    names.delete("VERCEL_ENV");
+    expect(names.size).toBeGreaterThan(0);
+    for (const name of names) expect(example, name).toMatch(new RegExp(`^${name}=`, "m"));
   });
 });
