@@ -60,4 +60,14 @@ describe("fitTags", () => {
     expect(fitTags({ ...base, containerWidth: 340, widths })).toBe(5);
     expect(fitTags({ ...base, containerWidth: 700, widths })).toBe(9);
   });
+
+  it("keeps a chip that fills the row to the last pixel on that row", () => {
+    expect(rowsNeeded([100, 100, 100], 316, GAP)).toBe(1);
+    expect(rowsNeeded([100, 100, 100], 310, GAP)).toBe(2);
+  });
+
+  it("keeps every chip but one when the rest and the badge fit", () => {
+    const widths = [100, 100, 100, 100, 100, 150];
+    expect(fitTags({ ...base, widths })).toBe(5);
+  });
 });
