@@ -65,4 +65,13 @@ describe("overlay stack", () => {
     const keypress = new Event("keydown");
     expect(isTopFor(keypress, only)).toBe(true);
   });
+
+  it("ignores a second release of the same overlay", () => {
+    const below = claim();
+    const above = claim();
+    release(above);
+    release(above);
+    expect(depth()).toBe(1);
+    expect(isTop(below)).toBe(true);
+  });
 });
