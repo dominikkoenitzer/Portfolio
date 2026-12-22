@@ -1,0 +1,49 @@
+// @ts-expect-error The app tsconfig has no Node types; vitest runs this file in Node.
+import { existsSync, readFileSync } from "node:fs";
+// @ts-expect-error As above.
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const read = (file: string) => readFileSync(join(root, file), "utf8");
+
+const scripts: Record<string, string> = JSON.parse(read("package.json")).scripts;
+const docs = ["README.md", "CONTRIBUTING.md", ".github/PULL_REQUEST_TEMPLATE.md"];
+
+/** The `bun run` steps of the verify job, the gates every push and pull request must pass. */
+const verifySteps = () => {
+  const ci = read(".github/workflows/ci.yml");
+  const job = ci.slice(ci.indexOf("\n  verify:"), ci.indexOf("\n  build:"));
+  return [...job.matchAll(/run: bun run (\S+)/g)].map((m) => m[1]);
+};
+
+describe("the documents and the code", () => {
+  it.each(docs)("%s only names scripts package.json has", (file) => {
+    const named = [...read(file).matchAll(/bun run ([\w:-]+)/g)].map((m) => m[1]);
+    expect(named.length).toBeGreaterThan(0);
+    for (const name of named) expect(Object.keys(scripts)).toContain(name);
+  });
+
+  it.each(docs)("%s gives the port the dev and preview scripts use", (file) => {
+    const port = scripts.dev.match(/--port (\d+)/)?.[1];
+    expect(scripts.preview).toContain(`--port ${port}`);
+    for (const m of read(file).matchAll(/port \**(\d+)|localhost:(\d+)/g)) {
+      expect(m[1] ?? m[2]).toBe(port);
+    }
+  });
+
+  it("every path in the README's project structure exists", () => {
+    const readme = read("README.md");
+    const table = readme.slice(readme.indexOf("## Project structure"), readme.indexOf("## Contributing"));
+    const paths = [...table.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) expect(existsSync(join(root, path)), path).toBe(true);
+  });
+
+  it.each(["README.md", "CONTRIBUTING.md"])("%s names every gate the verify job runs", (file) => {
+    const doc = read(file);
+    const steps = verifySteps();
+    expect(steps.length).toBeGreaterThan(0);
+    for (const step of steps) expect(doc.includes(`\`${step}\``) || doc.includes(`\`bun run ${step}\``), step).toBe(true);
+  });
+});

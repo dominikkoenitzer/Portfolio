@@ -66,8 +66,8 @@ bun run dev     # → http://localhost:1000
 
 > The GitHub-contributions widget reads a `GITHUB_TOKEN` from `.env.local`
 > (server-side only, never bundled into the client). Without one it degrades
-> gracefully. CI runs `typecheck`, `lint`, `test`, both SEO guards and `build`
-> on every push and PR.
+> gracefully. CI runs `typecheck`, `lint`, `test`, both SEO guards, `check:diag`
+> and `build` on every push and PR.
 
 ## Project structure
 

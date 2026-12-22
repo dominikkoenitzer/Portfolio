@@ -30,7 +30,8 @@ bun run dev     # dev server on http://localhost:1000
 | JSON-LD validation | `bun run check:jsonld` |
 
 Before pushing, run `bun run typecheck`, `bun run lint`, `bun run test` and
-`bun run build`. CI runs those four plus the two SEO guards on every push/PR.
+`bun run build`. CI runs those four, the two SEO guards and `bun run check:diag`
+on every push/PR.
 The tests are vitest in a node environment with no DOM, so they cover pure
 modules only; anything that changes what a component renders has to be checked
 in a browser. There is no formatter, so match the surrounding code style:
