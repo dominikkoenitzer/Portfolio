@@ -14,6 +14,7 @@ const LOCAL_API_ROUTES = [
   "github-contributions",
   "contact",
   "test-count",
+  "remnants-latest",
 ] as const;
 
 /** Server-side secrets copied from `.env.local` into the handlers' environment. */
@@ -45,8 +46,8 @@ const readJsonBody = (req: import("node:http").IncomingMessage) =>
 
 /**
  * Runs the real `api/*.js` serverless handlers in-process for local `vite dev`
- * AND `vite preview`, so the contributions widget and the contact form work
- * without `vercel dev`. The secrets are read server-side from the environment
+ * AND `vite preview`, so everything in `LOCAL_API_ROUTES` above works without
+ * `vercel dev`. The secrets are read server-side from the environment
  * (`.env.local`) and used only here: they are never exposed to the client
  * bundle. On Vercel the platform serves the functions itself; this plugin is
  * dev/preview only (the hooks don't run during `vite build`).
