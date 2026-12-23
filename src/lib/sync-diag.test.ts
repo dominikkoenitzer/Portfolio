@@ -1,7 +1,7 @@
 // @ts-expect-error The app tsconfig has no Node types; vitest runs this file in Node.
 import { execFileSync, spawnSync } from "node:child_process";
 // @ts-expect-error As above.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 // @ts-expect-error As above.
 import { tmpdir } from "node:os";
 // @ts-expect-error As above.
@@ -59,5 +59,11 @@ describe("sync-diag --check", () => {
     expect(sync()).toBe(0);
     expect(existsSync(join(dir, "src/vendor/diag/dropped.js"))).toBe(false);
     expect(check()).toBe(0);
+  });
+
+  it("fails a vendored file changed by hand", () => {
+    const file = join(copy(), "src/vendor/diag/report.js");
+    writeFileSync(file, `${readFileSync(file, "utf8")}// local edit\n`);
+    expect(check()).toBe(1);
   });
 });

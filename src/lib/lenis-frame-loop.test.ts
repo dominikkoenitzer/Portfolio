@@ -196,4 +196,48 @@ describe("runWhileGliding", () => {
     expect(queue.size).toBe(0);
     expect(lenis.scrollTo).toBe(original);
   });
+
+  it("scrolls as the endless loop does on a 120 Hz display", () => {
+    gapOf = () => 1000 / 120;
+    const endless = makeLenis();
+    endlessLoop(endless.lenis);
+    const expected = script(endless.lenis, endless.wrapper);
+
+    queue = new Map();
+    now = 0;
+    frameCount = 0;
+    const onDemand = makeLenis();
+    runWhileGliding(onDemand.lenis);
+    const actual = script(onDemand.lenis, onDemand.wrapper);
+
+    for (let i = 0; i < expected.length; i++) {
+      expect(actual[i]).toBeCloseTo(expected[i], 6);
+    }
+  });
+
+  it("keeps one frame request while a glide is redirected", () => {
+    const { lenis } = makeLenis();
+    runWhileGliding(lenis);
+    lenis.scrollTo(900);
+    frame();
+    lenis.scrollTo(1200);
+    lenis.scrollTo(1500);
+    expect(queue.size).toBe(1);
+  });
+
+  it("does not take the frame interval from a glide in a throttled tab", () => {
+    const FAST = 1000 / 120;
+    // Frames 10 to 19 come a second apart, as in a hidden tab.
+    gapOf = (n) => (n >= 10 && n < 20 ? 1000 : FAST);
+    const { lenis, wrapper } = makeLenis();
+    runWhileGliding(lenis);
+    for (let i = 0; i < 10; i++) frame();
+    lenis.scrollTo(3000);
+    for (let i = 0; i < 20; i++) frame();
+    const start = wrapper.scrollTop;
+    lenis.scrollTo(start - 1000);
+    frame();
+    // One 120 Hz frame of a lerp of 0.085 moves well under a tenth of the way.
+    expect(start - wrapper.scrollTop).toBeLessThan(100);
+  });
 });

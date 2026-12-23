@@ -7,6 +7,7 @@ import {
   createFAQSchema,
   createSpeakableSchema,
   getOgLocale,
+  projectHome,
 } from "./seo-utils";
 
 describe("getOgLocale", () => {
@@ -136,5 +137,16 @@ describe("createSpeakableSchema", () => {
         cssSelector: ["h1", ".lead"],
       },
     });
+  });
+});
+
+describe("projectHome", () => {
+  it("points a project with a download page there before its live link", () => {
+    const project = {
+      slug: "remnants",
+      liveUrl: "https://github.com/dominikkoenitzer/Remnants",
+      downloadPage: "https://github.com/dominikkoenitzer/Remnants/releases/latest",
+    };
+    expect(projectHome(project)).toBe(project.downloadPage);
   });
 });
