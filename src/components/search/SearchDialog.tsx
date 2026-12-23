@@ -228,8 +228,7 @@ export default function SearchDialog({
     const lenis = lenisRef.current;
     const view = wrapper.clientHeight;
     // Lenis caps a glide at the list height it last measured, which lags a
-    // list that just changed. Measuring again ends a running glide, so only
-    // then, and before its destination is read.
+    // list that just changed.
     if (lenis && lenis.limit !== wrapper.scrollHeight - view) lenis.resize();
     const top = row.offsetTop;
     const bottom = top + row.offsetHeight;
