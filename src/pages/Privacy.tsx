@@ -319,6 +319,8 @@ const Privacy = () => {
                           const node = document.getElementById(id);
                           if (!lenis || !node) return;
                           e.preventDefault();
+                          // Lenis caps a glide at the page height it last measured.
+                          lenis.resize();
                           lenis.scrollTo(
                             node.getBoundingClientRect().top +
                               window.scrollY -

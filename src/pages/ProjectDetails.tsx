@@ -246,8 +246,11 @@ function ProjectStory({ project }: { project: PortfolioProject }) {
     const el = document.getElementById(id);
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY - 112;
-    if (lenis) lenis.scrollTo(top);
-    else window.scrollTo({ top });
+    if (lenis) {
+      // Lenis caps a glide at the page height it last measured, which can lag behind the page.
+      lenis.resize();
+      lenis.scrollTo(top);
+    } else window.scrollTo({ top });
     // Focus follows the jump, so the next Tab continues in that section instead of back at the top.
     el.tabIndex = -1;
     el.setAttribute(QUIET_FOCUS, "");
