@@ -430,6 +430,36 @@ test.describe("keyboard", () => {
     await expect(field).toBeFocused();
   });
 
+  test("a jump to the last row right after the list grew brings that row into view", async ({ page }) => {
+    await page.goto("/");
+    await expectRendered(page);
+    await settle(page);
+    await page.locator("header [data-search-trigger]:visible").first().click();
+    const field = page.getByRole("combobox");
+    await expect(field).toBeFocused();
+    const dialog = page.getByRole("dialog", { name: "Site search" });
+    const options = dialog.getByRole("option");
+    await expect(options.first()).toBeVisible();
+    const before = await options.count();
+    // The second key comes well inside the time the list's scroller takes to notice its new height.
+    await page.keyboard.type("e");
+    await page.keyboard.press("ControlOrMeta+ArrowDown");
+    expect(await options.count(), "the letter made the list longer").toBeGreaterThan(before);
+    const last = options.last();
+    await expect(field).toHaveAttribute("aria-activedescendant", (await last.getAttribute("id")) ?? "");
+    const scroller = dialog.locator("[data-lenis-prevent]");
+    await expect
+      .poll(
+        async () => {
+          const row = await last.boundingBox();
+          const view = await scroller.boundingBox();
+          return !!row && !!view && row.y + row.height <= view.y + view.height + 1;
+        },
+        { message: "the last row ends inside the list", timeout: 3000 },
+      )
+      .toBe(true);
+  });
+
   test("the search answers when opened before it has been armed", async ({ page }) => {
     // A saved-data connection never arms the palette, so only the open itself can load it.
     await page.addInitScript(() =>
