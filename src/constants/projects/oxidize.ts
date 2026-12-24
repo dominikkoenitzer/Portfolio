@@ -27,11 +27,11 @@ const VALIDATE_CODE = `fn validate_reg_file(path: &Path, hive: Hive, subpath: &s
 export const oxidize: Record<Language, LocalizedContent> = {
   en: {
     tagline:
-      "A Windows uninstaller that also removes the leftovers, with an undo.",
+      "A Windows uninstaller that also removes the leftovers, with an undo if you turn on backups.",
     description:
-      "A thorough Windows uninstaller written in Rust: it closes what still runs from a program's folders, runs its uninstaller where one is needed, then finds and removes the registry keys, files, services, tasks, firewall rules and PATH entries it left behind, backing each one up first. Ships as a scriptable CLI and a native egui GUI sharing one engine.",
+      "A thorough Windows uninstaller written in Rust: it closes what still runs from a program's folders, runs its uninstaller where one is needed, then finds and removes the registry keys, files, services, tasks, firewall rules and PATH entries it left behind. With backups turned on, each one is saved first. Ships as a scriptable CLI and a native egui GUI sharing one engine.",
     overview:
-      "Windows' built-in uninstall leaves junk behind constantly: orphaned registry keys, leftover files, and empty folders under AppData, ProgramData and Program Files. So I built Oxidize in Rust, straight against the Win32 API. It reads all three uninstall registry views and closes whatever still runs from the program's folders. A program installed for one user alone, with no service, firewall rule or machine-wide file or key, it removes by itself; any other program runs its registered uninstaller first (a synchronous msiexec for MSI products). Then it scans the registry and filesystem for leftovers, labelling each find with a high, medium or low confidence. By default no leftover is deleted without a validated .reg backup and file quarantine, and one command puts a removal back. Two binaries, one engine: oxidize for scripts, oxidize-gui if you would rather click. The Clean up tab also clears temporary files, crash dumps, the Recycle Bin, browser caches and what Windows' own tools can reclaim, and leaves recent files, running browsers and protected folders alone. Its Clean slate button clears the lists Windows keeps of what you opened, such as recent items, jump lists and the Run history; the files themselves stay. Browser history, cookies and a startup manager stay out of scope, because that is how these tools turn into suites.",
+      "Windows' built-in uninstall leaves junk behind constantly: orphaned registry keys, leftover files, and empty folders under AppData, ProgramData and Program Files. So I built Oxidize in Rust, straight against the Win32 API. It reads all three uninstall registry views and closes whatever still runs from the program's folders. A program installed for one user alone, with no service, firewall rule or machine-wide file or key, it removes by itself; any other program runs its registered uninstaller first (a synchronous msiexec for MSI products). Then it scans the registry and filesystem for leftovers, labelling each find with a high, medium or low confidence. Turn on backups and each leftover gets a validated .reg export or a file quarantine first, and one command puts the removal back. Without one, a removal is permanent. Two binaries, one engine: oxidize for scripts, oxidize-gui if you would rather click. The Clean up tab also clears temporary files, crash dumps, the Recycle Bin, browser caches and what Windows' own tools can reclaim, and leaves recent files, running browsers and protected folders alone. Its Clean slate button clears the lists Windows keeps of what you opened, such as recent items, jump lists and the Run history; the files themselves stay. Browser history, cookies and a startup manager stay out of scope, because that is how these tools turn into suites.",
     roleSummary:
       "Just me: the engine, the CLI, the GUI, and the safety net that came before all three.",
     sections: [
@@ -46,8 +46,8 @@ export const oxidize: Record<Language, LocalizedContent> = {
       {
         heading: "Leftovers go through one function",
         body: [
-          "Every leftover Oxidize removes goes through safety::remove_leftovers, the folders of removed programs that Clean up finds included. A dry run stops there and changes nothing. If the backup folder cannot be created, the run aborts instead of carrying on without one; deleting permanently takes an explicit --no-backup. Two things delete elsewhere: the guarded Store-app removal, which Windows itself carries out, and the rest of Clean up. Its temporary files, crash dumps, browser caches and Recycle Bin items are deleted directly, each file checked again right before it goes, and they cannot be put back.",
-          "Each registry key is exported with reg.exe first, and the export is checked before the key may go. Files and folders are moved into the backup with their original path kept, scheduled task definitions are copied, and a manifest records every step. oxidize restore replays that manifest in reverse, and its dry run checks that each quarantined copy is still there before promising to put it back.",
+          "Every leftover Oxidize removes goes through safety::remove_leftovers, the folders of removed programs that Clean up finds included. A dry run stops there and changes nothing. A removal is permanent unless a backup is turned on, with --backup or the checkbox in the window. If that backup's folder cannot be created, the run aborts instead of carrying on without one. Two things delete elsewhere: the guarded Store-app removal, which Windows itself carries out, and the rest of Clean up. Its temporary files, crash dumps, browser caches and Recycle Bin items are deleted directly, each file checked again right before it goes, and they cannot be put back.",
+          "With a backup, each registry key is exported with reg.exe first, and the export is checked before the key may go. Files and folders are moved into the backup with their original path kept, scheduled task definitions are copied, and a manifest records every step. oxidize restore replays that manifest in reverse, and its dry run checks that each quarantined copy is still there before promising to put it back.",
         ],
         code: {
           language: "rust",
@@ -80,17 +80,17 @@ export const oxidize: Record<Language, LocalizedContent> = {
     stats: [
       { value: "2", label: "front-ends, one engine" },
       { value: "3", label: "registry views scanned" },
-      { value: "9", label: "commands" },
-      { value: "328", label: "unit tests" },
+      { value: "10", label: "commands" },
+      { value: "694", label: "tests" },
     ],
   },
   de: {
     tagline:
-      "Ein Windows-Deinstallierer, der auch die Reste entfernt und alles zurückholen kann.",
+      "Ein Windows-Deinstallierer, der auch die Reste entfernt und sie mit eingeschaltetem Backup zurückholen kann.",
     description:
-      "Ein gründlicher Windows-Deinstallierer in Rust: Er schliesst, was noch aus den Ordnern eines Programms läuft, führt dessen Uninstaller aus, wo einer nötig ist, und entfernt danach die Registry-Schlüssel, Dateien, Dienste, Aufgaben, Firewall-Regeln und PATH-Einträge, die es hinterlassen hat, jeweils mit Backup zuerst. Kommt als skriptbare CLI und als native egui-GUI auf einer Engine.",
+      "Ein gründlicher Windows-Deinstallierer in Rust: Er schliesst, was noch aus den Ordnern eines Programms läuft, führt dessen Uninstaller aus, wo einer nötig ist, und entfernt danach die Registry-Schlüssel, Dateien, Dienste, Aufgaben, Firewall-Regeln und PATH-Einträge, die es hinterlassen hat. Mit eingeschaltetem Backup wird jeder Fund zuerst gesichert. Kommt als skriptbare CLI und als native egui-GUI auf einer Engine.",
     overview:
-      "Die eingebaute Deinstallation von Windows lässt ständig Müll zurück: verwaiste Registry-Schlüssel, übrige Dateien und leere Ordner unter AppData, ProgramData und Program Files. Also habe ich Oxidize in Rust gebaut, direkt gegen die Win32-API. Es liest alle drei Uninstall-Registry-Ansichten und schliesst, was noch aus den Ordnern des Programms läuft. Ein Programm, das nur für einen Benutzer installiert ist und weder Dienst noch Firewall-Regel noch maschinenweite Datei oder Schlüssel hat, entfernt es selbst; jedes andere führt zuerst seinen registrierten Uninstaller aus (bei MSI-Produkten ein synchrones msiexec). Danach durchsucht es Registry und Dateisystem nach Resten, wobei jeder Fund eine hohe, mittlere oder tiefe Sicherheit bekommt. Standardmässig wird kein Rest gelöscht ohne validiertes .reg-Backup und Datei-Quarantäne, und ein Befehl macht eine Entfernung wieder rückgängig. Zwei Binaries, eine Engine: oxidize für Skripte, oxidize-gui, wenn man lieber klickt. Der Tab Clean up leert ausserdem temporäre Dateien, Absturzabbilder, den Papierkorb, Browser-Caches und das, was die Windows-eigenen Werkzeuge freigeben können, und lässt neue Dateien, laufende Browser und geschützte Ordner in Ruhe. Sein Knopf Clean slate leert die Listen, die Windows über Geöffnetes führt, etwa zuletzt verwendete Elemente, Sprunglisten und den Verlauf von Ausführen; die Dateien selbst bleiben. Browserverlauf, Cookies und ein Autostart-Manager bleiben bewusst ausserhalb des Umfangs, denn genau so werden solche Werkzeuge zu Suiten.",
+      "Die eingebaute Deinstallation von Windows lässt ständig Müll zurück: verwaiste Registry-Schlüssel, übrige Dateien und leere Ordner unter AppData, ProgramData und Program Files. Also habe ich Oxidize in Rust gebaut, direkt gegen die Win32-API. Es liest alle drei Uninstall-Registry-Ansichten und schliesst, was noch aus den Ordnern des Programms läuft. Ein Programm, das nur für einen Benutzer installiert ist und weder Dienst noch Firewall-Regel noch maschinenweite Datei oder Schlüssel hat, entfernt es selbst; jedes andere führt zuerst seinen registrierten Uninstaller aus (bei MSI-Produkten ein synchrones msiexec). Danach durchsucht es Registry und Dateisystem nach Resten, wobei jeder Fund eine hohe, mittlere oder tiefe Sicherheit bekommt. Mit eingeschaltetem Backup bekommt jeder Rest zuerst einen validierten .reg-Export oder kommt in die Datei-Quarantäne, und ein Befehl macht die Entfernung rückgängig. Ohne Backup ist sie endgültig. Zwei Binaries, eine Engine: oxidize für Skripte, oxidize-gui, wenn man lieber klickt. Der Tab Clean up leert ausserdem temporäre Dateien, Absturzabbilder, den Papierkorb, Browser-Caches und das, was die Windows-eigenen Werkzeuge freigeben können, und lässt neue Dateien, laufende Browser und geschützte Ordner in Ruhe. Sein Knopf Clean slate leert die Listen, die Windows über Geöffnetes führt, etwa zuletzt verwendete Elemente, Sprunglisten und den Verlauf von Ausführen; die Dateien selbst bleiben. Browserverlauf, Cookies und ein Autostart-Manager bleiben bewusst ausserhalb des Umfangs, denn genau so werden solche Werkzeuge zu Suiten.",
     roleSummary:
       "Nur ich: die Engine, die CLI, die GUI und das Sicherheitsnetz, das vor allen dreien kam.",
     sections: [
@@ -105,8 +105,8 @@ export const oxidize: Record<Language, LocalizedContent> = {
       {
         heading: "Reste laufen über eine Funktion",
         body: [
-          "Jeder Rest, den Oxidize entfernt, läuft über safety::remove_leftovers, auch die Ordner entfernter Programme, die Clean up findet. Ein Dry Run hört dort auf und ändert nichts. Lässt sich der Backup-Ordner nicht anlegen, bricht der Lauf ab, statt ohne weiterzumachen; endgültig löschen geht nur mit einem ausdrücklichen --no-backup. Anderswo löschen nur zwei Dinge: die abgesicherte Entfernung von Store-Apps, die Windows selbst ausführt, und der Rest von Clean up. Seine temporären Dateien, Absturzabbilder, Browser-Caches und Elemente im Papierkorb werden direkt gelöscht, jede Datei wird unmittelbar davor noch einmal geprüft, und zurückholen lassen sie sich nicht.",
-          "Jeder Registry-Schlüssel wird zuerst mit reg.exe exportiert, und der Export wird geprüft, bevor der Schlüssel weg darf. Dateien und Ordner werden mit ihrem ursprünglichen Pfad ins Backup verschoben, Definitionen geplanter Aufgaben werden kopiert, und ein Manifest hält jeden Schritt fest. oxidize restore spielt dieses Manifest rückwärts ab, und sein Dry Run prüft, ob jede Kopie in der Quarantäne noch da ist, bevor er verspricht, sie zurückzulegen.",
+          "Jeder Rest, den Oxidize entfernt, läuft über safety::remove_leftovers, auch die Ordner entfernter Programme, die Clean up findet. Ein Dry Run hört dort auf und ändert nichts. Eine Entfernung ist endgültig, ausser ein Backup ist eingeschaltet, mit --backup oder dem Häkchen im Fenster. Lässt sich dessen Ordner nicht anlegen, bricht der Lauf ab, statt ohne weiterzumachen. Anderswo löschen nur zwei Dinge: die abgesicherte Entfernung von Store-Apps, die Windows selbst ausführt, und der Rest von Clean up. Seine temporären Dateien, Absturzabbilder, Browser-Caches und Elemente im Papierkorb werden direkt gelöscht, jede Datei wird unmittelbar davor noch einmal geprüft, und zurückholen lassen sie sich nicht.",
+          "Mit Backup wird jeder Registry-Schlüssel zuerst mit reg.exe exportiert, und der Export wird geprüft, bevor der Schlüssel weg darf. Dateien und Ordner werden mit ihrem ursprünglichen Pfad ins Backup verschoben, Definitionen geplanter Aufgaben werden kopiert, und ein Manifest hält jeden Schritt fest. oxidize restore spielt dieses Manifest rückwärts ab, und sein Dry Run prüft, ob jede Kopie in der Quarantäne noch da ist, bevor er verspricht, sie zurückzulegen.",
         ],
         code: {
           language: "rust",
@@ -139,17 +139,17 @@ export const oxidize: Record<Language, LocalizedContent> = {
     stats: [
       { value: "2", label: "Front-Ends, eine Engine" },
       { value: "3", label: "Registry-Ansichten" },
-      { value: "9", label: "Befehle" },
-      { value: "328", label: "Unit-Tests" },
+      { value: "10", label: "Befehle" },
+      { value: "694", label: "Tests" },
     ],
   },
   fr: {
     tagline:
-      "Un désinstalleur Windows qui retire aussi les restes, et sait tout annuler.",
+      "Un désinstalleur Windows qui retire aussi les restes, et peut les remettre en place si la sauvegarde est activée.",
     description:
-      "Un désinstalleur Windows minutieux écrit en Rust : il ferme ce qui tourne encore depuis les dossiers du programme, lance son désinstalleur quand il en faut un, puis trouve et retire les clés de registre, fichiers, services, tâches, règles de pare-feu et entrées PATH laissés derrière, en sauvegardant chacun d'abord. Livré en CLI scriptable et en GUI egui native, partageant un seul moteur.",
+      "Un désinstalleur Windows minutieux écrit en Rust : il ferme ce qui tourne encore depuis les dossiers du programme, lance son désinstalleur quand il en faut un, puis trouve et retire les clés de registre, fichiers, services, tâches, règles de pare-feu et entrées PATH laissés derrière. Avec la sauvegarde activée, chacun est d'abord sauvegardé. Livré en CLI scriptable et en GUI egui native, partageant un seul moteur.",
     overview:
-      "La désinstallation intégrée de Windows laisse constamment des restes : clés de registre orphelines, fichiers résiduels, dossiers vides sous AppData, ProgramData et Program Files. J'ai donc construit Oxidize en Rust, directement contre l'API Win32. Il lit les trois vues de registre de désinstallation et ferme ce qui tourne encore depuis les dossiers du programme. Un programme installé pour un seul utilisateur, sans service, règle de pare-feu ni fichier ou clé à l'échelle de la machine, il le retire lui-même ; tout autre programme lance d'abord son désinstalleur enregistré (un msiexec synchrone pour les produits MSI). Ensuite il parcourt registre et système de fichiers à la recherche des restes, en attribuant à chaque trouvaille une confiance haute, moyenne ou basse. Par défaut, aucun reste n'est supprimé sans une sauvegarde .reg validée et une mise en quarantaine des fichiers, et une seule commande annule une suppression. Deux binaires, un moteur : oxidize pour les scripts, oxidize-gui si vous préférez cliquer. L'onglet Clean up vide aussi les fichiers temporaires, les vidages de plantage, la Corbeille, les caches des navigateurs et ce que les outils de Windows peuvent libérer, en laissant de côté les fichiers récents, les navigateurs ouverts et les dossiers protégés. Son bouton Clean slate vide les listes que Windows tient de ce que vous avez ouvert, comme les éléments récents, les listes de raccourcis et l'historique d'Exécuter ; les fichiers eux-mêmes restent. L'historique de navigation, les cookies et un gestionnaire de démarrage restent délibérément hors périmètre, parce que c'est ainsi que ce genre d'outil devient une suite.",
+      "La désinstallation intégrée de Windows laisse constamment des restes : clés de registre orphelines, fichiers résiduels, dossiers vides sous AppData, ProgramData et Program Files. J'ai donc construit Oxidize en Rust, directement contre l'API Win32. Il lit les trois vues de registre de désinstallation et ferme ce qui tourne encore depuis les dossiers du programme. Un programme installé pour un seul utilisateur, sans service, règle de pare-feu ni fichier ou clé à l'échelle de la machine, il le retire lui-même ; tout autre programme lance d'abord son désinstalleur enregistré (un msiexec synchrone pour les produits MSI). Ensuite il parcourt registre et système de fichiers à la recherche des restes, en attribuant à chaque trouvaille une confiance haute, moyenne ou basse. Avec la sauvegarde activée, chaque reste passe d'abord par un export .reg validé ou une mise en quarantaine, et une seule commande annule la suppression. Sans elle, une suppression est définitive. Deux binaires, un moteur : oxidize pour les scripts, oxidize-gui si vous préférez cliquer. L'onglet Clean up vide aussi les fichiers temporaires, les vidages de plantage, la Corbeille, les caches des navigateurs et ce que les outils de Windows peuvent libérer, en laissant de côté les fichiers récents, les navigateurs ouverts et les dossiers protégés. Son bouton Clean slate vide les listes que Windows tient de ce que vous avez ouvert, comme les éléments récents, les listes de raccourcis et l'historique d'Exécuter ; les fichiers eux-mêmes restent. L'historique de navigation, les cookies et un gestionnaire de démarrage restent délibérément hors périmètre, parce que c'est ainsi que ce genre d'outil devient une suite.",
     roleSummary:
       "Moi seul : le moteur, la CLI, la GUI, et le filet de sécurité qui est venu avant les trois.",
     sections: [
@@ -164,8 +164,8 @@ export const oxidize: Record<Language, LocalizedContent> = {
       {
         heading: "Les restes passent par une seule fonction",
         body: [
-          "Chaque reste que retire Oxidize passe par safety::remove_leftovers, y compris les dossiers de programmes supprimés que trouve Clean up. Un dry run s'arrête là et ne change rien. Si le dossier de sauvegarde ne peut pas être créé, l'exécution s'interrompt au lieu de continuer sans ; supprimer définitivement demande un --no-backup explicite. Deux choses seulement suppriment ailleurs : la suppression encadrée des applications du Store, que Windows exécute lui-même, et le reste de Clean up. Ses fichiers temporaires, vidages de plantage, caches de navigateur et éléments de la Corbeille sont supprimés directement, chaque fichier étant vérifié une dernière fois juste avant, et ils ne peuvent pas être restaurés.",
-          "Chaque clé de registre est d'abord exportée avec reg.exe, et l'export est vérifié avant que la clé puisse partir. Fichiers et dossiers sont déplacés dans la sauvegarde avec leur chemin d'origine, les définitions de tâches planifiées sont copiées, et un manifeste consigne chaque étape. oxidize restore rejoue ce manifeste à l'envers, et son dry run vérifie que chaque copie en quarantaine est toujours là avant de promettre de la remettre en place.",
+          "Chaque reste que retire Oxidize passe par safety::remove_leftovers, y compris les dossiers de programmes supprimés que trouve Clean up. Un dry run s'arrête là et ne change rien. Une suppression est définitive sauf si la sauvegarde est activée, avec --backup ou la case de la fenêtre. Si le dossier de cette sauvegarde ne peut pas être créé, l'exécution s'interrompt au lieu de continuer sans. Deux choses seulement suppriment ailleurs : la suppression encadrée des applications du Store, que Windows exécute lui-même, et le reste de Clean up. Ses fichiers temporaires, vidages de plantage, caches de navigateur et éléments de la Corbeille sont supprimés directement, chaque fichier étant vérifié une dernière fois juste avant, et ils ne peuvent pas être restaurés.",
+          "Avec une sauvegarde, chaque clé de registre est d'abord exportée avec reg.exe, et l'export est vérifié avant que la clé puisse partir. Fichiers et dossiers sont déplacés dans la sauvegarde avec leur chemin d'origine, les définitions de tâches planifiées sont copiées, et un manifeste consigne chaque étape. oxidize restore rejoue ce manifeste à l'envers, et son dry run vérifie que chaque copie en quarantaine est toujours là avant de promettre de la remettre en place.",
         ],
         code: {
           language: "rust",
@@ -198,16 +198,16 @@ export const oxidize: Record<Language, LocalizedContent> = {
     stats: [
       { value: "2", label: "front-ends, un moteur" },
       { value: "3", label: "vues de registre" },
-      { value: "9", label: "commandes" },
-      { value: "328", label: "tests unitaires" },
+      { value: "10", label: "commandes" },
+      { value: "694", label: "tests" },
     ],
   },
   zh: {
-    tagline: "一个连残留也一并清掉的 Windows 卸载工具，而且随时可以撤销。",
+    tagline: "一个连残留也一并清掉的 Windows 卸载工具，开启备份后还可以撤销。",
     description:
-      "一个用 Rust 写的彻底的 Windows 卸载工具：先关掉还在从程序文件夹里运行的进程，需要时再跑程序自带的卸载器，然后找出并清掉它留下的注册表项、文件、服务、计划任务、防火墙规则和 PATH 条目，每一项都先备份。同时提供可脚本化的 CLI 和原生 egui 图形界面，共用同一个引擎。",
+      "一个用 Rust 写的彻底的 Windows 卸载工具：先关掉还在从程序文件夹里运行的进程，需要时再跑程序自带的卸载器，然后找出并清掉它留下的注册表项、文件、服务、计划任务、防火墙规则和 PATH 条目。开启备份后，每一项都会先备份。同时提供可脚本化的 CLI 和原生 egui 图形界面，共用同一个引擎。",
     overview:
-      "Windows 自带的卸载总在留下垃圾：孤立的注册表项、残余文件，以及 AppData、ProgramData 和 Program Files 下的空文件夹。于是我用 Rust 写了 Oxidize，直接对着 Win32 API。它会读全部三个卸载注册表视图，并关掉还在从程序文件夹里运行的进程。只为一个用户安装、没有服务、防火墙规则，也没有全机范围文件或注册表项的程序，由它自己直接移除；其他程序则先运行注册的卸载器（MSI 产品走同步的 msiexec）。然后扫描注册表和文件系统里的残留，并给每一处标上高、中或低的置信度。默认情况下，没有经过校验的 .reg 备份和文件隔离，任何残留都不会被删，而且一条命令就能把一次删除还原回去。两个可执行文件，一个引擎：oxidize 给脚本用，oxidize-gui 给想点鼠标的人用。“Clean up”标签页还会清理临时文件、崩溃转储、回收站、浏览器缓存，以及 Windows 自带工具能腾出的空间，同时不碰最近的文件、正在运行的浏览器和受保护的文件夹。其中的“Clean slate”按钮会清空 Windows 记录的打开历史，比如最近使用的项目、跳转列表和“运行”历史；文件本身不受影响。浏览历史、Cookie 和启动项管理仍然刻意不在范围内，因为这类工具正是这样变成「全家桶」的。",
+      "Windows 自带的卸载总在留下垃圾：孤立的注册表项、残余文件，以及 AppData、ProgramData 和 Program Files 下的空文件夹。于是我用 Rust 写了 Oxidize，直接对着 Win32 API。它会读全部三个卸载注册表视图，并关掉还在从程序文件夹里运行的进程。只为一个用户安装、没有服务、防火墙规则，也没有全机范围文件或注册表项的程序，由它自己直接移除；其他程序则先运行注册的卸载器（MSI 产品走同步的 msiexec）。然后扫描注册表和文件系统里的残留，并给每一处标上高、中或低的置信度。开启备份后，每一处残留都会先导出经过校验的 .reg 文件或移入隔离区，一条命令就能把这次删除还原回去。不开启备份，删除就是永久的。两个可执行文件，一个引擎：oxidize 给脚本用，oxidize-gui 给想点鼠标的人用。“Clean up”标签页还会清理临时文件、崩溃转储、回收站、浏览器缓存，以及 Windows 自带工具能腾出的空间，同时不碰最近的文件、正在运行的浏览器和受保护的文件夹。其中的“Clean slate”按钮会清空 Windows 记录的打开历史，比如最近使用的项目、跳转列表和“运行”历史；文件本身不受影响。浏览历史、Cookie 和启动项管理仍然刻意不在范围内，因为这类工具正是这样变成「全家桶」的。",
     roleSummary: "只有我：引擎、CLI、图形界面，以及比这三样都更早写好的那道保险。",
     sections: [
       {
@@ -221,8 +221,8 @@ export const oxidize: Record<Language, LocalizedContent> = {
       {
         heading: "残留都走同一个函数",
         body: [
-          "Oxidize 删除的每一处残留都经过 safety::remove_leftovers，Clean up 找到的已卸载程序的文件夹也一样。dry run 在这里就停下，什么都不改。如果备份目录建不起来，这次运行就中止，不会在没有备份的情况下继续；要永久删除，必须明确加上 --no-backup。只有两样东西在别处删除：受保护检查把关、由 Windows 自己执行的应用商店应用卸载，以及 Clean up 的其余部分。它的临时文件、崩溃转储、浏览器缓存和回收站项目会被直接删除，每个文件在删除前一刻都会再检查一次，删掉之后就无法恢复。",
-          "每个注册表项先用 reg.exe 导出，导出文件校验通过后，这个项才允许删除。文件和文件夹连同原始路径一起移进备份，计划任务的定义被复制下来，每一步都记在一份清单里。oxidize restore 把这份清单倒着重放一遍；它的 dry run 会先确认隔离区里的每份副本都还在，才答应把它放回去。",
+          "Oxidize 删除的每一处残留都经过 safety::remove_leftovers，Clean up 找到的已卸载程序的文件夹也一样。dry run 在这里就停下，什么都不改。除非用 --backup 或窗口里的复选框开启备份，否则删除就是永久的。如果备份目录建不起来，这次运行就中止，不会在没有备份的情况下继续。只有两样东西在别处删除：受保护检查把关、由 Windows 自己执行的应用商店应用卸载，以及 Clean up 的其余部分。它的临时文件、崩溃转储、浏览器缓存和回收站项目会被直接删除，每个文件在删除前一刻都会再检查一次，删掉之后就无法恢复。",
+          "开启备份时，每个注册表项先用 reg.exe 导出，导出文件校验通过后，这个项才允许删除。文件和文件夹连同原始路径一起移进备份，计划任务的定义被复制下来，每一步都记在一份清单里。oxidize restore 把这份清单倒着重放一遍；它的 dry run 会先确认隔离区里的每份副本都还在，才答应把它放回去。",
         ],
         code: {
           language: "rust",
@@ -255,8 +255,8 @@ export const oxidize: Record<Language, LocalizedContent> = {
     stats: [
       { value: "2", label: "前端，一个引擎" },
       { value: "3", label: "注册表视图" },
-      { value: "9", label: "条命令" },
-      { value: "328", label: "单元测试" },
+      { value: "10", label: "条命令" },
+      { value: "694", label: "测试" },
     ],
   },
 };

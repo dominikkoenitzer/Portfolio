@@ -17,9 +17,9 @@ export const time: Record<Language, LocalizedContent> = {
   en: {
     tagline: "A web clock synced over NTP that stays right when your device is not.",
     description:
-      "An NTP-synced web clock, accurate to within hundredths of a second, that puts the corrected time on one bare screen: the date, the ISO week, the timezone and its offset, and how far your own clock is off.",
+      "An NTP-synced web clock, usually accurate to within hundredths of a second, that puts the corrected time on one bare screen: the date, the ISO week, the timezone and its offset, and how far your own clock is off.",
     overview:
-      "I stopped trusting the clock in the corner of my screen. It is only ever as right as whoever set the device. So I corrected it the way NTP does: hit a server endpoint several times, keep the fastest round trip, shift the timestamp by half of it, and land within hundredths of a second even when the machine showing it is set wrong. The server side is disciplined against Cloudflare, Google and pool.ntp.org over UDP, with an HTTP beacon as a fallback when UDP egress is blocked. The front of it is deliberately one screen: the weekday and date, the ISO week number, the corrected time with the seconds held back a shade, the timezone spelled out with its UTC offset, and one line saying how far the visitor's own clock is off. There is nothing to press or configure, and the page does not scroll. It reads the visitor's own timezone, so the answer is right wherever it gets opened.",
+      "I stopped trusting the clock in the corner of my screen. It is only ever as right as whoever set the device. So I corrected it the way NTP does: hit a server endpoint several times, keep the fastest round trip, shift the timestamp by half of it, and usually land within hundredths of a second even when the machine showing it is set wrong. The server side is disciplined against Cloudflare, Google and pool.ntp.org over UDP, with an HTTP beacon as a fallback when UDP egress is blocked. The front of it is deliberately one screen: the weekday and date, the ISO week number, the corrected time with the seconds held back a shade, the timezone spelled out with its UTC offset, and one line saying how far the visitor's own clock is off. There is nothing to press or configure, and the page does not scroll. It reads the visitor's own timezone, so the answer is right wherever it gets opened.",
     roleSummary: "Just me: the sync layer, the API endpoint, and the typography.",
     sections: [
       {
@@ -67,7 +67,7 @@ export const time: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "NTP", "Intl"],
     stats: [
-      { value: "1/100s", label: "sync accuracy" },
+      { value: "1/100s", label: "usual sync accuracy" },
       { value: "1", label: "screen, no scroll" },
       { value: "5", label: "round trips per sync" },
       { value: "3", label: "NTP sources" },
@@ -76,9 +76,9 @@ export const time: Record<Language, LocalizedContent> = {
   de: {
     tagline: "Eine per NTP synchronisierte Web-Uhr, die stimmt, auch wenn dein Gerät falsch geht.",
     description:
-      "Eine NTP-synchronisierte Web-Uhr, genau auf Hundertstelsekunden, die die korrigierte Zeit auf einen nackten Bildschirm stellt: das Datum, die ISO-Kalenderwoche, die Zeitzone und ihren Offset, und wie weit die eigene Uhr danebenliegt.",
+      "Eine NTP-synchronisierte Web-Uhr, meist genau auf Hundertstelsekunden, die die korrigierte Zeit auf einen nackten Bildschirm stellt: das Datum, die ISO-Kalenderwoche, die Zeitzone und ihren Offset, und wie weit die eigene Uhr danebenliegt.",
     overview:
-      "Ich habe aufgehört, der Uhr in der Ecke meines Bildschirms zu trauen. Sie ist immer nur so richtig wie derjenige, der das Gerät gestellt hat. Also habe ich sie korrigiert, wie NTP es tut: einen Server-Endpunkt mehrfach abfragen, die schnellste Laufzeit behalten, den Zeitstempel um die Hälfte davon verschieben und auf Hundertstelsekunden landen, selbst wenn die Maschine, die es anzeigt, falsch gestellt ist. Die Serverseite ist über UDP gegen Cloudflare, Google und pool.ntp.org diszipliniert, mit einem HTTP-Beacon als Rückfall, wenn UDP nach draussen blockiert ist. Die Vorderseite ist bewusst ein einziger Bildschirm: Wochentag und Datum, die ISO-Kalenderwoche, die korrigierte Zeit mit etwas zurückgenommenen, grauen Sekunden, die ausgeschriebene Zeitzone mit ihrem UTC-Offset und eine Zeile, die sagt, wie weit die Uhr des Besuchers danebenliegt. Es gibt nichts zu drücken oder einzustellen, und die Seite scrollt nicht. Sie liest die Zeitzone des Besuchers, damit die Antwort überall stimmt, wo man sie öffnet.",
+      "Ich habe aufgehört, der Uhr in der Ecke meines Bildschirms zu trauen. Sie ist immer nur so richtig wie derjenige, der das Gerät gestellt hat. Also habe ich sie korrigiert, wie NTP es tut: einen Server-Endpunkt mehrfach abfragen, die schnellste Laufzeit behalten, den Zeitstempel um die Hälfte davon verschieben und meist auf Hundertstelsekunden landen, selbst wenn die Maschine, die es anzeigt, falsch gestellt ist. Die Serverseite ist über UDP gegen Cloudflare, Google und pool.ntp.org diszipliniert, mit einem HTTP-Beacon als Rückfall, wenn UDP nach draussen blockiert ist. Die Vorderseite ist bewusst ein einziger Bildschirm: Wochentag und Datum, die ISO-Kalenderwoche, die korrigierte Zeit mit etwas zurückgenommenen, grauen Sekunden, die ausgeschriebene Zeitzone mit ihrem UTC-Offset und eine Zeile, die sagt, wie weit die Uhr des Besuchers danebenliegt. Es gibt nichts zu drücken oder einzustellen, und die Seite scrollt nicht. Sie liest die Zeitzone des Besuchers, damit die Antwort überall stimmt, wo man sie öffnet.",
     roleSummary: "Nur ich: die Sync-Schicht, der API-Endpunkt und die Typografie.",
     sections: [
       {
@@ -126,7 +126,7 @@ export const time: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "NTP", "Intl"],
     stats: [
-      { value: "1/100s", label: "Sync-Genauigkeit" },
+      { value: "1/100s", label: "übliche Sync-Genauigkeit" },
       { value: "1", label: "Bildschirm ohne Scrollen" },
       { value: "5", label: "Messungen pro Sync" },
       { value: "3", label: "NTP-Quellen" },
@@ -135,9 +135,9 @@ export const time: Record<Language, LocalizedContent> = {
   fr: {
     tagline: "Une horloge web synchronisée par NTP, juste même quand votre appareil ne l'est pas.",
     description:
-      "Une horloge web synchronisée par NTP, juste à quelques centièmes de seconde, qui pose l'heure corrigée sur un seul écran nu : la date, la semaine ISO, le fuseau et son décalage, et l'écart de votre propre horloge.",
+      "Une horloge web synchronisée par NTP, en général juste à quelques centièmes de seconde, qui pose l'heure corrigée sur un seul écran nu : la date, la semaine ISO, le fuseau et son décalage, et l'écart de votre propre horloge.",
     overview:
-      "J'ai cessé de faire confiance à l'horloge dans le coin de mon écran. Elle n'est jamais plus juste que la personne qui a réglé l'appareil. Je l'ai donc corrigée comme le fait NTP : interroger un point d'API plusieurs fois, garder l'aller-retour le plus rapide, décaler l'horodatage de la moitié, et retomber à quelques centièmes de seconde même quand la machine qui l'affiche est mal réglée. Côté serveur, la discipline se fait contre Cloudflare, Google et pool.ntp.org en UDP, avec une balise HTTP en repli si l'UDP sortant est bloqué. La façade, elle, est délibérément un seul écran : le jour et la date, le numéro de semaine ISO, l'heure corrigée avec les secondes retenues d'un ton, le fuseau écrit en entier avec son décalage UTC, et une ligne qui dit de combien l'horloge du visiteur se trompe. Il n'y a rien à presser ni à configurer, et la page ne défile pas. Elle lit le fuseau du visiteur, donc la réponse est juste partout où on l'ouvre.",
+      "J'ai cessé de faire confiance à l'horloge dans le coin de mon écran. Elle n'est jamais plus juste que la personne qui a réglé l'appareil. Je l'ai donc corrigée comme le fait NTP : interroger un point d'API plusieurs fois, garder l'aller-retour le plus rapide, décaler l'horodatage de la moitié, et retomber en général à quelques centièmes de seconde même quand la machine qui l'affiche est mal réglée. Côté serveur, la discipline se fait contre Cloudflare, Google et pool.ntp.org en UDP, avec une balise HTTP en repli si l'UDP sortant est bloqué. La façade, elle, est délibérément un seul écran : le jour et la date, le numéro de semaine ISO, l'heure corrigée avec les secondes retenues d'un ton, le fuseau écrit en entier avec son décalage UTC, et une ligne qui dit de combien l'horloge du visiteur se trompe. Il n'y a rien à presser ni à configurer, et la page ne défile pas. Elle lit le fuseau du visiteur, donc la réponse est juste partout où on l'ouvre.",
     roleSummary: "Moi seul : la couche de synchronisation, le point d'API et la typographie.",
     sections: [
       {
@@ -185,7 +185,7 @@ export const time: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "NTP", "Intl"],
     stats: [
-      { value: "1/100s", label: "précision de sync" },
+      { value: "1/100s", label: "précision de sync habituelle" },
       { value: "1", label: "écran, sans défilement" },
       { value: "5", label: "allers-retours par sync" },
       { value: "3", label: "sources NTP" },
@@ -194,9 +194,9 @@ export const time: Record<Language, LocalizedContent> = {
   zh: {
     tagline: "经 NTP 校准的网页时钟，就算你的设备走得不准，它也是对的。",
     description:
-      "一个用 NTP 校准的网页时钟，误差在百分之几秒以内，并把校正后的时间放在一整块空屏上：日期、ISO 周数、时区和它的偏移量，以及你自己的时钟差了多少。",
+      "一个用 NTP 校准的网页时钟，误差通常在百分之几秒以内，并把校正后的时间放在一整块空屏上：日期、ISO 周数、时区和它的偏移量，以及你自己的时钟差了多少。",
     overview:
-      "我不再相信屏幕角落那个时钟了。它能有多准，全看是谁把这台设备调的。于是我照着 NTP 的做法去纠正它：对服务端接口连打几次，留下往返最快的那一次，把时间戳往前挪半个往返，最后落在百分之几秒之内，哪怕显示它的那台机器本身调错了。服务端这一侧通过 UDP 对 Cloudflare、Google 和 pool.ntp.org 校准，若 UDP 出站被封，就退回一个 HTTP 时间信标。前面这一层是刻意做成一整屏的：星期和日期、ISO 周数、把秒压暗一档的校正时间，写全的时区名和它的 UTC 偏移，再加一行，告诉访客自己的时钟差了多少。没有可按或要配置的东西，页面也不会滚动。它读的是访客自己的时区，所以在哪儿打开，答案都是对的。",
+      "我不再相信屏幕角落那个时钟了。它能有多准，全看是谁把这台设备调的。于是我照着 NTP 的做法去纠正它：对服务端接口连打几次，留下往返最快的那一次，把时间戳往前挪半个往返，最后通常落在百分之几秒之内，哪怕显示它的那台机器本身调错了。服务端这一侧通过 UDP 对 Cloudflare、Google 和 pool.ntp.org 校准，若 UDP 出站被封，就退回一个 HTTP 时间信标。前面这一层是刻意做成一整屏的：星期和日期、ISO 周数、把秒压暗一档的校正时间，写全的时区名和它的 UTC 偏移，再加一行，告诉访客自己的时钟差了多少。没有可按或要配置的东西，页面也不会滚动。它读的是访客自己的时区，所以在哪儿打开，答案都是对的。",
     roleSummary: "只有我：同步层、API 接口，以及排版。",
     sections: [
       {
@@ -244,7 +244,7 @@ export const time: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "NTP", "Intl"],
     stats: [
-      { value: "1/100s", label: "同步精度" },
+      { value: "1/100s", label: "通常的同步精度" },
       { value: "1", label: "屏幕（无滚动）" },
       { value: "5", label: "次往返（每次同步）" },
       { value: "3", label: "个 NTP 源" },

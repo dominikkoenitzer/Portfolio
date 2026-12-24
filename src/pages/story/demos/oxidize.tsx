@@ -488,7 +488,7 @@ export function BackupDemo() {
 
   return (
     <Demo
-      caption="Remove Quillmark completely, then Undo. Watch the eight items travel into the backup and back."
+      caption="Backups are on here. Remove Quillmark completely, then Undo. Watch the eight items travel into the backup and back."
       height={480}
       label="Oxidize removing a program completely into a backup, and Undo restoring it"
       live={phase === "done" ? "Quillmark removed, eight items in the backup." : restored && phase === "footprint" ? "Eight items restored." : ""}

@@ -46,7 +46,7 @@ export const remnants: Record<Language, LocalizedContent> = {
         heading: "Git cannot show the deletions, so CHANGES.md does",
         body: [
           "I imported the upstream tree as one squashed snapshot instead of forking it on GitHub. That was a mistake in how I set the repository up, and a later history reset made it worse: the first commit already has the removals applied, so git log shows none of them.",
-          "CHANGES.md makes up for it. It names the exact upstream commit, 93cfdd48 from release 1.125.0, lists every removal with its file and line counts, and includes a short script that compares this package.json with upstream's. It reports the AI SDKs taken out and nothing put back. For everything else, you can clone upstream at that commit and diff the two trees.",
+          "CHANGES.md makes up for it. It names the exact upstream commit, 04c0d99f from release 1.139.1, lists every removal with its file and line counts, and includes a short script that compares this package.json with upstream's. It reports the AI SDKs taken out and nothing put back. For everything else, you can clone upstream at that commit and diff the two trees.",
           "The upstream tree is marked linguist-vendored, so Microsoft's code stays out of the repository's language statistics.",
         ],
       },
@@ -104,7 +104,7 @@ export const remnants: Record<Language, LocalizedContent> = {
         heading: "Git zeigt die Löschungen nicht, also tut es CHANGES.md",
         body: [
           "Ich habe den Upstream-Baum als einen einzigen gequetschten Snapshot importiert, statt ihn auf GitHub zu forken. Das war ein Fehler beim Aufsetzen des Repos, und ein späterer Reset der Historie hat es verschlimmert: Der erste Commit enthält die Entfernungen bereits, also zeigt git log keine davon.",
-          "CHANGES.md gleicht das aus. Die Datei nennt den genauen Upstream-Commit, 93cfdd48 aus Release 1.125.0, listet jede Entfernung mit Datei- und Zeilenzahlen auf und enthält ein kurzes Skript, das die package.json hier mit der von Upstream vergleicht. Es meldet die entfernten KI-SDKs und nichts, was dazugekommen wäre. Für den Rest kann man Upstream bei diesem Commit klonen und die beiden Bäume vergleichen.",
+          "CHANGES.md gleicht das aus. Die Datei nennt den genauen Upstream-Commit, 04c0d99f aus Release 1.139.1, listet jede Entfernung mit Datei- und Zeilenzahlen auf und enthält ein kurzes Skript, das die package.json hier mit der von Upstream vergleicht. Es meldet die entfernten KI-SDKs und nichts, was dazugekommen wäre. Für den Rest kann man Upstream bei diesem Commit klonen und die beiden Bäume vergleichen.",
           "Der Upstream-Baum ist als linguist-vendored markiert, damit Microsofts Code nicht in die Sprachstatistik des Repos einfliesst.",
         ],
       },
@@ -162,7 +162,7 @@ export const remnants: Record<Language, LocalizedContent> = {
         heading: "Git ne montre pas les suppressions, alors CHANGES.md le fait",
         body: [
           "J'ai importé l'arbre amont en un seul instantané écrasé au lieu de le forker sur GitHub. C'était une erreur dans la mise en place du dépôt, et une réinitialisation ultérieure de l'historique l'a aggravée : le premier commit contient déjà les suppressions, donc git log n'en montre aucune.",
-          "CHANGES.md compense. Le fichier nomme le commit amont exact, 93cfdd48 de la version 1.125.0, liste chaque suppression avec ses nombres de fichiers et de lignes, et contient un court script qui compare le package.json d'ici avec celui de l'amont. Il indique les SDK d'IA retirés et rien de remis. Pour le reste, on peut cloner l'amont à ce commit et comparer les deux arbres.",
+          "CHANGES.md compense. Le fichier nomme le commit amont exact, 04c0d99f de la version 1.139.1, liste chaque suppression avec ses nombres de fichiers et de lignes, et contient un court script qui compare le package.json d'ici avec celui de l'amont. Il indique les SDK d'IA retirés et rien de remis. Pour le reste, on peut cloner l'amont à ce commit et comparer les deux arbres.",
           "L'arbre amont est marqué linguist-vendored, pour que le code de Microsoft reste hors des statistiques de langage du dépôt.",
         ],
       },
@@ -220,7 +220,7 @@ export const remnants: Record<Language, LocalizedContent> = {
         heading: "Git 看不到这些删除，所以由 CHANGES.md 来交代",
         body: [
           "我把上游代码树当成一个压缩快照导入，而没有在 GitHub 上 fork。这是我建仓库时犯的错，后来一次历史重置又让它更糟：第一个提交里删除已经做完了，所以 git log 一处也看不到。",
-          "CHANGES.md 把这一点补上。它写明了确切的上游提交，即 1.125.0 版本的 93cfdd48，列出每一项删除的文件数和行数，还附了一段小脚本，把这里的 package.json 和上游的做对比。结果是 AI SDK 都被删掉，没有加回任何东西。其余部分，可以在那个提交上克隆上游，再对比两棵树。",
+          "CHANGES.md 把这一点补上。它写明了确切的上游提交，即 1.139.1 版本的 04c0d99f，列出每一项删除的文件数和行数，还附了一段小脚本，把这里的 package.json 和上游的做对比。结果是 AI SDK 都被删掉，没有加回任何东西。其余部分，可以在那个提交上克隆上游，再对比两棵树。",
           "上游代码树标记为 linguist-vendored，这样微软的代码不会算进仓库的语言统计。",
         ],
       },

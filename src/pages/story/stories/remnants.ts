@@ -55,9 +55,9 @@ export const story: Story = {
           points: [
             { term: "Base", text: "Commit 93cfdd48 of release 1.125.0, the tree it was cut from." },
             { term: "Removals", text: "Every one listed with its file and line counts." },
-            { term: "Update", text: "Upstream 1.139.1 merged in, with the removal re-applied by path list." },
+            { term: "Update", text: "Upstream 1.139.1, commit 04c0d99f, merged in, with the removal re-applied by path list." },
             { term: "Manifest", text: "Compares package.json with upstream's: AI SDKs out, none added." },
-            { term: "The rest", text: "Clone upstream at that commit and diff the two trees." },
+            { term: "The rest", text: "Clone upstream at 04c0d99f and diff the two trees." },
           ],
         },
       ],

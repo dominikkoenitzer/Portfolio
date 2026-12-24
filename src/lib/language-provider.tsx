@@ -69,7 +69,7 @@ export function LanguageProvider({
   children,
   defaultLanguage = "en",
 }: LanguageProviderProps) {
-  const detected = useMemo(() => detectFromBrowser(), []);
+  const [detected, setDetected] = useState(detectFromBrowser);
 
   const [language, setLanguageState] = useState<Language>(
     () => readStored() ?? detected.resolved ?? defaultLanguage,
@@ -151,8 +151,10 @@ export function LanguageProvider({
   // Track the OS/browser language until the user makes an explicit choice.
   useEffect(() => {
     const onBrowserChange = () => {
+      const next = detectFromBrowser();
+      setDetected(next);
       if (readStored() === null) {
-        applyLanguage(detectFromBrowser().resolved);
+        applyLanguage(next.resolved);
       }
     };
     window.addEventListener("languagechange", onBrowserChange);

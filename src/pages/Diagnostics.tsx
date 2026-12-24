@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SectionHeading } from "@/components/layout/SectionHeading";
 import { SEO } from "@/components/seo";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,11 @@ export default function Diagnostics() {
   const { language } = useLanguage();
   const t = translations[language].diagnostics;
   const [open, setOpen] = useState(true);
+  const reopen = useRef<HTMLButtonElement>(null);
+  // The panel took focus with it; hand it to the button that brings it back.
+  useEffect(() => {
+    if (!open) reopen.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +113,7 @@ export default function Diagnostics() {
         <SectionHeading eyebrow={t.eyebrow} subtitle={t.body} title={t.title} />
         {!open && (
           <div className="mt-8 flex justify-center">
-            <Button className="rounded-lg px-6" onClick={() => setOpen(true)} variant="cta">
+            <Button className="rounded-lg px-6" onClick={() => setOpen(true)} ref={reopen} variant="cta">
               {t.reopen}
             </Button>
           </div>

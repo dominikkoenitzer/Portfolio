@@ -304,6 +304,12 @@ export default function ServiceExplorer({
       downX = e.clientX;
       downY = e.clientY;
       lastUser = performance.now();
+      // A tap or a click after a scroll comes without a move: aim the ray at the press itself.
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width && rect.height) {
+        ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -(((e.clientY - rect.top) / rect.height) * 2 - 1));
+        updateHover();
+      }
       canvas.style.cursor = "grabbing";
       try {
         canvas.setPointerCapture(e.pointerId);

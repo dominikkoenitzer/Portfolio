@@ -368,7 +368,7 @@
     --input: 266 22% 18%;
     --ring: 266 70% 73%;
     --destructive: 354 75% 62%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive-foreground: 265 30% 6%;
     --theme-gradient: linear-gradient(
       135deg,
       hsl(266 70% 73%) 0%,

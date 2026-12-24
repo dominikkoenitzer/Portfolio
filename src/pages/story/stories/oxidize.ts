@@ -3,7 +3,7 @@ import type { Story } from "../types";
 
 /** Oxidize, written as a case study around its live demos. */
 export const story: Story = {
-  lead: "A Windows uninstaller that also removes what programs leave behind, and backs up every piece of it first.",
+  lead: "A Windows uninstaller that also removes what programs leave behind, and backs up every piece first if you ask it to.",
   hero: {
     name: "oxidize-overview",
     dark: "oxidize-overview-dark",
@@ -13,7 +13,7 @@ export const story: Story = {
   },
   opening: [
     "Uninstalling a program on Windows removes the program. What it wrote around itself usually stays: registry keys, folders in AppData, scheduled tasks, PATH entries. Some of it keeps acting, like a task that still points at an exe that is gone.",
-    "Finding that is easy. Being sure it is junk, and being able to take it back when you were wrong, is the job. So the rule came first: Oxidize deletes nothing it cannot put back.",
+    "Finding that is easy. Being sure it is junk, and being able to take it back when you were wrong, is the job. So Oxidize shows what it found before it removes anything, and with backups turned on it can put every piece back.",
     { Demo: UninstallDemo },
   ],
   sections: [
@@ -35,9 +35,9 @@ export const story: Story = {
     },
     {
       id: "backups",
-      heading: "Nothing goes without a backup",
+      heading: "With a backup, everything comes back",
       blocks: [
-        "Each registry key is exported before it is deleted, and the export is checked, not trusted. Files are moved into a backup that keeps their paths, and a manifest records every step so a restore can replay it backwards.",
+        "A removal is permanent unless you turn on a backup, with --backup or Back up before deleting in the window. Then each registry key is exported before it is deleted, and the export is checked, not trusted. Files are moved into a backup that keeps their paths, and a manifest records every step so a restore can replay it backwards.",
         { Demo: BackupDemo },
         "I proved the round trip on a fake program with everything a real one leaves. Removed and restored twice, every file came back with the same SHA-256 and every registry value with its original type.",
       ],
@@ -84,7 +84,7 @@ export const story: Story = {
       id: "now",
       heading: "Where it stands",
       blocks: [
-        "Oxidize is a command line and a window over one engine, and every command has a dry run that leaves the machine unchanged. Clean up clears temp files, crash dumps and caches around folders it never touches; it is the one place Oxidize deletes for good, and it says so first.",
+        "Oxidize is a command line and a window over one engine, and every command has a dry run that leaves the machine unchanged. Clean up clears temp files, crash dumps and caches for good, around folders it never touches, and it says so first.",
         {
           still: {
             name: "oxidize-cleanup",

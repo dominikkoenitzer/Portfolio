@@ -176,7 +176,7 @@ const CARDS: { out: string; title: string; subtitle: string; path: string }[] = 
 // points at /og/projects/<slug>.png). Subtitles follow each project's tagline.
 const PROJECT_CARDS: { slug: string; title: string; subtitle: string }[] = [
   { slug: "time", title: "Time", subtitle: "A web clock synced over NTP that stays right when your device is not" },
-  { slug: "spectrum", title: "Spectrum", subtitle: "Eight color tools in one browser app, and your images never leave it" },
+  { slug: "spectrum", title: "Spectrum", subtitle: "Nine color tools in one browser app, and your images never leave it" },
   { slug: "entropy", title: "Entropy", subtitle: "A password generator that tells you honestly how long a password lasts" },
   { slug: "zephyr", title: "Zephyr", subtitle: "A to-do list and a focus timer that work offline, no account needed" },
   { slug: "senbon", title: "Senbon", subtitle: "My markdown journal, kept out of search engines on purpose" },
@@ -185,7 +185,7 @@ const PROJECT_CARDS: { slug: string; title: string; subtitle: string }[] = [
   { slug: "jester", title: "Jester", subtitle: "A fast Windows notepad with tabs, find in files and PDF export" },
   { slug: "remnants", title: "Remnants", subtitle: "A quiet build of the VS Code editor, with all AI and telemetry removed" },
   { slug: "portfolio", title: "Portfolio", subtitle: "The site you are reading, in four languages and quick on every page" },
-  { slug: "oxidize", title: "Oxidize", subtitle: "A Windows uninstaller that also removes the leftovers, with an undo" },
+  { slug: "oxidize", title: "Oxidize", subtitle: "A Windows uninstaller that also removes the leftovers, with optional backups" },
   { slug: "inkling", title: "Inkling", subtitle: "Study notes whose to-dos and flashcards gather on one Today page" },
   { slug: "mochi", title: "Mochi", subtitle: "Tiles your Windows desktop from the keyboard, and always gives it back" },
   { slug: "daifuku", title: "Daifuku", subtitle: "A grid of AI coding agents whose borders show which one needs you" },

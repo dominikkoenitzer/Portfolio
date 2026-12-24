@@ -90,6 +90,8 @@ export function useScrollRestoration() {
   useLayoutEffect(() => {
     if (entryKey.current === location.key) return;
     const leaving = entryKey.current;
+    // A restore still settling belongs to the entry being left.
+    cancelAnimationFrame(settling.current);
     entryKey.current = location.key;
     pendingPath.current = location.pathname;
 

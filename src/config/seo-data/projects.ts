@@ -64,7 +64,7 @@ const PROJECT_SEO_DESCRIPTIONS: Record<string, string> = {
     "A client-side color toolkit: pull colors out of an image, build gradients and palettes, check WCAG contrast and simulate color blindness.",
   remnants:
     "My build of Code - OSS for Windows, macOS and Linux, with Copilot, chat, agents, telemetry and sign-in cut out and the editor fully intact.",
-  time: "An NTP-synced web clock, accurate to hundredths of a second: the time, date, ISO week and timezone on one bare screen, with nothing to press.",
+  time: "An NTP-synced web clock, usually accurate to hundredths of a second: the time, date, ISO week and timezone on one bare screen, with nothing to press.",
   jester:
     "A native Windows notepad with tabs, line numbers, find-in-files and PDF export, all in one portable Jester.exe with no installer.",
   flow: "A C++17 Windows app that records mouse and keyboard macros, replays them on a high-resolution timer and runs a fast auto-clicker. One exe, no install.",

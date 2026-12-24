@@ -7,7 +7,7 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { useViewportHeight } from "@/hooks/use-viewport-height";
 import { LanguageProvider } from "@/lib/language-provider";
-import { canDrawWebGL } from "@/lib/webgl";
+import { canDrawWebGL2 } from "@/lib/webgl";
 
 // Pulls in the ~70KB ogl lib, so it stays lazy and off the critical path.
 const AuroraBackground = lazy(
@@ -31,10 +31,10 @@ export function PageLayout({ children }: PageLayoutProps) {
   useEffect(() => {
     const idle = window.requestIdleCallback;
     if (idle) {
-      const id = idle(() => setShowVeil(canDrawWebGL()), { timeout: 2000 });
+      const id = idle(() => setShowVeil(canDrawWebGL2()), { timeout: 2000 });
       return () => window.cancelIdleCallback?.(id);
     }
-    const t = setTimeout(() => setShowVeil(canDrawWebGL()), 200);
+    const t = setTimeout(() => setShowVeil(canDrawWebGL2()), 200);
     return () => clearTimeout(t);
   }, []);
 

@@ -196,10 +196,10 @@ export function Navbar() {
   const lastScrollY = useRef<number | null>(null);
 
   useMotionValueEvent(scrollY, "change", (y) => {
-    // The drawer locks the body with position:fixed, which reports a scrollY of
+    // A scroll lock (drawer, palette, dialogs) fixes the body, which reports a scrollY of
     // 0 and would flip both states. Ignoring it also keeps the last real offset,
     // so the restore on close reads as no movement at all.
-    if (mobileMenuOpen) {
+    if (mobileMenuOpen || document.body.style.position === "fixed") {
       return;
     }
 
