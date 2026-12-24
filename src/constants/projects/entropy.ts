@@ -56,20 +56,20 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Nowhere for a password to go",
         body: [
           "The app has no API routes and stores nothing. A script builds the analyzer's dictionaries from public-domain sources (books, the ENABLE word list and US Census name files) and writes them into generated files that ship with the app, so looking up a word while you type costs no request. They sit in their own chunk that only loads when the Analyze tab opens, which keeps the generator light.",
-          "The engine has a suite of 59 tests: one per pattern it recognises, the cheapest-path search, guesses rising with length and with a larger character set, and bits staying the base-2 log of the guess count.",
+          "The engine has a suite of 70 tests: one per pattern it recognises, the cheapest-path search, guesses rising with length and with a larger character set, and bits staying the base-2 log of the guess count.",
         ],
       },
       {
         heading: "A password manager for Windows on the same engine",
         body: [
-          "The Windows app keeps logins in a local vault and types them for you. There is no server and no account to sign up for. Press Alt+E on a sign-in page and Entropy reads the address of the page in front. If exactly one saved login belongs to that site and the cursor is in a text field, it types the username, a Tab and the password. Otherwise a small picker opens with the site's logins on top. A login with saved sites is offered only on those sites and their subdomains, never on an address that merely looks like one of them. I wrote the app in C# on .NET 10 with WinUI 3, starting from the code of Psyche, my two-factor app, and compiled it with Native AOT. Its windows use the website's Y2K poster look and fonts.",
+          "The Windows app keeps logins in a local vault and types them for you. There is no server and no account to sign up for. Press Alt+E on a sign-in page and Entropy reads the address of the page in front. If exactly one saved login belongs to that site and the cursor is in a text field, it types the username, a Tab and the password, or the username alone where the page asks only for that. Otherwise a small picker opens with the site's logins on top. A login with saved sites is offered only on those sites, their subdomains and the other addresses of a service Entropy knows, never on an address that merely looks like one of them. I wrote the app in C# on .NET 10 with WinUI 3, starting from the code of Psyche, my two-factor app, and compiled it with Native AOT. Its windows use the website's Y2K poster look and fonts.",
         ],
         figure: 3,
       },
       {
         heading: "A health check that stays on the PC",
         body: [
-          "The Health page puts each saved password through the analyzer and sorts the problems into four groups: found in a leak, weak, reused and old. The leak check runs offline against about a million of the most common passwords from public leaks. A binary fuse filter of 2.26 MB keeps a 16-bit fingerprint of each one's SHA-256 and raises a false alarm for about 1 in 65,536 passwords that never leaked. I ported the website's generator and analyzer to C#, including randInt, the function that draws random numbers without modulo bias. A script runs the website's own TypeScript over 704 passwords and 672 generator settings and saves the results, and the C# tests have to reproduce every guess count, bit value, tier and crack time in that file. In all there are 832 xUnit test cases for the core library and 156 for the Windows layer.",
+          "The Health page puts each saved password through the analyzer and sorts the problems into four groups: found in a leak, weak, reused and old. The leak check runs offline against about a million of the most common passwords from public leaks. A binary fuse filter of 2.26 MB keeps a 16-bit fingerprint of each one's SHA-256 and raises a false alarm for about 1 in 65,536 passwords that never leaked. I ported the website's generator and analyzer to C#, including randInt, the function that draws random numbers without modulo bias. A script runs the website's own TypeScript over 704 passwords and 672 generator settings and saves the results, and the C# tests have to reproduce every guess count, bit value, tier and crack time in that file. In all there are more than 3,900 xUnit test cases for the core library and the Windows layer.",
         ],
         figure: 4,
       },
@@ -77,7 +77,7 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Codes, imports and the vault",
         body: [
           "A login keeps its last ten passwords with the date each one was replaced, and can hold a one-time code that a second Alt+E types into the code field. Secure notes and payment cards live in the same vault. An import reads the password exports of browsers and other password apps and, once every entry is saved, overwrites the export file with zeros and deletes it.",
-          "The vault is encrypted with XChaCha20-Poly1305 under a key that Windows protects for the signed-in account, so it needs no master password and opens on no other account. Entropy wipes its keys when Windows locks or sleeps, and signing back in to Windows is enough to open the vault again. After 15 minutes without use, the default, it wipes them as well, and the first password, code or backup after that asks for Windows Hello once. A backup carries a password of its own, stretched with Argon2id, and restores on any PC: in full into an empty vault, and into a filled one by adding only what it lacks.",
+          "The vault is encrypted with XChaCha20-Poly1305 under a key that Windows protects for the signed-in account, so it needs no master password and opens on no other account. Entropy wipes its keys when Windows locks or sleeps, and signing back in to Windows is enough to open the vault again. After 15 minutes without use, the default, it wipes them as well, unless its main window is open. Either way, the first password, code or backup after that asks for Windows Hello once. A backup carries a password of its own, stretched with Argon2id, and restores on any PC: in full into an empty vault, and into a filled one by adding only what it lacks.",
         ],
         figure: 2,
       },
@@ -138,20 +138,20 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Kein Ort, an den ein Passwort gehen könnte",
         body: [
           "Die App hat keine API-Routen und speichert nichts. Die Wörterbücher für die Analyse baut ein Skript aus gemeinfreien Quellen (Bücher, die ENABLE-Wortliste und Namenslisten des US-Zensus) und schreibt sie in generierte Dateien, die mit der App ausgeliefert werden, darum kostet eine Wortsuche beim Tippen keinen Request. Sie liegen in einem eigenen Chunk, der erst lädt, wenn der Analysieren-Tab aufgeht, so bleibt der Generator leicht.",
-          "Die Engine hat eine Suite von 59 Tests: einen pro erkanntem Muster, die Suche nach dem billigsten Pfad, mehr Versuche bei mehr Länge und grösserem Zeichensatz und Bits, die immer der Zweierlogarithmus der Versuche bleiben.",
+          "Die Engine hat eine Suite von 70 Tests: einen pro erkanntem Muster, die Suche nach dem billigsten Pfad, mehr Versuche bei mehr Länge und grösserem Zeichensatz und Bits, die immer der Zweierlogarithmus der Versuche bleiben.",
         ],
       },
       {
         heading: "Ein Passwortmanager für Windows auf derselben Engine",
         body: [
-          "Die Windows-App bewahrt Logins in einem lokalen Tresor auf und tippt sie ein. Es gibt keinen Server und kein Konto, das man eröffnen müsste. Drückt man auf einer Anmeldeseite Alt+E, liest Entropy die Adresse der Seite im Vordergrund. Gehört genau ein gespeichertes Login zu dieser Seite und steht der Cursor in einem Textfeld, tippt Entropy den Benutzernamen, einen Tab und das Passwort ein. Sonst öffnet sich ein kleines Auswahlfenster mit den Logins der Seite zuoberst. Ein Login mit gespeicherten Seiten wird nur auf diesen Seiten und ihren Subdomains angeboten, nie auf einer Adresse, die einer von ihnen bloss ähnlich sieht. Die App habe ich in C# auf .NET 10 mit WinUI 3 geschrieben, ausgehend vom Code von Psyche, meiner Zwei-Faktor-App, und mit Native AOT kompiliert. Ihre Fenster übernehmen den Y2K-Posterlook und die Schriften der Website.",
+          "Die Windows-App bewahrt Logins in einem lokalen Tresor auf und tippt sie ein. Es gibt keinen Server und kein Konto, das man eröffnen müsste. Drückt man auf einer Anmeldeseite Alt+E, liest Entropy die Adresse der Seite im Vordergrund. Gehört genau ein gespeichertes Login zu dieser Seite und steht der Cursor in einem Textfeld, tippt Entropy den Benutzernamen, einen Tab und das Passwort ein, oder nur den Benutzernamen, wenn die Seite nur ihn verlangt. Sonst öffnet sich ein kleines Auswahlfenster mit den Logins der Seite zuoberst. Ein Login mit gespeicherten Seiten wird nur auf diesen Seiten, ihren Subdomains und den weiteren Adressen eines Dienstes angeboten, den Entropy kennt, nie auf einer Adresse, die einer von ihnen bloss ähnlich sieht. Die App habe ich in C# auf .NET 10 mit WinUI 3 geschrieben, ausgehend vom Code von Psyche, meiner Zwei-Faktor-App, und mit Native AOT kompiliert. Ihre Fenster übernehmen den Y2K-Posterlook und die Schriften der Website.",
         ],
         figure: 3,
       },
       {
         heading: "Ein Gesundheitscheck, der auf dem PC bleibt",
         body: [
-          "Die Health-Seite schickt jedes gespeicherte Passwort durch die Analyse und ordnet die Probleme in vier Gruppen: in einem Leak gefunden, schwach, mehrfach verwendet und alt. Die Leak-Prüfung läuft offline gegen rund eine Million der häufigsten Passwörter aus öffentlichen Leaks. Ein Binary Fuse Filter von 2,26 MB hält vom SHA-256 jedes Passworts einen 16-Bit-Fingerabdruck und meldet etwa 1 von 65'536 nie geleakten Passwörtern fälschlich als gefunden. Generator und Analyse der Website habe ich nach C# portiert, samt randInt, der Funktion, die Zufallszahlen ohne Modulo-Verzerrung zieht. Ein Skript lässt das TypeScript der Website über 704 Passwörter und 672 Generator-Einstellungen laufen und speichert die Ergebnisse, und die C#-Tests müssen jede Anzahl Versuche, jeden Bitwert, jede Stufe und jede Knackzeit in dieser Datei genau treffen. Insgesamt gibt es für die Kernbibliothek 832 xUnit-Testfälle und für die Windows-Schicht 156.",
+          "Die Health-Seite schickt jedes gespeicherte Passwort durch die Analyse und ordnet die Probleme in vier Gruppen: in einem Leak gefunden, schwach, mehrfach verwendet und alt. Die Leak-Prüfung läuft offline gegen rund eine Million der häufigsten Passwörter aus öffentlichen Leaks. Ein Binary Fuse Filter von 2,26 MB hält vom SHA-256 jedes Passworts einen 16-Bit-Fingerabdruck und meldet etwa 1 von 65'536 nie geleakten Passwörtern fälschlich als gefunden. Generator und Analyse der Website habe ich nach C# portiert, samt randInt, der Funktion, die Zufallszahlen ohne Modulo-Verzerrung zieht. Ein Skript lässt das TypeScript der Website über 704 Passwörter und 672 Generator-Einstellungen laufen und speichert die Ergebnisse, und die C#-Tests müssen jede Anzahl Versuche, jeden Bitwert, jede Stufe und jede Knackzeit in dieser Datei genau treffen. Insgesamt gibt es für die Kernbibliothek und die Windows-Schicht mehr als 3900 xUnit-Testfälle.",
         ],
         figure: 4,
       },
@@ -159,7 +159,7 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Codes, Importe und der Tresor",
         body: [
           "Ein Login behält seine letzten zehn Passwörter mit dem Datum, an dem jedes ersetzt wurde, und kann einen Einmalcode enthalten, den ein zweites Alt+E ins Codefeld tippt. Sichere Notizen und Zahlungskarten liegen im selben Tresor. Ein Import liest die Passwort-Exporte von Browsern und anderen Passwort-Apps, und sobald jeder Eintrag gespeichert ist, überschreibt er die Exportdatei mit Nullen und löscht sie.",
-          "Der Tresor ist mit XChaCha20-Poly1305 verschlüsselt, unter einem Schlüssel, den Windows für das angemeldete Konto schützt, also braucht er kein Master-Passwort und öffnet sich auf keinem anderen Konto. Entropy verwirft seine Schlüssel, wenn Windows sperrt oder in den Energiesparmodus geht, und die nächste Anmeldung bei Windows genügt, um den Tresor wieder zu öffnen. Nach 15 Minuten ohne Benutzung, so die Voreinstellung, verwirft es sie ebenfalls, und danach fragt das erste Passwort, der erste Code oder das erste Backup einmal nach Windows Hello. Ein Backup hat ein eigenes Passwort, mit Argon2id gestreckt, und lässt sich auf jedem PC wiederherstellen: in einen leeren Tresor vollständig, in einen gefüllten nur mit dem, was ihm fehlt.",
+          "Der Tresor ist mit XChaCha20-Poly1305 verschlüsselt, unter einem Schlüssel, den Windows für das angemeldete Konto schützt, also braucht er kein Master-Passwort und öffnet sich auf keinem anderen Konto. Entropy verwirft seine Schlüssel, wenn Windows sperrt oder in den Energiesparmodus geht, und die nächste Anmeldung bei Windows genügt, um den Tresor wieder zu öffnen. Nach 15 Minuten ohne Benutzung, so die Voreinstellung, verwirft es sie ebenfalls, ausser das Hauptfenster ist offen. In beiden Fällen fragt danach das erste Passwort, der erste Code oder das erste Backup einmal nach Windows Hello. Ein Backup hat ein eigenes Passwort, mit Argon2id gestreckt, und lässt sich auf jedem PC wiederherstellen: in einen leeren Tresor vollständig, in einen gefüllten nur mit dem, was ihm fehlt.",
         ],
         figure: 2,
       },
@@ -220,20 +220,20 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Nulle part où un mot de passe pourrait aller",
         body: [
           "L'app n'a aucune route d'API et ne stocke rien. Un script construit les dictionnaires de l'analyseur à partir de sources du domaine public (des livres, la liste de mots ENABLE et les fichiers de noms du recensement américain) et les écrit dans des fichiers générés livrés avec l'app, si bien que chercher un mot pendant la frappe ne coûte aucune requête. Ils sont dans un chunk à part qui ne se charge qu'à l'ouverture de l'onglet Analyser, ce qui garde le générateur léger.",
-          "Le moteur a une suite de 59 tests : un par motif reconnu, la recherche du chemin le moins coûteux, des essais qui augmentent avec la longueur et avec un jeu de caractères plus grand, et des bits qui restent le logarithme binaire du nombre d'essais.",
+          "Le moteur a une suite de 70 tests : un par motif reconnu, la recherche du chemin le moins coûteux, des essais qui augmentent avec la longueur et avec un jeu de caractères plus grand, et des bits qui restent le logarithme binaire du nombre d'essais.",
         ],
       },
       {
         heading: "Un gestionnaire de mots de passe pour Windows sur le même moteur",
         body: [
-          "L'app Windows garde les identifiants dans un coffre local et les tape à votre place. Il n'y a ni serveur ni compte à créer. Sur une page de connexion, Alt+E fait lire à Entropy l'adresse de la page au premier plan. Si un seul identifiant enregistré correspond à ce site et que le curseur est dans un champ de texte, il tape le nom d'utilisateur, une tabulation et le mot de passe. Sinon, un petit sélecteur s'ouvre avec les identifiants du site en tête. Un identifiant avec des sites enregistrés n'est proposé que sur ces sites et leurs sous-domaines, jamais sur une adresse qui ne fait que leur ressembler. J'ai écrit l'app en C# sur .NET 10 avec WinUI 3, à partir du code de Psyche, mon app de double authentification, et je l'ai compilée avec Native AOT. Ses fenêtres reprennent le style d'affiche Y2K et les polices du site.",
+          "L'app Windows garde les identifiants dans un coffre local et les tape à votre place. Il n'y a ni serveur ni compte à créer. Sur une page de connexion, Alt+E fait lire à Entropy l'adresse de la page au premier plan. Si un seul identifiant enregistré correspond à ce site et que le curseur est dans un champ de texte, il tape le nom d'utilisateur, une tabulation et le mot de passe, ou le nom d'utilisateur seul si la page ne demande que lui. Sinon, un petit sélecteur s'ouvre avec les identifiants du site en tête. Un identifiant avec des sites enregistrés n'est proposé que sur ces sites, leurs sous-domaines et les autres adresses d'un service qu'Entropy connaît, jamais sur une adresse qui ne fait que leur ressembler. J'ai écrit l'app en C# sur .NET 10 avec WinUI 3, à partir du code de Psyche, mon app de double authentification, et je l'ai compilée avec Native AOT. Ses fenêtres reprennent le style d'affiche Y2K et les polices du site.",
         ],
         figure: 3,
       },
       {
         heading: "Un bilan de santé qui reste sur le PC",
         body: [
-          "La page Health passe chaque mot de passe enregistré dans l'analyseur et range les problèmes en quatre groupes : trouvé dans une fuite, faible, réutilisé et ancien. La vérification des fuites se fait hors ligne, contre environ un million des mots de passe les plus courants issus de fuites publiques. Un filtre binary fuse de 2,26 Mo garde une empreinte de 16 bits du SHA-256 de chacun, et signale à tort environ 1 mot de passe sur 65 536 qui n'a jamais fuité. J'ai porté en C# le générateur et l'analyseur du site, y compris randInt, la fonction qui tire des nombres aléatoires sans biais de modulo. Un script fait tourner le TypeScript du site sur 704 mots de passe et 672 réglages du générateur et enregistre les résultats, et les tests C# doivent retrouver chaque nombre d'essais, chaque valeur en bits, chaque palier et chaque temps de cassage de ce fichier. Au total, la bibliothèque centrale a 832 cas de test xUnit, la couche Windows 156.",
+          "La page Health passe chaque mot de passe enregistré dans l'analyseur et range les problèmes en quatre groupes : trouvé dans une fuite, faible, réutilisé et ancien. La vérification des fuites se fait hors ligne, contre environ un million des mots de passe les plus courants issus de fuites publiques. Un filtre binary fuse de 2,26 Mo garde une empreinte de 16 bits du SHA-256 de chacun, et signale à tort environ 1 mot de passe sur 65 536 qui n'a jamais fuité. J'ai porté en C# le générateur et l'analyseur du site, y compris randInt, la fonction qui tire des nombres aléatoires sans biais de modulo. Un script fait tourner le TypeScript du site sur 704 mots de passe et 672 réglages du générateur et enregistre les résultats, et les tests C# doivent retrouver chaque nombre d'essais, chaque valeur en bits, chaque palier et chaque temps de cassage de ce fichier. Au total, la bibliothèque centrale et la couche Windows ont plus de 3900 cas de test xUnit.",
         ],
         figure: 4,
       },
@@ -241,7 +241,7 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "Codes, importations et coffre",
         body: [
           "Un identifiant garde ses dix derniers mots de passe avec la date où chacun a été remplacé, et peut contenir un code à usage unique qu'un second Alt+E tape dans le champ du code. Les notes sécurisées et les cartes de paiement sont dans le même coffre. Une importation lit les exports de mots de passe des navigateurs et d'autres apps de mots de passe, puis, une fois chaque entrée enregistrée, écrase le fichier d'export avec des zéros et le supprime.",
-          "Le coffre est chiffré avec XChaCha20-Poly1305 sous une clé que Windows protège pour le compte connecté : il n'a besoin d'aucun mot de passe maître et ne s'ouvre sur aucun autre compte. Entropy efface ses clés quand Windows se verrouille ou se met en veille, et se reconnecter à Windows suffit pour rouvrir le coffre. Il les efface aussi après 15 minutes d'inactivité, le réglage par défaut, et ensuite, le premier mot de passe, code ou sauvegarde demande Windows Hello une fois. Une sauvegarde a son propre mot de passe, étiré avec Argon2id, et se restaure sur n'importe quel PC : en entier dans un coffre vide, et dans un coffre déjà rempli en n'ajoutant que ce qui lui manque.",
+          "Le coffre est chiffré avec XChaCha20-Poly1305 sous une clé que Windows protège pour le compte connecté : il n'a besoin d'aucun mot de passe maître et ne s'ouvre sur aucun autre compte. Entropy efface ses clés quand Windows se verrouille ou se met en veille, et se reconnecter à Windows suffit pour rouvrir le coffre. Il les efface aussi après 15 minutes d'inactivité, le réglage par défaut, sauf si sa fenêtre principale est ouverte. Dans les deux cas, le premier mot de passe, code ou sauvegarde demande ensuite Windows Hello une fois. Une sauvegarde a son propre mot de passe, étiré avec Argon2id, et se restaure sur n'importe quel PC : en entier dans un coffre vide, et dans un coffre déjà rempli en n'ajoutant que ce qui lui manque.",
         ],
         figure: 2,
       },
@@ -302,20 +302,20 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "密码无处可去",
         body: [
           "应用没有 API 路由，也不存储任何东西。分析所需的词表由一个脚本从公有领域的来源生成（书籍、ENABLE 词表和美国人口普查的姓名文件），写进随应用一起发布的生成文件里，所以打字时查词不产生任何请求。词表放在单独的代码块里，只有打开分析页时才加载，生成器因此保持轻量。",
-          "引擎有一套 59 个测试：每种识别模式一个用例，最省力路径的搜索，尝试次数随长度和更大的字符集增加，以及比特数始终等于尝试次数的二进制对数。",
+          "引擎有一套 70 个测试：每种识别模式一个用例，最省力路径的搜索，尝试次数随长度和更大的字符集增加，以及比特数始终等于尝试次数的二进制对数。",
         ],
       },
       {
         heading: "同一套引擎上的 Windows 密码管理器",
         body: [
-          "Windows 应用把登录信息存在本地保险库里，并替你输入。没有服务器，也不用注册账号。在登录页面按下 Alt+E，Entropy 会读取前台页面的地址。如果恰好有一条已保存的登录属于这个网站，并且光标在文本框里，它就输入用户名、一个 Tab 和密码。否则会弹出一个小选择窗口，这个网站的登录排在最前面。已保存网站的登录只会在这些网站及其子域名上出现，绝不会出现在只是看起来相像的地址上。这个应用是我用 C# 在 .NET 10 上配合 WinUI 3 写的，以我的双重验证应用 Psyche 的代码为起点，并用 Native AOT 编译。它的窗口沿用网站的 Y2K 海报风格和字体。",
+          "Windows 应用把登录信息存在本地保险库里，并替你输入。没有服务器，也不用注册账号。在登录页面按下 Alt+E，Entropy 会读取前台页面的地址。如果恰好有一条已保存的登录属于这个网站，并且光标在文本框里，它就输入用户名、一个 Tab 和密码；如果页面只要求用户名，就只输入用户名。否则会弹出一个小选择窗口，这个网站的登录排在最前面。已保存网站的登录只会在这些网站、它们的子域名，以及 Entropy 认识的同一服务的其他地址上出现，绝不会出现在只是看起来相像的地址上。这个应用是我用 C# 在 .NET 10 上配合 WinUI 3 写的，以我的双重验证应用 Psyche 的代码为起点，并用 Native AOT 编译。它的窗口沿用网站的 Y2K 海报风格和字体。",
         ],
         figure: 3,
       },
       {
         heading: "留在本机上的健康检查",
         body: [
-          "Health 页面把每个已保存的密码交给分析器，把问题分成四组：出现在泄露中、弱、重复使用和过旧。泄露检查完全离线，对照的是公开泄露中最常见的约一百万个密码。一个 2.26 MB 的 binary fuse 过滤器为每个密码的 SHA-256 保存一个 16 位指纹，对从未泄露的密码，大约每 65,536 个会误报一个。我把网站的生成器和分析器移植到了 C#，包括不带取模偏差地抽取随机数的 randInt 函数。一个脚本用网站自己的 TypeScript 跑 704 个密码和 672 种生成器设置，把结果存成文件，C# 测试必须逐一还原其中每个尝试次数、比特值、等级和破解时间。核心库共有 832 个 xUnit 测试用例，Windows 层有 156 个。",
+          "Health 页面把每个已保存的密码交给分析器，把问题分成四组：出现在泄露中、弱、重复使用和过旧。泄露检查完全离线，对照的是公开泄露中最常见的约一百万个密码。一个 2.26 MB 的 binary fuse 过滤器为每个密码的 SHA-256 保存一个 16 位指纹，对从未泄露的密码，大约每 65,536 个会误报一个。我把网站的生成器和分析器移植到了 C#，包括不带取模偏差地抽取随机数的 randInt 函数。一个脚本用网站自己的 TypeScript 跑 704 个密码和 672 种生成器设置，把结果存成文件，C# 测试必须逐一还原其中每个尝试次数、比特值、等级和破解时间。核心库和 Windows 层共有 3900 多个 xUnit 测试用例。",
         ],
         figure: 4,
       },
@@ -323,7 +323,7 @@ export const entropy: Record<Language, LocalizedContent> = {
         heading: "验证码、导入与保险库",
         body: [
           "每条登录会保留最近十个旧密码和各自被替换的日期，也可以存一个一次性验证码，再按一次 Alt+E 就会把它输入验证码框。安全笔记和支付卡放在同一个保险库里。导入功能读取浏览器和其他密码应用导出的密码文件，等每一条都保存好后，用零覆盖导出文件再把它删除。",
-          "保险库用 XChaCha20-Poly1305 加密，密钥由 Windows 为当前登录的账户保护，所以不需要主密码，换一个账户也打不开。Windows 锁屏或睡眠时，Entropy 会清除密钥，重新登录 Windows 就能再次打开保险库。闲置 15 分钟后（默认设置）它也会清除密钥，之后第一次取用密码、验证码或备份时会要求一次 Windows Hello。备份有自己的密码，经 Argon2id 加强，可以在任何电脑上恢复：恢复到空保险库时全部导入，恢复到已有内容的保险库时只补上缺少的条目。",
+          "保险库用 XChaCha20-Poly1305 加密，密钥由 Windows 为当前登录的账户保护，所以不需要主密码，换一个账户也打不开。Windows 锁屏或睡眠时，Entropy 会清除密钥，重新登录 Windows 就能再次打开保险库。闲置 15 分钟后（默认设置）它也会清除密钥，除非主窗口开着。无论哪种情况，之后第一次取用密码、验证码或备份时会要求一次 Windows Hello。备份有自己的密码，经 Argon2id 加强，可以在任何电脑上恢复：恢复到空保险库时全部导入，恢复到已有内容的保险库时只补上缺少的条目。",
         ],
         figure: 2,
       },

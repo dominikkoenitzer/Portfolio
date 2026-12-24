@@ -34,7 +34,7 @@ export const story: Story = {
   return serverNowMs - (startWallMs + rttMs / 2)
 }
 
-export function pickBestSample(samples: readonly SyncSample[]): SyncSample {
+export function pickBestSample<T extends SyncSample>(samples: readonly T[]): T {
   return samples.reduce((a, b) => (b.rttMs < a.rttMs ? b : a))
 }`,
             caption: "The whole correction: the stamp placed halfway through the trip, and the fastest sample taken as it is.",

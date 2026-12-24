@@ -50,7 +50,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "Saving never truncates the file you already have",
         body: [
           "The obvious way to save is to open the file for writing and put the text in. Opening for writing empties the file first, so a crash or a full disk halfway through leaves you with less than you had before you pressed Ctrl+S.",
-          "Jester writes the text to a hidden temporary file in the same folder and then swaps it in over the original with File.Replace. If anything fails before the swap, the old file is untouched and the temporary one is cleaned up.",
+          "Jester writes the text to a temporary file in the same folder and then swaps it in over the original with File.Replace. If anything fails before the swap, the old file is untouched and the temporary one is cleaned up.",
           "Leaving gets the same care. Closing a tab with unsaved changes asks first. Unsaved and untitled tabs are written to the session a moment after each change, so their text comes back on the next start after closing the window, signing out of Windows or even a crash. Only if that session cannot be written does Jester ask, and then Cancel holds the sign-out back. An unexpected error on the UI thread is written to a crash log in AppData and shown in a message, and the other tabs stay open.",
         ],
         code: {
@@ -72,7 +72,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "One exe, even with a PDF library inside",
         body: [
           "Jester ships as one self-contained Jester.exe with the .NET 10 runtime compressed inside it, so it runs on Windows 10 and 11 without an installer or a separate .NET install. The build is unsigned, so the first launch can show a SmartScreen prompt.",
-          "QuestPDF came with a catch: it copies its bundled Lato fonts next to the executable as loose files. Jester never uses them, since a PDF is set in the editor's own font, Cascadia Mono unless another is chosen, read from the fonts installed on the PC. So a step in the project file strips them from the published build and the release stays a single file.",
+          "QuestPDF came with a catch: it copies its bundled Lato fonts next to the executable as loose files. Jester never uses them, since a PDF is set in the editor's own font, Cascadia Mono unless another is chosen, or Consolas where that is missing, read from the fonts installed on the PC. So a step in the project file strips them from the published build and the release stays a single file.",
           "The export itself is A4 with 2 cm margins, the file name as a header over a gold rule and page numbers in the footer. Long lines wrap to the page.",
         ],
       },
@@ -107,7 +107,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "Speichern kürzt nie die Datei, die schon da ist",
         body: [
           "Der naheliegende Weg zum Speichern: Datei zum Schreiben öffnen, Text hinein. Nur leert das Öffnen zum Schreiben die Datei zuerst, und ein Absturz oder eine volle Festplatte mittendrin hinterlässt weniger, als vor Ctrl+S da war.",
-          "Jester schreibt den Text in eine versteckte temporäre Datei im selben Ordner und tauscht sie dann mit File.Replace gegen das Original aus. Scheitert vor dem Tausch etwas, bleibt die alte Datei unberührt, und die temporäre wird aufgeräumt.",
+          "Jester schreibt den Text in eine temporäre Datei im selben Ordner und tauscht sie dann mit File.Replace gegen das Original aus. Scheitert vor dem Tausch etwas, bleibt die alte Datei unberührt, und die temporäre wird aufgeräumt.",
           "Beim Verlassen gilt dieselbe Sorgfalt. Wer einen Tab mit ungespeicherten Änderungen schliesst, wird zuerst gefragt. Ungespeicherte und unbenannte Tabs werden einen Moment nach jeder Änderung in die Sitzung geschrieben, ihr Text kommt also beim nächsten Start zurück, nach dem Schliessen des Fensters, dem Abmelden von Windows oder sogar einem Absturz. Nur wenn sich diese Sitzung nicht schreiben lässt, fragt Jester nach, und dann hält Abbrechen die Abmeldung auf. Ein unerwarteter Fehler im UI-Thread landet in einem Absturzprotokoll unter AppData und in einer Meldung, und die anderen Tabs bleiben offen.",
         ],
         code: {
@@ -129,7 +129,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "Eine Exe, auch mit PDF-Bibliothek drin",
         body: [
           "Jester kommt als eine eigenständige Jester.exe, die .NET-10-Runtime komprimiert darin, und läuft so auf Windows 10 und 11 ohne Installer und ohne separate .NET-Installation. Der Build ist nicht signiert, beim ersten Start kann also SmartScreen nachfragen.",
-          "QuestPDF brachte einen Haken mit: Es kopiert seine mitgelieferten Lato-Schriften als lose Dateien neben die Exe. Jester braucht sie nie, denn ein PDF wird in der Schrift des Editors gesetzt, Cascadia Mono, falls keine andere gewählt ist, und die kommt aus den auf dem PC installierten Schriften. Ein Schritt in der Projektdatei nimmt sie deshalb aus dem veröffentlichten Build, und das Release bleibt eine einzige Datei.",
+          "QuestPDF brachte einen Haken mit: Es kopiert seine mitgelieferten Lato-Schriften als lose Dateien neben die Exe. Jester braucht sie nie, denn ein PDF wird in der Schrift des Editors gesetzt, Cascadia Mono, falls keine andere gewählt ist, oder Consolas, wo sie fehlt, und die kommt aus den auf dem PC installierten Schriften. Ein Schritt in der Projektdatei nimmt sie deshalb aus dem veröffentlichten Build, und das Release bleibt eine einzige Datei.",
           "Der Export selbst ist A4 mit 2 cm Rand, dem Dateinamen als Kopfzeile über einer goldenen Linie und Seitenzahlen in der Fusszeile. Lange Zeilen brechen auf der Seite um.",
         ],
       },
@@ -164,7 +164,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "Enregistrer ne vide jamais le fichier existant",
         body: [
           "La façon évidente d'enregistrer, c'est d'ouvrir le fichier en écriture et d'y mettre le texte. Or l'ouverture en écriture vide d'abord le fichier, et un plantage ou un disque plein en cours de route vous laisse avec moins qu'avant le Ctrl+S.",
-          "Jester écrit le texte dans un fichier temporaire caché du même dossier, puis le met à la place de l'original avec File.Replace. Si quelque chose échoue avant l'échange, l'ancien fichier reste intact et le temporaire est nettoyé.",
+          "Jester écrit le texte dans un fichier temporaire du même dossier, puis le met à la place de l'original avec File.Replace. Si quelque chose échoue avant l'échange, l'ancien fichier reste intact et le temporaire est nettoyé.",
           "Partir demande le même soin. Fermer un onglet avec des modifications non enregistrées pose d'abord la question. Les onglets non enregistrés et sans titre sont écrits dans la session un instant après chaque modification, et leur texte revient au lancement suivant, après la fermeture de la fenêtre, une déconnexion de Windows ou même un plantage. Jester ne pose la question que si cette session ne peut pas être écrite, et Annuler retient alors la déconnexion. Une erreur inattendue sur le thread d'interface est écrite dans un journal de plantage sous AppData et affichée dans un message, et les autres onglets restent ouverts.",
         ],
         code: {
@@ -186,7 +186,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "Un seul exe, même avec une bibliothèque PDF dedans",
         body: [
           "Jester se livre en un Jester.exe autonome, runtime .NET 10 compressé à l'intérieur, et tourne donc sur Windows 10 et 11 sans installateur ni installation .NET séparée. Le build n'est pas signé, le premier lancement peut donc afficher une alerte SmartScreen.",
-          "QuestPDF est venu avec un piège : il copie ses polices Lato fournies à côté de l'exécutable, en fichiers séparés. Jester ne s'en sert jamais, puisqu'un PDF est composé dans la police de l'éditeur, Cascadia Mono sauf autre choix, lue parmi les polices installées sur le PC ; une étape du fichier de projet les retire donc du build publié, et la version publiée reste un seul fichier.",
+          "QuestPDF est venu avec un piège : il copie ses polices Lato fournies à côté de l'exécutable, en fichiers séparés. Jester ne s'en sert jamais, puisqu'un PDF est composé dans la police de l'éditeur, Cascadia Mono sauf autre choix, ou Consolas si elle manque, lue parmi les polices installées sur le PC ; une étape du fichier de projet les retire donc du build publié, et la version publiée reste un seul fichier.",
           "L'export lui-même est en A4 avec des marges de 2 cm, le nom du fichier en en-tête au-dessus d'un filet doré et les numéros de page en pied de page. Les longues lignes passent à la ligne sur la page.",
         ],
       },
@@ -221,7 +221,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "保存永远不会清空已有的文件",
         body: [
           "最直接的保存方式，是以写入模式打开文件再把文字放进去。可是以写入模式打开会先把文件清空，写到一半时程序崩溃或磁盘写满，你手里的东西就比按 Ctrl+S 之前还少。",
-          "Jester 先把文字写进同一文件夹里的一个隐藏临时文件，再用 File.Replace 把它换到原文件的位置。交换之前任何一步出错，旧文件都原封不动，临时文件也会被清理掉。",
+          "Jester 先把文字写进同一文件夹里的一个临时文件，再用 File.Replace 把它换到原文件的位置。交换之前任何一步出错，旧文件都原封不动，临时文件也会被清理掉。",
           "离开时也一样小心。带着未保存的修改关闭标签页，会先问一声。未保存和未命名的标签页在每次修改后片刻就会写进会话，所以无论是关闭窗口、注销 Windows，还是程序崩溃，下次启动时文字都会原样回来。只有这份会话写不进去时，Jester 才会询问，这时选择取消，注销就会被拦下。界面线程上的意外错误会写进 AppData 下的崩溃日志并弹出提示，其他标签页照样开着。",
         ],
         code: {
@@ -243,7 +243,7 @@ export const jester: Record<Language, LocalizedContent> = {
         heading: "一个 exe，哪怕里面装着 PDF 库",
         body: [
           "Jester 以一个自包含的 Jester.exe 发布，.NET 10 运行时压缩在里面，所以在 Windows 10 和 11 上无需安装程序，也不用另装 .NET。这个构建没有签名，第一次启动时可能会出现 SmartScreen 提示。",
-          "QuestPDF 带来一个麻烦：它会把自带的 Lato 字体作为零散文件复制到可执行文件旁边。Jester 从来用不到它们，因为 PDF 用的是编辑器的字体，没另选时就是 Cascadia Mono，取自电脑上已安装的字体，所以项目文件里有一步会把它们从发布构建中剔除，发布版依旧只是一个文件。",
+          "QuestPDF 带来一个麻烦：它会把自带的 Lato 字体作为零散文件复制到可执行文件旁边。Jester 从来用不到它们，因为 PDF 用的是编辑器的字体，没另选时就是 Cascadia Mono，没有它时用 Consolas，取自电脑上已安装的字体，所以项目文件里有一步会把它们从发布构建中剔除，发布版依旧只是一个文件。",
           "导出本身是 A4，页边距 2 厘米，页眉是文件名，下面一条金色细线，页脚是页码。过长的行会在页面内自动换行。",
         ],
       },

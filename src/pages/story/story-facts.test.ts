@@ -19,6 +19,15 @@ describe("story facts", () => {
     expect(text("spectrum")).toContain("Nine colour tools");
   });
 
+  it("says what Alt+E types, how Zephyr reads a date and where Jester writes first", () => {
+    expect(text("entropy")).toContain("the username alone where the page asks only for that");
+    expect(text("time")).toContain("pickBestSample<T extends SyncSample>");
+    expect(text("zephyr")).toContain("today and tomorrow last");
+    expect(text("zephyr")).toContain("only after on, by, due, until or this");
+    expect(text("zephyr")).not.toMatch(/every write/);
+    expect(text("jester")).not.toContain("hidden temporary file");
+  });
+
   it("points a Remnants comparison at the current upstream commit", () => {
     expect(text("remnants")).toContain("Clone upstream at 04c0d99f");
   });

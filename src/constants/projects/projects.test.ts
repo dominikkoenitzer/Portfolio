@@ -369,6 +369,37 @@ describe("facts about the apps", () => {
     expect(llmsFull).toContain("10 commands, 694 tests");
   });
 
+  it("says when Entropy locks, where it offers a login and what it types", () => {
+    for (const { code, text } of pages("entropy")) {
+      expect(text, code).not.toMatch(/59 (tests|Tests|个)|832/);
+      expect(text, code).toMatch(/main window|Hauptfenster|fenêtre principale|主窗口/);
+      expect(text, code).toMatch(/a service Entropy knows|eines Dienstes angeboten, den Entropy kennt|un service qu'Entropy connaît|Entropy 认识的同一服务/);
+      expect(text, code).toMatch(/the username alone|nur den Benutzernamen|nom d'utilisateur seul|只输入用户名/);
+    }
+    expect(llmsFull).not.toMatch(/832 xUnit|those sites and their subdomains, never/);
+    expect(llmsFull).toContain("unless the main window is open");
+  });
+
+  it("quotes Time's and Zephyr's code as it stands and counts their tests", () => {
+    for (const { code, text } of pages("time")) {
+      expect(text, code).toContain("pickBestSample<T extends SyncSample>");
+      expect(text, code).toMatch(/107 (tests|Tests|个)/);
+    }
+    for (const { code, text } of pages("zephyr")) {
+      expect(text, code).toContain("return days <= 1 ? count : 0;");
+      expect(text, code).not.toMatch(/bare weekdays last|zuletzt blosse Wochentage|jours de semaine seuls en dernier|单独的星期几最后/);
+      expect(text, code).not.toMatch(/every write|jeder Schreibvorgang|chaque écriture|每次写入/);
+    }
+    for (const stats of values("zephyr")) expect(stats).toContain("882");
+  });
+
+  it("names Jester's fallback font and calls its temporary file no more than that", () => {
+    for (const { code, text } of pages("jester")) {
+      expect(text, code).toContain("Consolas");
+      expect(text, code).not.toMatch(/hidden temporary|versteckte temporäre|temporaire caché|隐藏临时/);
+    }
+  });
+
   it("says Daifuku runs elevated only when the config asks for it", () => {
     for (const { code, text } of pages("daifuku")) {
       expect(text, code).toContain("Claude Code");

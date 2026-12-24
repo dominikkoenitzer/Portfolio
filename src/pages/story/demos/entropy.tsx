@@ -37,7 +37,7 @@ const SAMPLES: Sample[] = [
   {
     password: "P@ssw0rd!23",
     classes: 72,
-    bits: 18,
+    bits: 25,
     tier: "weak",
     gpu: "instantly",
     pieces: [
@@ -48,9 +48,9 @@ const SAMPLES: Sample[] = [
   {
     password: "Sunflower2024!",
     classes: 92,
-    bits: 33,
+    bits: 42,
     tier: "weak",
-    gpu: "in less than a second",
+    gpu: "in 53 seconds",
     pieces: [
       { token: "Sun", found: true, what: "English word no. 348" },
       { token: "flower2024", found: true, what: "Common password no. 19,752" },
@@ -109,7 +109,7 @@ export function AnalyzeDemo() {
   return (
     <Demo
       caption="Pick a password. The small number is what counting character classes gives it; the big one is what is left once the patterns are found."
-      height={360}
+      height={400}
       label="Entropy's analyzer splitting four passwords into the patterns an attacker would try"
       live={`${sample.password}: ${sample.bits} bits, ${sample.tier}. ${status}`}
       phoneHeight={480}
