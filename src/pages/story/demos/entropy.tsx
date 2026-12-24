@@ -37,7 +37,7 @@ const SAMPLES: Sample[] = [
   {
     password: "P@ssw0rd!23",
     classes: 72,
-    bits: 18,
+    bits: 25,
     tier: "weak",
     gpu: "instantly",
     pieces: [
@@ -48,9 +48,9 @@ const SAMPLES: Sample[] = [
   {
     password: "Sunflower2024!",
     classes: 92,
-    bits: 33,
+    bits: 42,
     tier: "weak",
-    gpu: "in less than a second",
+    gpu: "in 53 seconds",
     pieces: [
       { token: "Sun", found: true, what: "English word no. 348" },
       { token: "flower2024", found: true, what: "Common password no. 19,752" },

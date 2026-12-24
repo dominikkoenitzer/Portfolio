@@ -20,11 +20,11 @@ export const story: Story = {
       id: "dates",
       heading: "Most of the parser is what it refuses",
       blocks: [
-        "The date rules run from the most specific to the least, ISO dates first and bare weekdays last, and the first match wins. The harder part is the lines that only look like dates.",
+        "The date rules run from the most specific to the least, ISO dates first, today and tomorrow last, and the first match wins. The harder part is the lines that only look like dates.",
         {
           points: [
             { term: "1/2 kg", text: "An amount before a unit, not the second of January." },
-            { term: "buy sun cream", text: "A short weekday counts only after on, by or this, or at the end." },
+            { term: "buy sun cream", text: "A short weekday counts only after on, by, due, until or this, or at the end." },
             { term: "mars bars", text: "Not March: a month counts only as a whole word beside a day." },
             { term: "2/30", text: "No such day, so no date at all." },
             { term: "at 3pm", text: "Today while it is ahead, else tomorrow; the time stays in the title." },
@@ -60,9 +60,9 @@ export const story: Story = {
     },
     {
       id: "store",
-      heading: "Every view hears every write",
+      heading: "Every view hears the change",
       blocks: [
-        "There is no state library. Tasks, sessions and settings live in small services that write to local storage, and every write fires an event of its own, because the browser's storage event only reaches the other tabs.",
+        "There is no state library. Tasks, sessions and settings live in small services that write to local storage, and a change to them fires an event of its own, because the browser's storage event only reaches the other tabs.",
         {
           code: {
             file: "src/hooks/useStore.js",
@@ -70,6 +70,7 @@ export const story: Story = {
   window.addEventListener(CHANGE_EVENT, refresh);
   window.addEventListener('storage', refresh);
   window.addEventListener('focus', refresh);
+  // …
   return () => {
     window.removeEventListener(CHANGE_EVENT, refresh);
     window.removeEventListener('storage', refresh);

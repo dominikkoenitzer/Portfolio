@@ -47,7 +47,7 @@ export const story: Story = {
       id: "save",
       heading: "Saving never truncates the file you already have",
       blocks: [
-        "Opening a file for writing empties it first, so a crash or a full disk halfway through leaves less than you had before Ctrl+S. Jester writes to a hidden temporary file in the same folder and swaps it in, so a failed write leaves the old file whole.",
+        "Opening a file for writing empties it first, so a crash or a full disk halfway through leaves less than you had before Ctrl+S. Jester writes to a temporary file in the same folder and swaps it in, so a failed write leaves the old file whole.",
         {
           code: {
             file: "MainWindow.Files.cs",

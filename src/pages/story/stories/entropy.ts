@@ -45,7 +45,7 @@ export const story: Story = {
       id: "windows",
       heading: "Alt+E types the login for the page in front",
       blocks: [
-        "The analyzer also runs in a password manager for Windows that I use myself. Alt+E on a sign-in page reads the address in front. With one saved login for that site, it types the username, a Tab and the password; otherwise this picker opens with the site's logins on top. A login is never offered on an address that only looks like its own.",
+        "The analyzer also runs in a password manager for Windows that I use myself. Alt+E on a sign-in page reads the address in front. With one saved login for that site, it types the username, a Tab and the password, or the username alone where the page asks only for that; otherwise this picker opens with the site's logins on top. A login is never offered on an address that only looks like its own.",
         {
           still: {
             name: "entropy-picker",

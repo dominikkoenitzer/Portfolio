@@ -9,7 +9,7 @@ const streakCode = `export function activeStreak(streak, today = new Date()) {
   if (Number.isNaN(last.getTime())) return 0;
 
   const days = Math.round((startOfDay(today) - last) / 86400000);
-  return days === 0 || days === 1 ? count : 0;
+  return days <= 1 ? count : 0;
 }`;
 
 export const zephyr: Record<Language, LocalizedContent> = {
@@ -30,9 +30,9 @@ export const zephyr: Record<Language, LocalizedContent> = {
         figure: 1,
       },
       {
-        heading: "One store, and an event on every write",
+        heading: "One store, and an event when it changes",
         body: [
-          "There is no global state library. Tasks, sessions and settings live in singleton services that write to localStorage under a zephyr_ prefix, and every write fires a zephyr:change event that a few small hooks subscribe to.",
+          "There is no global state library. Tasks, sessions and settings live in singleton services that write to localStorage under a zephyr_ prefix, and a change to them fires a zephyr:change event that a few small hooks subscribe to.",
           "The browser's own storage event only fires in the other tabs, which is why the second event exists: the tab that made the change has to hear about it as well. Between the two, the dashboard figures, the list and a second open tab stay in step without a database behind them.",
         ],
         figure: 2,
@@ -41,7 +41,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
         heading: "Quick add reads the sentence on the device",
         body: [
           "Typing \"Email Sam tomorrow !high #work\" gives a task called Email Sam, due tomorrow, high priority, tagged work. The parser is plain pattern matching in one small module, with no network call and no AI service, and a preview shows what it found before you press Enter.",
-          "The date rules run from the most specific to the least, ISO dates first and bare weekdays last, and the first match wins. If parsing would leave the title empty, the original text is kept as the title.",
+          "The date rules run from the most specific to the least, ISO dates first, today and tomorrow last, and the first match wins. If parsing would leave the title empty, the original text is kept as the title.",
         ],
       },
       {
@@ -85,7 +85,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
       { value: "2", label: "tools, on purpose" },
       { value: "PWA", label: "installs and works offline" },
       { value: "100%", label: "on-device" },
-      { value: "207", label: "tests", liveTests: "zephyr" },
+      { value: "882", label: "tests", liveTests: "zephyr" },
     ],
   },
   de: {
@@ -105,9 +105,9 @@ export const zephyr: Record<Language, LocalizedContent> = {
         figure: 1,
       },
       {
-        heading: "Ein Speicher und ein Event bei jedem Schreiben",
+        heading: "Ein Speicher und ein Event, wenn er sich ändert",
         body: [
-          "Es gibt keine globale State-Bibliothek. Aufgaben, Sessions und Einstellungen leben in Singleton-Services, die unter einem zephyr_-Präfix in den localStorage schreiben, und jeder Schreibvorgang feuert ein zephyr:change-Event, das ein paar kleine Hooks abonnieren.",
+          "Es gibt keine globale State-Bibliothek. Aufgaben, Sessions und Einstellungen leben in Singleton-Services, die unter einem zephyr_-Präfix in den localStorage schreiben, und eine Änderung daran feuert ein zephyr:change-Event, das ein paar kleine Hooks abonnieren.",
           "Das storage-Event des Browsers feuert nur in den anderen Tabs, deshalb gibt es das zweite Event: Auch der Tab, der etwas geändert hat, muss davon erfahren. Zusammen halten die beiden die Zahlen auf dem Dashboard, die Liste und einen zweiten offenen Tab synchron, ohne Datenbank dahinter.",
         ],
         figure: 2,
@@ -116,7 +116,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
         heading: "Quick-Add liest den Satz auf dem Gerät",
         body: [
           "Wer „Email Sam tomorrow !high #work“ tippt, bekommt eine Aufgabe namens Email Sam, fällig morgen, hohe Priorität, Tag work. Der Parser ist schlichtes Pattern-Matching in einem kleinen Modul, ohne Netzwerkanfrage und ohne KI-Dienst, und eine Vorschau zeigt, was er erkannt hat, bevor man Enter drückt.",
-          "Die Datumsregeln laufen von der genausten zur ungenausten, zuerst ISO-Daten, zuletzt blosse Wochentage, und der erste Treffer gewinnt. Bliebe nach dem Parsen kein Titel übrig, wird der ursprüngliche Text zum Titel.",
+          "Die Datumsregeln laufen von der genausten zur ungenausten, zuerst ISO-Daten, zuletzt heute und morgen, und der erste Treffer gewinnt. Bliebe nach dem Parsen kein Titel übrig, wird der ursprüngliche Text zum Titel.",
         ],
       },
       {
@@ -160,7 +160,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
       { value: "2", label: "Tools, mit Absicht" },
       { value: "PWA", label: "installierbar, läuft offline" },
       { value: "100%", label: "auf dem Gerät" },
-      { value: "207", label: "Tests", liveTests: "zephyr" },
+      { value: "882", label: "Tests", liveTests: "zephyr" },
     ],
   },
   fr: {
@@ -180,9 +180,9 @@ export const zephyr: Record<Language, LocalizedContent> = {
         figure: 1,
       },
       {
-        heading: "Un seul stockage, et un événement à chaque écriture",
+        heading: "Un seul stockage, et un événement quand il change",
         body: [
-          "Il n'y a pas de bibliothèque d'état global. Les tâches, les sessions et les réglages vivent dans des services singleton qui écrivent dans le localStorage sous un préfixe zephyr_, et chaque écriture émet un événement zephyr:change auquel quelques petits hooks s'abonnent.",
+          "Il n'y a pas de bibliothèque d'état global. Les tâches, les sessions et les réglages vivent dans des services singleton qui écrivent dans le localStorage sous un préfixe zephyr_, et une modification émet un événement zephyr:change auquel quelques petits hooks s'abonnent.",
           "L'événement storage du navigateur ne se déclenche que dans les autres onglets, d'où ce second événement : l'onglet qui a fait la modification doit lui aussi l'apprendre. À eux deux, ils gardent les chiffres du tableau de bord, la liste et un second onglet ouvert synchronisés, sans base de données derrière.",
         ],
         figure: 2,
@@ -191,7 +191,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
         heading: "La saisie rapide lit la phrase sur l'appareil",
         body: [
           "Taper « Email Sam tomorrow !high #work » donne une tâche nommée Email Sam, due demain, priorité haute, avec le tag work. L'analyseur est un simple jeu de motifs dans un petit module, sans appel réseau ni service d'IA, et un aperçu montre ce qu'il a trouvé avant qu'on appuie sur Entrée.",
-          "Les règles de date vont de la plus précise à la moins précise, les dates ISO d'abord, les jours de semaine seuls en dernier, et la première qui correspond l'emporte. Si l'analyse devait laisser un titre vide, le texte d'origine reste le titre.",
+          "Les règles de date vont de la plus précise à la moins précise, les dates ISO d'abord, aujourd'hui et demain en dernier, et la première qui correspond l'emporte. Si l'analyse devait laisser un titre vide, le texte d'origine reste le titre.",
         ],
       },
       {
@@ -235,7 +235,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
       { value: "2", label: "outils, à dessein" },
       { value: "PWA", label: "s'installe et marche hors ligne" },
       { value: "100%", label: "sur l'appareil" },
-      { value: "207", label: "tests", liveTests: "zephyr" },
+      { value: "882", label: "tests", liveTests: "zephyr" },
     ],
   },
   zh: {
@@ -255,9 +255,9 @@ export const zephyr: Record<Language, LocalizedContent> = {
         figure: 1,
       },
       {
-        heading: "一个存储，每次写入一个事件",
+        heading: "一个存储，变化时发出事件",
         body: [
-          "这里没有全局状态库。任务、专注记录和设置都放在单例服务里，写入带 zephyr_ 前缀的 localStorage，每次写入都会派发一个 zephyr:change 事件，由几个小 hooks 订阅。",
+          "这里没有全局状态库。任务、专注记录和设置都放在单例服务里，写入带 zephyr_ 前缀的 localStorage，内容变化时会派发一个 zephyr:change 事件，由几个小 hooks 订阅。",
           "浏览器自带的 storage 事件只会在其他标签页触发，所以才需要第二个事件：做出修改的那个标签页自己也得知道。两者一起，让仪表盘上的数字、任务列表和另一个打开的标签页保持同步，背后并没有数据库。",
         ],
         figure: 2,
@@ -266,7 +266,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
         heading: "速记在设备上读懂整句话",
         body: [
           "输入「Email Sam tomorrow !high #work」，就得到一条名为 Email Sam 的任务，明天到期，高优先级，标签是 work。解析器只是一个小模块里的模式匹配，没有网络请求，也没有 AI 服务，按回车之前会有预览显示它识别出了什么。",
-          "日期规则从最具体的排到最宽泛的，ISO 日期最先，单独的星期几最后，第一个匹配的规则生效。如果解析后标题会变成空的，就保留原来的文字作为标题。",
+          "日期规则从最具体的排到最宽泛的，ISO 日期最先，今天和明天最后，第一个匹配的规则生效。如果解析后标题会变成空的，就保留原来的文字作为标题。",
         ],
       },
       {
@@ -310,7 +310,7 @@ export const zephyr: Record<Language, LocalizedContent> = {
       { value: "2", label: "工具，有意为之" },
       { value: "PWA", label: "可安装，离线可用" },
       { value: "100%", label: "本地存储" },
-      { value: "207", label: "测试", liveTests: "zephyr" },
+      { value: "882", label: "测试", liveTests: "zephyr" },
     ],
   },
 };
