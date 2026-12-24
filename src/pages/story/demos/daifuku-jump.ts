@@ -18,3 +18,7 @@ export function jumpStatus({ miss, needed, visit, focus, label, waiting }: Jump)
   if (waiting) return { text: `${waiting} waiting. Ctrl+Alt+N goes to the one that has waited longest.`, announce: false };
   return { text: "Six agents at work. Ctrl+Alt+N waits for one to need you.", announce: false };
 }
+
+/** Who Jump goes to next: the one after the current focus in the order, from the top when focus is elsewhere. */
+export const jumpTarget = (order: number[], focus: number): number =>
+  order[(order.indexOf(focus) + 1) % order.length];

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Action, BarText, Demo, Frame, Pills } from "../kit";
 import { useMotionSafe, useSeenOnce, wait } from "../motion";
 import { RING } from "../style";
-import { jumpStatus } from "./daifuku-jump";
+import { jumpStatus, jumpTarget } from "./daifuku-jump";
 
 /*
  * Daifuku, told through its key moments. The grid is Daifuku's own planner,
@@ -358,7 +358,7 @@ export function JumpDemo() {
       return;
     }
     setMiss(false);
-    setFocus(order[visit % order.length]);
+    setFocus(jumpTarget(order, focus));
     setVisit((v) => v + 1);
   };
 
