@@ -25,7 +25,7 @@ export type { PortfolioProject } from "./types";
 // insert it at the position matching its GitHub creation date, set `date` to
 // that repo's created_at year-month (YYYY-MM), renumber `priority` to stay
 // 1-based, and add a localized content module (keyed by slug) to
-// PROJECT_CONTENT. The public API below rebuilds automatically.
+// PROJECT_CONTENT and its long text to case-studies/. The public API below rebuilds automatically.
 const PROJECT_BASE: ProjectBase[] = [
   {
     slug: "zephyr",

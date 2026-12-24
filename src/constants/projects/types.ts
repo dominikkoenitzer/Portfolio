@@ -27,16 +27,9 @@ export type ProjectSection = {
 
 export interface PortfolioProject {
   slug: string;
-  downloadNote?: string;
   title: string;
   tagline: string;
   description: string;
-  overview: string;
-  roleSummary: string;
-  /** The case study, in the project's own sections, after the overview. */
-  sections: ProjectSection[];
-  /** One caption per picture, in reading order: the main shot, then the gallery. */
-  captions: string[];
   /** ISO year-month (YYYY-MM) the project's GitHub repo was created. */
   date: string;
   /** Four-digit year derived from `date`. */
@@ -86,24 +79,27 @@ export interface PortfolioProject {
   /** schema.org applicationCategory (defaults to "WebApplication"). */
   applicationCategory?: string;
   tags: string[];
-  /** Headline numbers for the detail page meta row (e.g. "9 KB" / "binary size"). */
-  stats?: ProjectStat[];
 }
 
 export type Platform = "web" | "desktop";
 
+/** The copy a card, the search and the page heads show. Every page that lists projects downloads it. */
 export type LocalizedContent = {
-  /** Replaces the generic first-launch note under a download, when this binary needs more (Flow asks for admin rights). */
-  downloadNote?: string;
   tagline: string;
   description: string;
+  tags: string[];
+};
+
+/** A project's long text, kept in `case-studies/` and shown on no page, so no page may import it. */
+export type CaseStudy = {
+  /** Replaces the generic first-launch note under a download, when this binary needs more (Flow asks for admin rights). */
+  downloadNote?: string;
   overview: string;
   roleSummary: string;
   /** The case study, in the project's own sections, after the overview. */
   sections: ProjectSection[];
   /** One caption per picture, in reading order: the main shot, then the gallery. */
   captions: string[];
-  tags: string[];
   stats?: ProjectStat[];
 };
 

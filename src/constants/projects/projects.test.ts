@@ -9,6 +9,7 @@ import {
   projectCardAvifSrcSet,
   projectCardSrcSet,
 } from "./index";
+import { CASE_STUDIES } from "./case-studies";
 import { PROJECT_STACKS } from "./stacks";
 import { SKILL_CATEGORIES } from "@/constants/skills";
 import {
@@ -165,15 +166,9 @@ describe("the project list", () => {
     }
   });
 
-  it("fills the copy every detail page renders", () => {
+  it("fills the copy every card and page head renders", () => {
     for (const project of projects) {
-      for (const field of [
-        "title",
-        "tagline",
-        "description",
-        "overview",
-        "roleSummary",
-      ] as const) {
+      for (const field of ["title", "tagline", "description"] as const) {
         expect(project[field]?.trim(), `${project.slug}.${field}`).toBeTruthy();
       }
       expect(project.tags.length, `${project.slug}.tags`).toBeGreaterThan(0);
@@ -186,8 +181,11 @@ describe("the project list", () => {
     for (const code of SUPPORTED_LANGUAGE_CODES) {
       for (const project of getProjects(code)) {
         const at = `${project.slug} ${code}`;
-        expect(project.sections.length, at).toBeGreaterThan(0);
-        for (const section of project.sections) {
+        const study = CASE_STUDIES[project.slug][code];
+        expect(study.overview.trim(), at).toBeTruthy();
+        expect(study.roleSummary.trim(), at).toBeTruthy();
+        expect(study.sections.length, at).toBeGreaterThan(0);
+        for (const section of study.sections) {
           expect(section.heading.trim(), at).toBeTruthy();
           expect(section.body.length, `${at} ${section.heading}`).toBeGreaterThan(0);
           for (const paragraph of section.body) {
@@ -211,11 +209,12 @@ describe("the project list", () => {
         const pictures =
           (project.image && !project.imageIcon ? 1 : 0) +
           (project.gallery?.length ?? 0);
-        expect(project.captions.length, at).toBe(pictures);
-        for (const caption of project.captions) {
+        const study = CASE_STUDIES[project.slug][code];
+        expect(study.captions.length, at).toBe(pictures);
+        for (const caption of study.captions) {
           expect(caption.trim(), at).toBeTruthy();
         }
-        for (const section of project.sections) {
+        for (const section of study.sections) {
           if (section.figure === undefined) continue;
           expect(section.figure, `${at} ${section.heading}`).toBeGreaterThanOrEqual(0);
           expect(section.figure, `${at} ${section.heading}`).toBeLessThan(pictures);
@@ -232,13 +231,32 @@ describe("the project list", () => {
     for (const code of SUPPORTED_LANGUAGE_CODES) {
       for (const project of getProjects(code)) {
         const shown = project.image && !project.imageIcon ? [0] : [];
-        for (const section of project.sections) {
+        for (const section of CASE_STUDIES[project.slug][code].sections) {
           if (section.figure === undefined) continue;
           expect(shown, `${project.slug} ${code} ${section.heading}`).not.toContain(section.figure);
           shown.push(section.figure);
         }
       }
     }
+  });
+
+  it("has a case study for every project and none without one", () => {
+    expect(Object.keys(CASE_STUDIES).sort()).toEqual(projects.map((p) => p.slug).sort());
+  });
+
+  // They weighed 110 kB compressed and came with every page that lists projects.
+  it("lets no shipped module import the case studies", () => {
+    const sources = import.meta.glob<string>("/src/**/*.{ts,tsx}", { eager: true, import: "default", query: "?raw" });
+    const importers = Object.entries(sources)
+      .filter(([path, text]) => !path.includes(".test.") && !path.includes("/case-studies/") && /(?:from|import\()\s*["'][^"'\n]*case-studies/.test(text))
+      .map(([path]) => path);
+    expect(Object.keys(sources).length).toBeGreaterThan(100);
+    expect(importers).toEqual([]);
+  });
+
+  it("keeps the catalogue to the copy the cards show", () => {
+    const fields = Object.keys(getProject("entropy", "en") ?? {});
+    for (const long of ["overview", "sections", "captions", "stats"]) expect(fields).not.toContain(long);
   });
 
   it("ends a project no earlier than it started", () => {
@@ -288,10 +306,10 @@ describe("the Portfolio case study", () => {
   });
 
   it.each(SUPPORTED_LANGUAGE_CODES)("counts the prerendered routes in %s", (code) => {
-    const portfolio = getProject("portfolio", code);
+    const portfolio = CASE_STUDIES.portfolio[code];
     // The third stat is the route count in every language.
-    expect(portfolio?.stats?.[2]?.value).toBe(routes);
-    const sentence = portfolio?.sections
+    expect(portfolio.stats?.[2]?.value).toBe(routes);
+    const sentence = portfolio.sections
       .flatMap((section) => section.body)
       .find((paragraph) => paragraph.includes("404.html"));
     expect(sentence?.match(/\d+/)?.[0]).toBe(routes);
@@ -349,8 +367,8 @@ describe("getProjects", () => {
 describe("facts about the apps", () => {
   const pages = (slug: string) =>
     SUPPORTED_LANGUAGE_CODES.map((code) => {
-      const project = getProject(slug, code);
-      return { code, text: JSON.stringify(project), stats: project?.stats ?? [] };
+      const study = CASE_STUDIES[slug][code];
+      return { code, text: JSON.stringify({ ...getProject(slug, code), ...study }), stats: study.stats ?? [] };
     });
   const values = (slug: string) => pages(slug).map(({ stats }) => stats.map((stat) => stat.value));
 
