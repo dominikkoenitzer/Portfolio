@@ -44,9 +44,9 @@ export const story: Story = {
     },
     {
       id: "elevation",
-      heading: "Elevated, so nothing ordinary steers it",
+      heading: "When elevated, nothing ordinary steers it",
       blocks: [
-        "The daemon runs elevated, because Windows lets no ordinary process move an administrator's window. That makes it a target: whatever can change what it starts gets administrator rights for free. So nothing an ordinary program can touch decides what it starts.",
+        "By default the daemon runs with your own rights. Fleets that open as administrator need it elevated, because Windows lets no ordinary process move an administrator's window. An elevated daemon is a target: whatever can change what it starts gets administrator rights for free. So from then on nothing an ordinary program can touch decides what it starts.",
         {
           points: [
             { term: "Binaries", text: "Live in Program Files." },

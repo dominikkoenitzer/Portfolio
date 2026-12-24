@@ -13,7 +13,7 @@ const HUE_TEST = `it('changes name exactly once per band boundary', () => {
 
 /** Spectrum: a mid-sized story, two live demos between real captures. */
 export const story: Story = {
-  lead: "Eight colour tools in one browser app that runs entirely in the tab, so a picture never leaves the computer.",
+  lead: "Nine colour tools in one browser app that runs entirely in the tab, so a picture never leaves the computer.",
   hero: {
     name: "spectrum-hero",
     width: 3200,
