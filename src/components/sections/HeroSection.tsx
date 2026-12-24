@@ -28,7 +28,7 @@ function Name() {
       <div
         aria-hidden="true"
         className="ml-[-0.055em] leading-none tracking-[-0.01em]"
-        style={{ fontSize: "clamp(3rem, 9vw, 8.5rem)" }}
+        style={{ fontSize: "clamp(4.25rem, 14vw, 13rem)" }}
       >
         <span className="font-title block pb-[0.1em] text-primary">
           Dominik
@@ -60,13 +60,13 @@ export function HeroSection() {
 
   return (
     <section
-      className="flex min-h-[calc(100vh-7.5rem)] flex-col justify-center sm:min-h-[calc(100vh-8.5rem)] md:min-h-[calc(100vh-11rem)]"
+      className="flex min-h-[calc(100vh-7.5rem)] flex-col justify-end pb-6 md:pb-10 sm:min-h-[calc(100vh-8.5rem)] md:min-h-[calc(100vh-11rem)]"
       id="hero"
     >
-      {/* One cascade: greeting, name, tagline, links, actions. */}
+      {/* One cascade: greeting, name, tagline, actions and links. */}
       <motion.div
         animate="show"
-        className="mx-auto w-full max-w-7xl px-6 md:px-12 lg:px-16"
+        className="mx-auto w-full max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16"
         initial={reduceMotion ? "show" : "hidden"}
         variants={stagger(0.1, 0.12)}
       >
@@ -78,49 +78,45 @@ export function HeroSection() {
           {t.greeting}
         </motion.p>
 
-        <motion.div className="mb-5 sm:mb-6 md:mb-7" variants={REVEAL}>
+        <motion.div className="mb-6 md:mb-8" variants={REVEAL}>
           <Name />
         </motion.div>
 
         <motion.p
-          className="mb-7 max-w-xl text-balance text-foreground/85 leading-relaxed sm:mb-8"
-          style={{ fontSize: "clamp(1rem, 1.6vw, 1.2rem)" }}
+          className="mb-8 max-w-2xl text-balance text-foreground/85 leading-relaxed"
+          style={{ fontSize: "clamp(1.0625rem, 1.6vw, 1.375rem)" }}
           variants={REVEAL}
         >
           {t.tagline}
         </motion.p>
 
         <motion.div
-          className="mb-5 flex items-center gap-2.5 sm:mb-6 sm:gap-3"
+          className="flex flex-wrap items-center gap-2.5 sm:gap-3"
           variants={REVEAL}
         >
-          {SOCIAL.map((link) => (
-            <a
-              aria-label={"labelKey" in link ? t[link.labelKey] : link.label}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 text-muted-foreground transition-colors duration-200 ease-out hover:border-primary/45 hover:text-primary"
-              href={link.href}
-              key={link.href}
-              rel="noopener noreferrer"
-              target={link.href.startsWith("mailto") ? undefined : "_blank"}
-            >
-              {link.icon}
-            </a>
-          ))}
-        </motion.div>
-
-        <motion.div
-          className="flex flex-wrap gap-2.5 sm:gap-3"
-          variants={REVEAL}
-        >
-          <Button asChild className="h-10 px-6" variant="cta">
+          <Button asChild className="h-10 px-5 sm:px-6" variant="cta">
             <Link to="/contact">
               {t.hireMe}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
-          <Button asChild className="h-10 px-6" variant="outline">
+          <Button asChild className="h-10 px-5 sm:px-6" variant="outline">
             <Link to="/projects">{t.viewWork}</Link>
           </Button>
+          <div className="flex gap-2.5 sm:gap-3">
+            {SOCIAL.map((link) => (
+              <a
+                aria-label={"labelKey" in link ? t[link.labelKey] : link.label}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 text-muted-foreground transition-colors duration-200 ease-out hover:border-primary/45 hover:text-primary"
+                href={link.href}
+                key={link.href}
+                rel="noopener noreferrer"
+                target={link.href.startsWith("mailto") ? undefined : "_blank"}
+              >
+                {link.icon}
+              </a>
+            ))}
+          </div>
         </motion.div>
       </motion.div>
     </section>
