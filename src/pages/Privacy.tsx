@@ -123,9 +123,9 @@ const Privacy = () => {
   ];
 
   /**
-   * Which clause the reader is in. The observer band is the upper third of the
-   * viewport, so the rail marks the section being read rather than whichever
-   * one happens to be on screen, and the last match wins when two overlap.
+   * Which clause the reader is in: the last one whose top is above a line
+   * 30% down the viewport, or the first one while none is. The root reaches
+   * far up, so a jump over several clauses still reports each of them.
    */
   useEffect(() => {
     const nodes = SECTION_IDS.map((id) => document.getElementById(id)).filter(
@@ -133,17 +133,16 @@ const Privacy = () => {
     );
     if (nodes.length === 0) return;
 
-    const onScreen = new Set<string>();
+    const reached = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) onScreen.add(entry.target.id);
-          else onScreen.delete(entry.target.id);
+          if (entry.isIntersecting) reached.add(entry.target.id);
+          else reached.delete(entry.target.id);
         }
-        const first = SECTION_IDS.find((id) => onScreen.has(id));
-        if (first) setActive(first);
+        setActive(SECTION_IDS.filter((id) => reached.has(id)).pop() ?? SECTION_IDS[0]);
       },
-      { rootMargin: "-25% 0px -65% 0px" },
+      { rootMargin: "100000px 0px -70% 0px" },
     );
     for (const node of nodes) observer.observe(node);
     return () => observer.disconnect();
