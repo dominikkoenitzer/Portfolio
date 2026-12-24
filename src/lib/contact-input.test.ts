@@ -418,3 +418,20 @@ describe("contact input: control and format characters in an address", () => {
     expect(stored()[0].email).toBe(email);
   });
 });
+
+describe("contact input: DEL and C1 control characters", () => {
+  it("drops them from the message", async () => {
+    const reply = await post({ message: "a\u007fb\u0080c\u009bd" });
+
+    expect(reply.status).toBe(200);
+    expect(stored()[0].message).toBe("abcd");
+  });
+
+  it("refuses a name that is only those and stores nothing", async () => {
+    const reply = await post({ name: "\u0080\u009f" });
+
+    expect(reply.status).toBe(400);
+    expect(reply.body).toEqual({ error: "Missing fields", fields: ["name"] });
+    expect(stored()).toHaveLength(0);
+  });
+});

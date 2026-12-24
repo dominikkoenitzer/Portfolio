@@ -69,6 +69,9 @@ const clean = (v, max) =>
         .replace(/[\uD800-\uDBFF]$/, "")
     : "";
 
+// DEL and the C1 controls go too, but not from an address: EMAIL_RE refuses one that holds them.
+const noC1 = (v) => (typeof v === "string" ? v.replace(/[\u007f-\u0084\u0086-\u009f]/g, "") : v);
+
 // A name, an address and a subject are one line: a line break of any kind or a tab inside becomes a space.
 const oneLine = (v, max) =>
   clean(typeof v === "string" ? v.replace(/[\r\n\t\u0085\u2028\u2029]+/g, " ") : v, max);
@@ -304,10 +307,10 @@ export default async function handler(req, res) {
   }
 
   const row = {
-    name: oneLine(body.name, LIMITS.name),
+    name: oneLine(noC1(body.name), LIMITS.name),
     email: oneLine(body.email, LIMITS.email),
-    subject: oneLine(body.subject, LIMITS.subject),
-    message: clean(body.message, LIMITS.message),
+    subject: oneLine(noC1(body.subject), LIMITS.subject),
+    message: clean(noC1(body.message), LIMITS.message),
     intent: INTENTS.has(body.intent) ? body.intent : null,
     language: LANGS.has(body.language) ? body.language : null,
     user_agent: clean(req.headers?.["user-agent"], 300) || null,
