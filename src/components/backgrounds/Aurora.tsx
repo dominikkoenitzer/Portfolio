@@ -1,5 +1,5 @@
 import { Mesh, Program, Triangle } from "ogl";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { createRenderer } from "./createRenderer";
 import "./Aurora.css";
@@ -183,6 +183,8 @@ const Aurora = ({
   className = "",
 }: AuroraProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Bumped when the browser gives a lost context back, so the ribbon is built again.
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -248,7 +250,8 @@ const Aurora = ({
       }
       frameId = 0;
     };
-    const canAnimate = () => isVisible && isPageVisible && !reducedMotion.matches;
+    const canAnimate = () =>
+      isVisible && isPageVisible && !reducedMotion.matches && !gl.isContextLost();
     const loop = (now: number) => {
       frameId = 0;
       if (!canAnimate()) {
@@ -308,6 +311,14 @@ const Aurora = ({
     };
     document.addEventListener("visibilitychange", handleVisibility);
     reducedMotion.addEventListener("change", sync);
+    // Asking for the context back, and parking the loop until it returns.
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      stop();
+    };
+    const onContextRestored = () => setGeneration((n) => n + 1);
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    canvas.addEventListener("webglcontextrestored", onContextRestored);
 
     ctxMap.set(container, {
       program,
@@ -326,13 +337,15 @@ const Aurora = ({
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       reducedMotion.removeEventListener("change", sync);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored);
       ctxMap.delete(container);
       if (canvas.parentNode === container) {
         container.removeChild(canvas);
       }
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [dpr]);
+  }, [dpr, generation]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -350,7 +363,7 @@ const Aurora = ({
     u.uFlat.value = flat ? 1 : 0;
     ctx.setSpeed(speed);
     ctx.render();
-  }, [colorStops, amplitude, blend, speed, flat, dpr]);
+  }, [colorStops, amplitude, blend, speed, flat, dpr, generation]);
 
   return (
     <div className={`aurora-container ${className}`.trim()} ref={containerRef} />
