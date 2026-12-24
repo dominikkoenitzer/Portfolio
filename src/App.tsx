@@ -6,6 +6,7 @@ import { PageLayout } from "@/components/layout/PageLayout";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { pathOnly } from "@/lib/path-only";
 
 // No data-fetching provider at the root: the only query on the site is the
 // About page's GitHub calendar, which carries its own QueryClientProvider, so
@@ -24,7 +25,7 @@ const App = () => (
           </PageLayout>
         </SmoothScroll>
       </BrowserRouter>
-      <Analytics />
+      <Analytics beforeSend={pathOnly} />
     </TooltipProvider>
   </MotionConfig>
 );

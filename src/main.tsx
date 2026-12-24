@@ -2,6 +2,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import { createRoot } from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
+import { pathOnly } from "@/lib/path-only";
 // Self-hosted fonts (fontsource), no third-party origin before the first
 // glyph. Geist is the reading face: one variable file for all weights, with
 // Latin Extended split off by unicode-range so it only downloads when a page
@@ -29,6 +30,6 @@ if (location.pathname.replace(/\/+$/, "") === "/diag") {
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
     <App />
-    <SpeedInsights />
+    <SpeedInsights beforeSend={pathOnly} />
   </HelmetProvider>,
 );
