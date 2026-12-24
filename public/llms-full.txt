@@ -192,7 +192,7 @@ Download page: https://portfolio-izanagi.vercel.app/projects/jester
 Source: https://github.com/dominikkoenitzer/Jester
 Stack: C#, WPF, .NET 10, Windows
 
-A native Windows notepad that does the few things the built-in one refuses to: tabbed editing, a line-number gutter, find across a whole folder, and clean A4 PDF export. It ships as a single portable Jester.exe with the runtime baked in, so there is no installer and no "please install .NET" dialog. Numbers: 1 portable exe, 2 themes that follow Windows, 300 tests, A4 PDF export.
+A native Windows notepad that does the few things the built-in one refuses to: tabbed editing, a line-number gutter, find across a whole folder, and clean A4 PDF export. It ships as a single portable Jester.exe with the runtime baked in, so there is no installer and no "please install .NET" dialog. Numbers: 1 portable exe, 2 themes that follow Windows, 442 tests, A4 PDF export.
 
 ### Flow, June 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/flow

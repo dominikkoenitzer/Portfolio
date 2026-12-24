@@ -383,8 +383,8 @@ describe("facts about the apps", () => {
       expect(text, code).toContain("onlyCopy");
       expect(text, code).not.toContain("201");
     }
-    for (const stats of values("jester")) expect(stats).toContain("300");
-    expect(llmsFull).toContain("300 tests");
+    for (const stats of values("jester")) expect(stats).toContain("442");
+    expect(llmsFull).toContain("442 tests");
   });
 
   it("counts nine Spectrum tools", () => {

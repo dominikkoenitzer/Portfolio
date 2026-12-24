@@ -145,7 +145,7 @@ export const oxidize: Record<Language, LocalizedContent> = {
   },
   fr: {
     tagline:
-      "Un désinstalleur Windows qui retire aussi les restes, et peut les remettre si la sauvegarde est activée.",
+      "Un désinstalleur Windows qui retire aussi les restes, et peut les remettre en place si la sauvegarde est activée.",
     description:
       "Un désinstalleur Windows minutieux écrit en Rust : il ferme ce qui tourne encore depuis les dossiers du programme, lance son désinstalleur quand il en faut un, puis trouve et retire les clés de registre, fichiers, services, tâches, règles de pare-feu et entrées PATH laissés derrière. Avec la sauvegarde activée, chacun est d'abord sauvegardé. Livré en CLI scriptable et en GUI egui native, partageant un seul moteur.",
     overview:
