@@ -51,4 +51,17 @@ test.describe("the privacy contents by keyboard", () => {
     await page.keyboard.press("Tab");
     await expect(section.getByRole("link")).toBeFocused();
   });
+
+  test("the mark goes back to the first entry after a jump to the top", async ({ page }) => {
+    await page.goto("/privacy");
+    await page.waitForLoadState("networkidle");
+    const marked = page.getByRole("navigation", { name: "On this page" }).locator('[aria-current]');
+    const jump = (to: "end" | "top") =>
+      page.evaluate((to) => window.scrollTo({ top: to === "end" ? document.body.scrollHeight : 0, behavior: "instant" }), to);
+    await expect(marked).toHaveAttribute("href", "#introduction");
+    await jump("end");
+    await expect(marked).toHaveAttribute("href", /^#(?!introduction)/);
+    await jump("top");
+    await expect(marked).toHaveAttribute("href", "#introduction");
+  });
 });
