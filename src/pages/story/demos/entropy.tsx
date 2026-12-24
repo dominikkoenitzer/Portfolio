@@ -109,7 +109,7 @@ export function AnalyzeDemo() {
   return (
     <Demo
       caption="Pick a password. The small number is what counting character classes gives it; the big one is what is left once the patterns are found."
-      height={360}
+      height={400}
       label="Entropy's analyzer splitting four passwords into the patterns an attacker would try"
       live={`${sample.password}: ${sample.bits} bits, ${sample.tier}. ${status}`}
       phoneHeight={480}
