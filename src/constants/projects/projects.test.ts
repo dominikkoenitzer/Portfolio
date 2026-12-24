@@ -15,6 +15,8 @@ import {
   getProjectSeoDescription,
   getProjectSeoTitle,
 } from "@/config/seo-data/projects";
+import llmsFull from "../../../public/llms-full.txt?raw";
+import llms from "../../../public/llms.txt?raw";
 import prerender from "../../../scripts/prerender.ts?raw";
 
 /**
@@ -341,6 +343,71 @@ describe("getProjects", () => {
     const english = getProjects("en").map((project) => project.tagline).join("|");
     const german = getProjects("de").map((project) => project.tagline).join("|");
     expect(german).not.toBe(english);
+  });
+});
+
+describe("facts about the apps", () => {
+  const pages = (slug: string) =>
+    SUPPORTED_LANGUAGE_CODES.map((code) => {
+      const project = getProject(slug, code);
+      return { code, text: JSON.stringify(project), stats: project?.stats ?? [] };
+    });
+  const values = (slug: string) => pages(slug).map(({ stats }) => stats.map((stat) => stat.value));
+
+  it("says an Oxidize removal is permanent unless a backup is turned on", () => {
+    for (const { code, text } of pages("oxidize")) {
+      expect(text, code).not.toContain("--no-backup");
+      expect(text, code).toContain("--backup");
+      expect(text, code).not.toMatch(/By default no leftover|Standardmässig wird kein Rest|Par défaut, aucun reste|默认情况下，没有经过校验/);
+    }
+    expect(llms).not.toContain("backing each one up first");
+    expect(llmsFull).not.toContain("By default no leftover");
+  });
+
+  it("counts Oxidize's commands and tests", () => {
+    for (const stats of values("oxidize")) expect(stats).toEqual(expect.arrayContaining(["10", "694"]));
+    expect(llmsFull).toContain("10 commands, 694 tests");
+  });
+
+  it("says Daifuku runs elevated only when the config asks for it", () => {
+    for (const { code, text } of pages("daifuku")) {
+      expect(text, code).toContain("Claude Code");
+      expect(text, code).toContain("Codex");
+      expect(text, code).toContain('\\"elevated\\": true');
+      expect(text, code).not.toMatch(/has to run elevated|muss mit erhöhten Rechten laufen|doit tourner avec des droits élevés|必须以提升的权限运行/);
+    }
+  });
+
+  it("shows Jester's save with the guard for the only copy", () => {
+    for (const { code, text } of pages("jester")) {
+      expect(text, code).toContain("onlyCopy");
+      expect(text, code).not.toContain("201");
+    }
+    for (const stats of values("jester")) expect(stats).toContain("300");
+    expect(llmsFull).toContain("300 tests");
+  });
+
+  it("counts nine Spectrum tools", () => {
+    for (const { code, text, stats } of pages("spectrum")) {
+      expect(stats.map((stat) => stat.value), code).toContain("9");
+      expect(text, code).toContain("270");
+      expect(text, code).not.toContain("126");
+    }
+    expect(llmsFull).toContain("9 tools in one app");
+  });
+
+  it("does not promise Time's accuracy without a margin", () => {
+    const usual = { en: "usually", de: "meist", fr: "en général", zh: "通常" };
+    for (const { code, text } of pages("time")) expect(text, code).toContain(usual[code]);
+    expect(getProjectSeoDescription(getProject("time", "en")!)).toContain("usually accurate");
+    expect(llms).toContain("usually accurate");
+  });
+
+  it("names the upstream commit Remnants is compared with now", () => {
+    for (const { code, text } of pages("remnants")) {
+      expect(text, code).toContain("04c0d99f");
+      expect(text, code).not.toContain("93cfdd48");
+    }
   });
 });
 

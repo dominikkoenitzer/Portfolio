@@ -168,7 +168,7 @@ Live: https://spectrum-izanagi.vercel.app/
 Source: private
 Stack: Next.js, TypeScript, Canvas API
 
-A client-side colour toolkit that puts eight jobs in one app: pick colours, pull exact colours out of an image, build gradients, build palettes, check WCAG contrast, simulate colour blindness, browse a colour library, and work through colour theory. Everything runs through the Canvas API in the browser, so images are read on your own machine and never uploaded. The design argument behind it is an accessibility one: Spectrum treats contrast and colour-vision-deficiency checks as part of choosing a colour rather than a chore bolted on afterwards. Numbers: 8 tools in one app, 100% client-side, 8 kinds of color blindness simulated, palettes in OKLCH.
+A client-side colour toolkit that puts nine jobs in one app: pick colours, pull exact colours out of an image, build gradients, build palettes, check WCAG contrast, simulate colour blindness, browse a colour library, look up any named colour, and work through colour theory. Everything runs through the Canvas API in the browser, so images are read on your own machine and never uploaded. The design argument behind it is an accessibility one: Spectrum treats contrast and colour-vision-deficiency checks as part of choosing a colour rather than a chore bolted on afterwards. Numbers: 9 tools in one app, 100% client-side, 8 kinds of color blindness simulated, palettes in OKLCH.
 
 ### Remnants, February 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/remnants
@@ -184,7 +184,7 @@ Live: https://time-izanagi.vercel.app/
 Source: https://github.com/dominikkoenitzer/Time
 Stack: Next.js, TypeScript, Intl
 
-A web clock that does not trust the device it runs on. It corrects itself the way NTP does: hit a server endpoint several times, keep the fastest round-trip, compensate for half of it, and land within hundredths of a second even when the local machine is set wrong. The page itself is one screen and nothing else: the weekday and date, the ISO week number, the corrected time with the seconds held back a shade, and the visitor's own timezone spelled out beside its UTC offset. No controls, no scrolling, nothing to configure. Numbers: 1/100s sync accuracy, 1 screen with no scroll, 5 round trips per sync, 3 NTP sources.
+A web clock that does not trust the device it runs on. It corrects itself the way NTP does: hit a server endpoint several times, keep the fastest round-trip, compensate for half of it, and usually land within hundredths of a second even when the local machine is set wrong. The page itself is one screen and nothing else: the weekday and date, the ISO week number, the corrected time with the seconds held back a shade, and the visitor's own timezone spelled out beside its UTC offset. No controls, no scrolling, nothing to configure. Numbers: 1/100s usual sync accuracy, 1 screen with no scroll, 5 round trips per sync, 3 NTP sources.
 
 ### Jester, June 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/jester
@@ -192,7 +192,7 @@ Download page: https://portfolio-izanagi.vercel.app/projects/jester
 Source: https://github.com/dominikkoenitzer/Jester
 Stack: C#, WPF, .NET 10, Windows
 
-A native Windows notepad that does the few things the built-in one refuses to: tabbed editing, a line-number gutter, find across a whole folder, and clean A4 PDF export. It ships as a single portable Jester.exe with the runtime baked in, so there is no installer and no "please install .NET" dialog. Numbers: 1 portable exe, 2 themes that follow Windows, 201 tests, A4 PDF export.
+A native Windows notepad that does the few things the built-in one refuses to: tabbed editing, a line-number gutter, find across a whole folder, and clean A4 PDF export. It ships as a single portable Jester.exe with the runtime baked in, so there is no installer and no "please install .NET" dialog. Numbers: 1 portable exe, 2 themes that follow Windows, 300 tests, A4 PDF export.
 
 ### Flow, June 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/flow
@@ -224,7 +224,7 @@ Download page: https://portfolio-izanagi.vercel.app/projects/oxidize
 Source: https://github.com/dominikkoenitzer/Oxidize
 Stack: Rust, Windows, CLI, egui
 
-A thorough Windows uninstaller written in Rust, straight against the Win32 API. It reads all three uninstall registry views, closes whatever still runs from the program's folders, removes a program installed for one user alone by itself and runs any other program's registered uninstaller (a synchronous msiexec for MSI products), then scans the registry and filesystem for leftovers, labelling each find HIGH, MED or LOW confidence. By default no leftover is deleted before a validated .reg backup and a file quarantine exist. Two binaries share one engine: oxidize for scripts, oxidize-gui for clicking. A Clean up tab (oxidize clean) clears temporary files, crash dumps, the Recycle Bin and browser caches, and its Clean slate button clears the lists Windows keeps of recently opened files and programs. Numbers: 2 front-ends, one engine, 3 registry views scanned, 9 commands, 328 unit tests.
+A thorough Windows uninstaller written in Rust, straight against the Win32 API. It reads all three uninstall registry views, closes whatever still runs from the program's folders, removes a program installed for one user alone by itself and runs any other program's registered uninstaller (a synchronous msiexec for MSI products), then scans the registry and filesystem for leftovers, labelling each find HIGH, MED or LOW confidence. A removal is permanent unless a backup is turned on; with one, each leftover gets a validated .reg export or a file quarantine first. Two binaries share one engine: oxidize for scripts, oxidize-gui for clicking. A Clean up tab (oxidize clean) clears temporary files, crash dumps, the Recycle Bin and browser caches, and its Clean slate button clears the lists Windows keeps of recently opened files and programs. Numbers: 2 front-ends, one engine, 3 registry views scanned, 10 commands, 694 tests.
 
 ---
 

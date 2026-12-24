@@ -18,11 +18,11 @@ const CONTRAST_TESTS = `  it('puts #767676 on white just over the AA boundary', 
 
 export const spectrum: Record<Language, LocalizedContent> = {
   en: {
-    tagline: "Eight color tools in one browser app, and your images never leave it.",
+    tagline: "Nine color tools in one browser app, and your images never leave it.",
     description:
       "Spectrum is a client-side color toolkit: pull exact colors out of an image, build gradients and palettes, check WCAG contrast, and simulate color blindness. All in the browser, nothing uploaded.",
     overview:
-      "Picking a color should not mean keeping five browser tabs open, each doing one trick and none of them talking to each other. Spectrum puts sampling, generating, palettes, gradients, contrast, color-vision simulation, a browsable color library and a theory page on eight routes of one Next.js app. Every pixel is read through the Canvas API on your own machine, and the conversions run through colord in plain TypeScript modules that never import React. There is no API and nowhere to upload to, so your images stay where they are.",
+      "Picking a color should not mean keeping five browser tabs open, each doing one trick and none of them talking to each other. Spectrum puts sampling, generating, palettes, gradients, contrast, color-vision simulation, a browsable color library, a page for every named color and a theory page on nine routes of one Next.js app. Every pixel is read through the Canvas API on your own machine, and the conversions run through colord in plain TypeScript modules that never import React. There is no API and nowhere to upload to, so your images stay where they are.",
     roleSummary: "Just me: the UX, the Next.js build, and the color math.",
     sections: [
       {
@@ -60,7 +60,7 @@ export const spectrum: Record<Language, LocalizedContent> = {
         body: [
           "There used to be three separate tables of hue names, and they disagreed: hue 200 was Blue in one tool and Cyan in another. Now there is one table in the color library, with nine names around the wheel, and every tool that names a hue reads from it.",
           "A test walks all 360 degrees and counts the name changes. There have to be exactly nine, because red owns both ends of the wheel, so a second table creeping back in fails CI.",
-          "The vision simulator lives in the same folder: eight kinds of color blindness, each a 3x3 matrix run over every pixel of the image. Its tests check that greys pass through almost untouched and that complete color blindness collapses to a true grey. The library has 126 tests in all.",
+          "The vision simulator lives in the same folder: eight kinds of color blindness, each a 3x3 matrix run over every pixel of the image. Its tests check that greys pass through almost untouched and that complete color blindness collapses to a true grey. The whole app has 270 tests.",
         ],
         figure: 1,
       },
@@ -73,18 +73,18 @@ export const spectrum: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "Color", "Accessibility"],
     stats: [
-      { value: "8", label: "tools, one app" },
+      { value: "9", label: "tools, one app" },
       { value: "100%", label: "client-side" },
       { value: "8", label: "kinds of color blindness simulated" },
       { value: "OKLCH", label: "color space for palettes" },
     ],
   },
   de: {
-    tagline: "Acht Farbwerkzeuge in einer Browser-App, und deine Bilder bleiben darin.",
+    tagline: "Neun Farbwerkzeuge in einer Browser-App, und deine Bilder bleiben darin.",
     description:
       "Spectrum ist ein clientseitiges Farb-Toolkit: exakte Farben aus einem Bild ziehen, Gradienten und Paletten bauen, WCAG-Kontrast prüfen und Farbenblindheit simulieren. Alles im Browser, nichts wird hochgeladen.",
     overview:
-      "Eine Farbe zu wählen sollte nicht bedeuten, fünf Browser-Tabs offen zu halten, von denen jeder einen Trick kann und keiner mit dem anderen redet. Spectrum legt Sampling, Generieren, Paletten, Gradienten, Kontrast, Farbsehsimulation, eine durchstöberbare Farbbibliothek und eine Theorieseite auf acht Routen einer Next.js-App. Jeder Pixel wird über die Canvas-API auf dem eigenen Rechner gelesen, und die Umrechnungen laufen über colord in reinen TypeScript-Modulen, die React nie importieren. Es gibt keine API und nichts, wohin man hochladen könnte, also bleiben die Bilder, wo sie sind.",
+      "Eine Farbe zu wählen sollte nicht bedeuten, fünf Browser-Tabs offen zu halten, von denen jeder einen Trick kann und keiner mit dem anderen redet. Spectrum legt Sampling, Generieren, Paletten, Gradienten, Kontrast, Farbsehsimulation, eine durchstöberbare Farbbibliothek, eine Seite für jede benannte Farbe und eine Theorieseite auf neun Routen einer Next.js-App. Jeder Pixel wird über die Canvas-API auf dem eigenen Rechner gelesen, und die Umrechnungen laufen über colord in reinen TypeScript-Modulen, die React nie importieren. Es gibt keine API und nichts, wohin man hochladen könnte, also bleiben die Bilder, wo sie sind.",
     roleSummary: "Nur ich: die UX, der Next.js-Build und die Farbmathematik.",
     sections: [
       {
@@ -122,7 +122,7 @@ export const spectrum: Record<Language, LocalizedContent> = {
         body: [
           "Früher gab es drei getrennte Tabellen mit Farbtonnamen, und sie waren sich nicht einig: Farbton 200 hiess im einen Werkzeug Blue, im anderen Cyan. Jetzt gibt es eine Tabelle in der Farbbibliothek, mit neun Namen rund um den Farbkreis, und jedes Werkzeug, das einen Farbton benennt, liest aus ihr.",
           "Ein Test läuft alle 360 Grad ab und zählt die Namenswechsel. Es müssen genau neun sein, weil Rot beide Enden des Kreises besetzt, und eine zweite Tabelle, die sich wieder einschleicht, lässt die CI scheitern.",
-          "Der Farbsehsimulator liegt im selben Ordner: acht Arten von Farbenblindheit, jede eine 3x3-Matrix, die über jeden Pixel des Bildes läuft. Seine Tests prüfen, dass Grautöne fast unverändert durchgehen und dass vollständige Farbenblindheit zu einem echten Grau zusammenfällt. Insgesamt hat die Bibliothek 126 Tests.",
+          "Der Farbsehsimulator liegt im selben Ordner: acht Arten von Farbenblindheit, jede eine 3x3-Matrix, die über jeden Pixel des Bildes läuft. Seine Tests prüfen, dass Grautöne fast unverändert durchgehen und dass vollständige Farbenblindheit zu einem echten Grau zusammenfällt. Insgesamt prüfen 270 Tests die App.",
         ],
         figure: 1,
       },
@@ -135,18 +135,18 @@ export const spectrum: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "Color", "Accessibility"],
     stats: [
-      { value: "8", label: "Tools, eine App" },
+      { value: "9", label: "Tools, eine App" },
       { value: "100%", label: "im Browser" },
       { value: "8", label: "Arten von Farbenblindheit simuliert" },
       { value: "OKLCH", label: "Farbraum der Paletten" },
     ],
   },
   fr: {
-    tagline: "Huit outils de couleur dans une seule app web, et vos images n'en sortent pas.",
+    tagline: "Neuf outils de couleur dans une seule app web, et vos images n'en sortent pas.",
     description:
       "Spectrum est une boîte à outils couleur côté client : prélever des couleurs exactes dans une image, composer des dégradés et des palettes, vérifier le contraste WCAG et simuler le daltonisme. Tout dans le navigateur, rien n'est envoyé.",
     overview:
-      "Choisir une couleur ne devrait pas obliger à garder cinq onglets ouverts, chacun sachant faire un tour et aucun ne parlant aux autres. Spectrum met le prélèvement, la génération, les palettes, les dégradés, le contraste, la simulation de vision des couleurs, une bibliothèque de couleurs à parcourir et une page de théorie sur huit routes d'une même app Next.js. Chaque pixel est lu via l'API Canvas sur votre propre machine, et les conversions passent par colord dans de simples modules TypeScript qui n'importent jamais React. Il n'y a aucune API ni rien vers quoi envoyer, donc vos images restent où elles sont.",
+      "Choisir une couleur ne devrait pas obliger à garder cinq onglets ouverts, chacun sachant faire un tour et aucun ne parlant aux autres. Spectrum met le prélèvement, la génération, les palettes, les dégradés, le contraste, la simulation de vision des couleurs, une bibliothèque de couleurs à parcourir, une page pour chaque couleur nommée et une page de théorie sur neuf routes d'une même app Next.js. Chaque pixel est lu via l'API Canvas sur votre propre machine, et les conversions passent par colord dans de simples modules TypeScript qui n'importent jamais React. Il n'y a aucune API ni rien vers quoi envoyer, donc vos images restent où elles sont.",
     roleSummary: "Moi seul : l'UX, le build Next.js et les maths de la couleur.",
     sections: [
       {
@@ -184,7 +184,7 @@ export const spectrum: Record<Language, LocalizedContent> = {
         body: [
           "Il y avait autrefois trois tables de noms de teintes séparées, et elles ne s'accordaient pas : la teinte 200 était Blue dans un outil et Cyan dans un autre. Il n'y a plus qu'une table, dans la bibliothèque de couleurs, avec neuf noms autour du cercle, et chaque outil qui nomme une teinte la lit.",
           "Un test parcourt les 360 degrés et compte les changements de nom. Il doit y en avoir exactement neuf, puisque le rouge occupe les deux bouts du cercle ; une deuxième table qui reviendrait en douce fait échouer la CI.",
-          "Le simulateur de vision des couleurs vit dans le même dossier : huit formes de daltonisme, chacune une matrice 3x3 appliquée à chaque pixel de l'image. Ses tests vérifient que les gris passent presque intacts et qu'un daltonisme total ramène tout à un vrai gris. La bibliothèque compte 126 tests en tout.",
+          "Le simulateur de vision des couleurs vit dans le même dossier : huit formes de daltonisme, chacune une matrice 3x3 appliquée à chaque pixel de l'image. Ses tests vérifient que les gris passent presque intacts et qu'un daltonisme total ramène tout à un vrai gris. En tout, 270 tests couvrent l'application.",
         ],
         figure: 1,
       },
@@ -197,18 +197,18 @@ export const spectrum: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "Color", "Accessibility"],
     stats: [
-      { value: "8", label: "outils, une app" },
+      { value: "9", label: "outils, une app" },
       { value: "100%", label: "côté client" },
       { value: "8", label: "formes de daltonisme simulées" },
       { value: "OKLCH", label: "espace couleur des palettes" },
     ],
   },
   zh: {
-    tagline: "八个颜色工具放在同一个网页应用里，你的图片从不离开它。",
+    tagline: "九个颜色工具放在同一个网页应用里，你的图片从不离开它。",
     description:
       "Spectrum 是一套纯客户端的颜色工具：从图片里取准确的颜色、做渐变与配色、检查 WCAG 对比度、模拟色盲。全在浏览器里跑，什么都不上传。",
     overview:
-      "选个颜色，不该逼你开着五个标签页，每个只会一招，彼此还都不说话。Spectrum 把取色、生成、配色板、渐变、对比度、色觉模拟、一个可翻阅的颜色库和一页色彩理论，放进同一个 Next.js 应用的八条路由里。每个像素都通过 Canvas API 在你自己的机器上读取，换算则交给 colord，写在从不引入 React 的纯 TypeScript 模块里。项目没有任何 API，也没有可以上传的地方，所以你的图片就留在原处。",
+      "选个颜色，不该逼你开着五个标签页，每个只会一招，彼此还都不说话。Spectrum 把取色、生成、配色板、渐变、对比度、色觉模拟、一个可翻阅的颜色库、每种命名颜色各自的页面和一页色彩理论，放进同一个 Next.js 应用的九条路由里。每个像素都通过 Canvas API 在你自己的机器上读取，换算则交给 colord，写在从不引入 React 的纯 TypeScript 模块里。项目没有任何 API，也没有可以上传的地方，所以你的图片就留在原处。",
     roleSummary: "只有我：交互、Next.js 构建，以及颜色相关的数学。",
     sections: [
       {
@@ -246,7 +246,7 @@ export const spectrum: Record<Language, LocalizedContent> = {
         body: [
           "以前有三张各自独立的色相名称表，而且彼此对不上：色相 200 在一个工具里叫 Blue，在另一个里叫 Cyan。现在颜色库里只有一张表，色环上九个名字，所有要给色相命名的工具都从这里读。",
           "有一个测试把 360 度走一遍，数名字变了几次。必须正好九次，因为红色占着色环的两端；如果第二张表又悄悄回来，CI 就会失败。",
-          "色觉模拟器也在同一个目录里：八种色盲，每种都是一个 3x3 矩阵，作用在图片的每个像素上。它的测试检查灰色几乎原样通过，全色盲会把一切变成真正的灰。整个库一共 126 个测试。",
+          "色觉模拟器也在同一个目录里：八种色盲，每种都是一个 3x3 矩阵，作用在图片的每个像素上。它的测试检查灰色几乎原样通过，全色盲会把一切变成真正的灰。整个应用一共 270 个测试。",
         ],
         figure: 1,
       },
@@ -259,7 +259,7 @@ export const spectrum: Record<Language, LocalizedContent> = {
     ],
     tags: ["Next.js", "TypeScript", "Color", "Accessibility"],
     stats: [
-      { value: "8", label: "工具，一个应用" },
+      { value: "9", label: "工具，一个应用" },
       { value: "100%", label: "客户端" },
       { value: "8", label: "种色盲模拟" },
       { value: "OKLCH", label: "配色所用的色彩空间" },
