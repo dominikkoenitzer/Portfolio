@@ -46,6 +46,14 @@ describe("search draft", () => {
     expect(shown(draft, "", "cleared", undefined)).toBe("");
   });
 
+  it("takes the address's text on Back to an entry an earlier run of typing wrote", () => {
+    // "react" typed on /projects; its last write (5) sits on the entry Back returns to.
+    let draft = typed(null, "react", "start", 1);
+    // A nav link pushed a clean /projects that carries no write, and "rust" was typed there.
+    draft = typed(draft, "rust", "clean", 6, undefined);
+    expect(shown(draft, "react", "k-react", 5)).toBe("react");
+  });
+
   it("reads the write number from history state", () => {
     expect(fieldWrite({ searchWrite: 7 })).toBe(7);
     expect(fieldWrite({ searchWrite: "7" })).toBeUndefined();

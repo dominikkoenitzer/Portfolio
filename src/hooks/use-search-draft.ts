@@ -10,14 +10,15 @@ const nextWrite = () => ++lastWrite;
 export function useSearchDraft(query: string) {
   const location = useLocation();
   const [draft, setDraft] = useState<SearchDraft | null>(null);
-  const text = shown(draft, query, location.key, fieldWrite(location.state));
+  const shownWrite = fieldWrite(location.state);
+  const text = shown(draft, query, location.key, shownWrite);
 
   /** Takes a key's text and returns the history state its write to the address carries. */
   const type = (next: string) => {
     const write = nextWrite();
     // An event handler always comes from a committed render, so this is the address the field showed.
     const at = location.key;
-    setDraft((current) => typed(current, next, at, write));
+    setDraft((current) => typed(current, next, at, write, shownWrite));
     return { searchWrite: write };
   };
 

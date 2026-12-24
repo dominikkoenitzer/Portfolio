@@ -850,6 +850,7 @@ test.describe("diagnostics", () => {
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Open the panel again" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open the panel again" })).toBeFocused();
     expect(errors).toEqual([]);
   });
 });

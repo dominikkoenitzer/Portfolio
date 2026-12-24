@@ -7,13 +7,22 @@ export interface SearchDraft {
   readonly first: number;
 }
 
-/** The field took `text` while the address `at` was showing and sent it as write number `write`. */
+/** The field took `text` while the address `at` (carrying write `current`) was showing and sent it as write number `write`. */
 export const typed = (
   draft: SearchDraft | null,
   text: string,
   at: string,
   write: number,
-): SearchDraft => ({ text, at, first: draft?.first ?? write });
+  current?: number,
+): SearchDraft => ({
+  text,
+  at,
+  // A run of typing goes on only from an address that shows the draft; any other starts a new one.
+  first:
+    draft !== null && (at === draft.at || (current !== undefined && current >= draft.first))
+      ? draft.first
+      : write,
+});
 
 /** The typed text while the address is the one it was typed at or one of the field's own writes; any other address shows its query. */
 export function shown(

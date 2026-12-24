@@ -1,0 +1,22 @@
+import { expect, test } from "@playwright/test";
+
+test("the system-language row follows a browser language change", async ({ page }) => {
+  await page.addInitScript(() => {
+    let langs = ["de-CH"];
+    Object.defineProperty(navigator, "languages", { configurable: true, get: () => langs });
+    Object.defineProperty(navigator, "language", { configurable: true, get: () => langs[0] });
+    (window as unknown as { setLangs: (l: string[]) => void }).setLangs = (l) => {
+      langs = l;
+      window.dispatchEvent(new Event("languagechange"));
+    };
+  });
+  await page.goto("/about");
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await page.evaluate(() => (window as unknown as { setLangs: (l: string[]) => void }).setLangs(["fr-CH"]));
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await page.locator("button:has(svg.lucide-languages):visible").first().click();
+  const sheet = page.locator("[data-radix-popper-content-wrapper]");
+  await expect(sheet.locator('button[aria-pressed="true"] [lang="fr"]')).toBeVisible();
+  // No "use system language" row: the system language is the one shown.
+  await expect(sheet.locator("button:not([aria-pressed]) [lang]")).toHaveCount(0);
+});
