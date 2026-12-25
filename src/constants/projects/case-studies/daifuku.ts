@@ -64,7 +64,7 @@ const en: CaseStudy = {
   ],
   stats: [
     { value: "5", label: "crates" },
-    { value: "387", label: "tests" },
+    { value: "798", label: "tests" },
     { value: "4", label: "states" },
     { value: "6", label: "terminals on one key" },
   ],
@@ -117,7 +117,7 @@ const de: CaseStudy = {
   ],
   stats: [
     { value: "5", label: "Crates" },
-    { value: "387", label: "Tests" },
+    { value: "798", label: "Tests" },
     { value: "4", label: "Zustände" },
     { value: "6", label: "Terminals auf einer Taste" },
   ],
@@ -170,7 +170,7 @@ const fr: CaseStudy = {
   ],
   stats: [
     { value: "5", label: "crates" },
-    { value: "387", label: "tests" },
+    { value: "798", label: "tests" },
     { value: "4", label: "états" },
     { value: "6", label: "terminaux sur une touche" },
   ],
@@ -220,7 +220,7 @@ const zh: CaseStudy = {
   captions: ["4K 显示器上的六个演示智能体：蓝色在工作，黄色在等回答，绿色已完成，红色失败。"],
   stats: [
     { value: "5", label: "个 crate" },
-    { value: "387", label: "个测试" },
+    { value: "798", label: "个测试" },
     { value: "4", label: "种状态" },
     { value: "6", label: "个终端，一个快捷键" },
   ],
