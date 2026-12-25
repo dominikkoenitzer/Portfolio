@@ -40,7 +40,7 @@ export function pickBestSample<T extends SyncSample>(samples: readonly T[]): T {
             caption: "The whole correction: the stamp placed halfway through the trip, and the fastest sample taken as it is.",
           },
         },
-        "It measures again when the wall clock jumps more than a second against the monotonic one, as it does when a laptop wakes.",
+        "It measures again when the wall clock steps against the monotonic one, as it does when a laptop wakes. In most browsers a step of 150 ms is enough.",
       ],
     },
     {
