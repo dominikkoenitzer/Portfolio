@@ -378,6 +378,7 @@ describe("facts about the apps", () => {
       expect(text, code).toContain("--backup");
       expect(text, code).not.toMatch(/By default no leftover|Standardmässig wird kein Rest|Par défaut, aucun reste|默认情况下，没有经过校验/);
     }
+    expect(getProjectSeoDescription(getProject("oxidize", "en")!)).toMatch(/for good, with a backup only when you turn it on/);
     expect(llms).not.toContain("backing each one up first");
     expect(llmsFull).not.toContain("By default no leftover");
   });

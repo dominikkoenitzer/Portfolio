@@ -73,7 +73,7 @@ const PROJECT_SEO_DESCRIPTIONS: Record<string, string> = {
   senbon:
     "My markdown journal: plain files with four frontmatter keys, rendered into an unhurried reading page, with no CMS and no third-party trackers.",
   oxidize:
-    "A Windows uninstaller in Rust: it runs the program's own uninstaller, then removes leftover registry keys, files, services and tasks, backing each up.",
+    "A Windows uninstaller in Rust: it runs the program's own uninstaller, then removes the leftovers for good, with a backup only when you turn it on.",
   inkling:
     "A desktop study app for notes, to-dos and flashcards, kept in one SQLite file on your machine. A checkbox in a note shows up on Today.",
   mochi:
