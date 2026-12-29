@@ -4,7 +4,7 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { GitCommit } from "lucide-react";
 import { useEffect, useState } from "react";
 import {

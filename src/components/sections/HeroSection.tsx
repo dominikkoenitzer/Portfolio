@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArrowRight, Mail } from "lucide-react";
 import { Github } from "@/components/ui/github-icon";
 import { useState } from "react";

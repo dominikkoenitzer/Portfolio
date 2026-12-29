@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { revealOnScroll } from "@/lib/framer-animations";
 import { DUR, EASE_OUT, REVEAL, stagger } from "@/lib/motion";
 import { cn } from "@/lib/utils";

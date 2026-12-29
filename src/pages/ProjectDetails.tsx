@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Lock } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { type ReactNode, useEffect, useState } from "react";
@@ -17,6 +17,7 @@ import { SITE_CONFIG } from "@/constants";
 import { getProject, getProjects } from "@/constants/projects";
 import type { PortfolioProject } from "@/constants/projects/types";
 import { useRoutePrefetch } from "@/hooks/use-route-prefetch";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { revealOnScroll } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { projectsBackTarget } from "@/lib/projects-back";
@@ -222,6 +223,7 @@ function ProjectStory({ project }: { project: PortfolioProject }) {
   const { language } = useLanguage();
   const t = translations[language].projectDetails;
   const reduceMotion = useReducedMotion();
+  const layoutReady = useMotionLayoutReady();
   const lenis = useLenis();
   const { warmOnIntent } = useRoutePrefetch();
   // The list's search, when the visitor came from it; the neighbour links pass it on.
@@ -331,6 +333,7 @@ function ProjectStory({ project }: { project: PortfolioProject }) {
                         <motion.span
                           aria-hidden
                           className="absolute top-[0.45em] -left-3.5 h-[0.8em] w-0.5 rounded-full bg-primary"
+                          key={String(layoutReady)}
                           layoutId="story-index-tick"
                           transition={{ type: "spring", stiffness: 420, damping: 40 }}
                         />

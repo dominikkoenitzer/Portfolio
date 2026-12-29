@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";

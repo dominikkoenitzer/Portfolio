@@ -1,6 +1,6 @@
 import {
   animate,
-  motion,
+  m as motion,
   useMotionValue,
   useScroll,
   useTransform,

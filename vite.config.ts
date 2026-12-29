@@ -173,7 +173,11 @@ const VENDOR_CHUNKS: ReadonlyArray<readonly [string, ...RegExp[]]> = [
     /[\\/]node_modules[\\/](react|react-dom|react-is|react-router|react-router-dom|scheduler|use-sync-external-store)[\\/]/,
     BUILD_HELPERS,
   ],
-  ["framer-motion", /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/],
+  // Less the layout and drag code, which `lib/motion-features` loads after the first view.
+  [
+    "framer-motion",
+    /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/](?!dist[\\/]es[\\/](projection|gestures[\\/](drag|pan)|motion[\\/]features[\\/](drag|layout)|render[\\/]dom[\\/]features-max)[\\/.])/,
+  ],
   // three.js + r3f and the state/measure helpers r3f pulls in. Reached only
   // through the lazy SkillSphere (/skills) and ServiceExplorer (/services), so
   // nothing here may be reachable from the entry chunk.

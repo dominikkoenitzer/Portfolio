@@ -1,6 +1,6 @@
 import {
   AnimatePresence,
-  motion,
+  m as motion,
   type MotionProps,
   useReducedMotion,
 } from "framer-motion";

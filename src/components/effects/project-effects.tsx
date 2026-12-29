@@ -1,4 +1,4 @@
-import { animate, motion, type TargetAndTransition, useMotionValue } from "framer-motion";
+import { animate, m as motion, type TargetAndTransition, useMotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";

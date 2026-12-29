@@ -15,8 +15,9 @@
 // It also fails when a vendor chunk that only lazy routes use is part of the
 // entry. That happens without any import changing: a small module the entry
 // needs lands in such a chunk, and the whole chunk comes along with it.
+// And it fails when a chunk split off the entry (SPLIT_OFF) shrinks below its floor.
 
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -27,8 +28,11 @@ const EXCEPTION = {
   reason:
     "the entry carries the router, the first page and the libraries it imports eagerly; measured 228.7 kB on main at 9cee2b0",
 };
-// react-query belongs to the About page, three.js to /skills and /services.
-const LAZY_ONLY = ["query-vendor.js", "three-vendor.js"];
+// react-query belongs to the About page, three.js to /skills and /services,
+// and the motion library's layout and drag code loads after the first view.
+const LAZY_ONLY = ["query-vendor.js", "three-vendor.js", "motion-features.js"];
+// Chunks split off the entry, with the gzipped kB they hold at least: under that, their code is back in the entry.
+const SPLIT_OFF = { "motion-features.js": 5 };
 
 const args = process.argv.slice(2);
 const arg = (name) => {
@@ -54,6 +58,14 @@ function entryFiles(dir) {
       gzip: gzipSync(raw, { level: 9 }).length,
     };
   });
+}
+
+/** Gzipped size in bytes of the build's chunk with this name, or 0 when there is none. */
+function chunkSize(dir, name) {
+  const file = readdirSync(join(dir, "assets")).find(
+    (f) => f.replace(/-[\w-]{8}\.js$/, ".js") === name,
+  );
+  return file ? gzipSync(readFileSync(join(dir, "assets", file)), { level: 9 }).length : 0;
 }
 
 const kb = (bytes) => (bytes / 1000).toFixed(1);
@@ -83,6 +95,9 @@ const verdict = !overBudget
     ? `over the ${BUDGET_KB} kB budget and past the ${EXCEPTION.ceilingKb} kB ceiling of exception ${EXCEPTION.name}`
     : `over the ${BUDGET_KB} kB budget, under the ${EXCEPTION.ceilingKb} kB ceiling of exception ${EXCEPTION.name} (${EXCEPTION.reason})`;
 const strays = now.filter((f) => LAZY_ONLY.includes(f.name)).map((f) => f.name);
+const emptied = Object.entries(SPLIT_OFF)
+  .map(([name, minKb]) => ({ name, minKb, size: chunkSize(dir, name) }))
+  .filter((c) => c.size < c.minKb * 1000);
 
 const table = [
   "### Entry JavaScript, gzipped (kB)",
@@ -96,10 +111,13 @@ const table = [
   "",
   `${kb(total)} kB: ${verdict}.`,
   "",
-  ...strays.map((name) => `${name} is part of the entry, but only lazy routes should load it.\n`),
+  ...strays.map((name) => `${name} is part of the entry, but it should only load after the first view.\n`),
+  ...emptied.map(
+    (c) => `${c.name} holds ${kb(c.size)} kB, under its ${c.minKb} kB floor: its code is back in the entry.\n`,
+  ),
 ].join("\n");
 
 console.log(table);
 const summary = arg("summary");
 if (summary) appendFileSync(summary, `${table}\n`);
-if (overCeiling || strays.length > 0) process.exit(1);
+if (overCeiling || strays.length > 0 || emptied.length > 0) process.exit(1);

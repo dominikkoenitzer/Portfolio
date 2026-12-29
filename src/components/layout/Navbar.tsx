@@ -1,4 +1,4 @@
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { m as motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,6 +13,7 @@ import { allowsPrefetch, readConnection } from "@/lib/route-prefetch";
 import { isActivePath } from "@/lib/active-path";
 import { useLanguage } from "@/lib/language-context";
 import { DUR, EASE_OUT, SPRING_SOFT, stagger } from "@/lib/motion";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 import { translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
@@ -164,6 +165,7 @@ export function Navbar() {
     null,
   );
   const [reduceMotion] = useState(prefersReducedMotion);
+  const layoutReady = useMotionLayoutReady();
   // Reaching for a nav link is enough intent to fetch the page behind it, so
   // the click has nothing left to download. `onFocus` and `onMouseEnter` are
   // already taken by the hover pill, hence the separate pointer handler.
@@ -522,6 +524,7 @@ export function Navbar() {
                         <motion.span
                           aria-hidden
                           className="absolute inset-x-3 bottom-[0.3rem] h-[2px] rounded-full bg-primary"
+                          key={String(layoutReady)}
                           layoutId={
                             reduceMotion ? undefined : "navbar-active-pill"
                           }

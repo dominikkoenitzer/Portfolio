@@ -1,6 +1,6 @@
 import {
   MotionConfig,
-  motion,
+  m as motion,
   useReducedMotion,
   useScroll,
   useSpring,
