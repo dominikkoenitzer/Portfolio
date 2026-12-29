@@ -132,7 +132,7 @@ export default async function handler(req, res) {
     if (contributionsData?.errors?.length) {
       const details = contributionsData.errors.map((e) => e.message).join("; ");
       const rateLimited = contributionsData.errors.some(
-        (e) => e.type === "RATE_LIMIT",
+        (e) => e.type === "RATE_LIMITED" || e.type === "RATE_LIMIT",
       );
       // Logged, not returned: the upstream text tells a prober whether the
       // token is live, out of scope or rate limited.
