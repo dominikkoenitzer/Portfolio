@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ChevronDown,
@@ -51,6 +51,7 @@ import {
   SPRING_SOFT,
   stagger,
 } from "@/lib/motion";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { canDrawWebGL2 } from "@/lib/webgl";
@@ -316,6 +317,7 @@ export function ServicesSection() {
   const siteTheme = useTheme();
   const designTheme = SITE_SERVICE_TREE_THEME[siteTheme];
   const reduceMotion = useReducedMotion();
+  const layoutReady = useMotionLayoutReady();
   const steps = getServicesProcess(language).step;
   // Same source the page's FAQ JSON-LD is built from, rendered here so the
   // visible content and the structured data can't drift apart.
@@ -512,6 +514,7 @@ export function ServicesSection() {
                             !tint &&
                               "bg-foreground/8 shadow-[inset_0_0_0_1px_hsl(var(--foreground)/0.6)]",
                           )}
+                          key={String(layoutReady)}
                           layoutId={
                             reduceMotion ? undefined : "services-filter-pill"
                           }

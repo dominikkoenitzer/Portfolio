@@ -1,6 +1,7 @@
-import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, useMotionValueEvent } from "framer-motion";
+import { AnimatePresence, LayoutGroup, animate, m as motion, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { Check } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { keepFocus } from "../keep-focus";
 import { Action, BarText, Demo, Frame, Pills } from "../kit";
 import { useMotionSafe, wait } from "../motion";
@@ -141,8 +142,9 @@ function Grade({ grade }: { grade: Grade }) {
 /** One found item: its tick, its confidence, its path and why it was matched. */
 function ItemRow({ item, ticked, layoutId }: { item: Item; ticked: boolean; layoutId?: string }) {
   const { spring } = useMotionSafe();
+  const layoutReady = useMotionLayoutReady();
   return (
-    <motion.div className="grid grid-cols-[0.875rem_3.25rem_minmax(0,1fr)] gap-x-2 py-1" layout={layoutId ? "position" : undefined} layoutId={layoutId} transition={spring}>
+    <motion.div className="grid grid-cols-[0.875rem_3.25rem_minmax(0,1fr)] gap-x-2 py-1" key={String(layoutReady)} layout={layoutId ? "position" : undefined} layoutId={layoutId} transition={spring}>
       <span className="mt-[3px] flex h-3.5 w-3.5 items-center justify-center rounded-[3px]" style={{ boxShadow: `inset 0 0 0 1px ${v("strong")}`, background: v("side") }}>
         {ticked ? <Check className="h-2.5 w-2.5" strokeWidth={3} style={{ color: v("text") }} /> : null}
       </span>

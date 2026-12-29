@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { keepFocus } from "../keep-focus";
 import { Action, BarText, Demo, Frame } from "../kit";

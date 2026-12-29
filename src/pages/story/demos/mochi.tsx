@@ -1,5 +1,6 @@
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, m as motion } from "framer-motion";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { keepFocus } from "../keep-focus";
 import { Action, BarText, Demo, Frame, Pills } from "../kit";
 import { useMotionSafe } from "../motion";
@@ -239,12 +240,14 @@ const FLOATING: Rect[] = [
 /** A window placed at a rectangle of the desktop, with Mochi's gap around it. */
 function Placed({ rect, children, index, onClick, id }: { rect: Rect; children: ReactNode; index: number; onClick?: () => void; id?: string }) {
   const { spring, fade } = useMotionSafe();
+  const layoutReady = useMotionLayoutReady();
   return (
     <motion.div
       animate={{ opacity: 1, scale: 1 }}
       className="absolute p-1"
       exit={{ opacity: 0, scale: 0.96 }}
       initial={{ opacity: 0, scale: 0.96 }}
+      key={String(layoutReady)}
       layout
       layoutId={id}
       onClick={onClick}
@@ -473,7 +476,7 @@ export function StopDemo() {
                 <span className="text-[0.75rem] text-muted-foreground">Nothing left here.</span>
               ) : (
                 APPS.slice(2, 4).map((app, i) => (
-                  <motion.div className="h-12 w-24 min-w-0 sm:w-28" key={app.name} layoutId={`mochi-hidden-${i}`} transition={spring}>
+                  <motion.div className="h-12 w-24 min-w-0 sm:w-28" key={`${app.name}-${layoutReady}`} layoutId={`mochi-hidden-${i}`} transition={spring}>
                     <Window app={app} focused={false} />
                   </motion.div>
                 ))
