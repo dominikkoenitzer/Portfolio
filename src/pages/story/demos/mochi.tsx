@@ -425,6 +425,7 @@ const RETURNED: Rect[] = [
 /** Stop Mochi and every window it was hiding comes back. */
 export function StopDemo() {
   const { spring, reduced } = useMotionSafe();
+  const layoutReady = useMotionLayoutReady();
   const [stopped, setStopped] = useState(false);
   const shown = tile("bsp", 2);
   const status = stopped ? "Four windows on screen, none of them tiled." : "Two tiled, two hidden. Alt+Shift+E stops Mochi.";
