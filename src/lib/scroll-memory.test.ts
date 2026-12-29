@@ -67,6 +67,21 @@ describe("rememberOffset / recallOffset", () => {
   });
 });
 
+describe("rememberOffset for a replaced entry", () => {
+  it("still returns to the page left before many replaces", () => {
+    // PUSH /experience -> /projects, left at 3000.
+    rememberOffset("experience", 3000);
+    // Each keystroke in the projects search replaces the entry, as the hook records it.
+    let current = "projects";
+    for (let i = 0; i < 60; i += 1) {
+      const next = `typed-${i}`;
+      rememberOffset(next, 0, current);
+      current = next;
+    }
+    expect(targetOffsetFor("POP", "experience")).toBe(3000);
+  });
+});
+
 describe("targetOffsetFor", () => {
   it("returns the remembered offset for back and forward", () => {
     rememberOffset("k1", 3000);

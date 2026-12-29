@@ -110,7 +110,8 @@ export default async function handler(req, res) {
   try {
     const response = await fetch(
       `https://api.github.com/repos/${project.repo}/tarball`,
-      { headers, redirect: "follow" },
+      // A GitHub that never answers would otherwise hold the request until the platform kills it.
+      { headers, redirect: "follow", signal: AbortSignal.timeout(20000) },
     );
     if (!response.ok) {
       console.error(`test-count: GitHub answered ${response.status}`);

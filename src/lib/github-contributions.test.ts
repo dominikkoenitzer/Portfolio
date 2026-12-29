@@ -1,0 +1,114 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import handler from "../../api/github-contributions.js";
+
+// @ts-expect-error -- the app tsconfig carries no Node types; vitest runs this file in Node.
+const env: Record<string, string | undefined> = process.env;
+const realFetch = globalThis.fetch;
+const realToken = env.GITHUB_TOKEN;
+
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  if (realToken === undefined) delete env.GITHUB_TOKEN;
+  else env.GITHUB_TOKEN = realToken;
+  vi.restoreAllMocks();
+});
+
+type Reply = { status: number; body: unknown };
+
+async function ask(): Promise<Reply> {
+  const reply: Reply = { status: 0, body: null };
+  const res = {
+    end() {
+      return res;
+    },
+    json(payload: unknown) {
+      reply.body = payload;
+      return res;
+    },
+    setHeader() {},
+    status(code: number) {
+      reply.status = code;
+      return res;
+    },
+  };
+  await handler({ method: "GET", query: { username: "dominikkoenitzer" } }, res);
+  return reply;
+}
+
+describe("github-contributions when GitHub's GraphQL API refuses", () => {
+  it.each(["RATE_LIMITED", "RATE_LIMIT"])("answers 429 for GitHub's rate limit (%s), which the widget does not retry", async (type) => {
+    env.GITHUB_TOKEN = "stand-in";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // GitHub answers an exhausted GraphQL budget with HTTP 200 and this error type.
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({
+          errors: [{ type, message: "API rate limit exceeded for user ID 1." }],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      )) as typeof fetch;
+
+    const reply = await ask();
+
+    expect(reply.status).toBe(429);
+  });
+
+  it("answers 502 for any other GraphQL error", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({ errors: [{ type: "INSUFFICIENT_SCOPES", message: "Your token has not been granted the required scopes." }] }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      )) as typeof fetch;
+
+    const reply = await ask();
+
+    expect(reply.status).toBe(502);
+  });
+});
+
+describe("github-contributions when GitHub does not answer", () => {
+  it("gives up at its deadline with a 504, which the widget retries", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // The deadline is handed over by hand, so the test does not wait it out.
+    const deadline = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => deadline.signal);
+    globalThis.fetch = ((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      })) as typeof fetch;
+
+    const answer = ask();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    deadline.abort(new DOMException("The operation timed out.", "TimeoutError"));
+    const reply = await Promise.race([
+      answer,
+      new Promise<"no answer">((resolve) => setTimeout(() => resolve("no answer"), 1000)),
+    ]);
+
+    expect(reply).not.toBe("no answer");
+    expect((reply as Reply).status).toBe(504);
+  });
+
+  it("still answers with the calendar when only the commits stall", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const deadline = new AbortController();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation(() => deadline.signal);
+    const calendar = { totalContributions: 7, weeks: [] };
+    globalThis.fetch = ((_url: unknown, init?: RequestInit) =>
+      String(init?.body).includes("contributionCalendar")
+        ? Promise.resolve(new Response(JSON.stringify({ data: { user: { contributionsCollection: { contributionCalendar: calendar } } } })))
+        : new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+          })) as typeof fetch;
+
+    const answer = ask();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    deadline.abort(new DOMException("The operation timed out.", "TimeoutError"));
+
+    expect(await answer).toEqual({ status: 200, body: { total: 7, weeks: [], recentCommits: [] } });
+  });
+});

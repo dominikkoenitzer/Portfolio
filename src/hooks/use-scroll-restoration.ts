@@ -98,7 +98,7 @@ export function useScrollRestoration() {
     if (navigationType === "REPLACE") {
       // A replace drops the entry we were on, so the offset moves across to
       // the one that took its place and nothing scrolls.
-      rememberOffset(location.key, currentOffset());
+      rememberOffset(location.key, currentOffset(), leaving);
       pending.current = null;
       return;
     }

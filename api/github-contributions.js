@@ -98,32 +98,39 @@ export default async function handler(req, res) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     };
-    const [contributionsRes, commitsRes] = await Promise.all([
+    // A GitHub that never answers would otherwise hold the request until the platform kills it.
+    const signal = AbortSignal.timeout(10000);
+    const [contributionsRes, commitsData] = await Promise.all([
       fetch(GQL, {
         method: "POST",
         headers: ghHeaders,
+        signal,
         body: JSON.stringify({
           query: contributionsQuery,
           variables: { login: username },
         }),
-      }),
+        // Read at once: the deadline would cut a body still unread while the commits are waited for.
+      }).then(async (r) => ({ ok: r.ok, status: r.status, body: r.ok ? await r.json() : await r.text() })),
       fetch(GQL, {
         method: "POST",
         headers: ghHeaders,
+        signal,
         body: JSON.stringify({
           query: recentCommitsQuery,
           variables: { login: username, first: 10 },
         }),
-      }),
+      })
+        .then(async (r) => (r.ok ? await r.json() : null))
+        // The commits are an extra: losing them must not cost the calendar.
+        .catch(() => null),
     ]);
 
     if (!contributionsRes.ok) {
-      const txt = await contributionsRes.text();
-      console.error("github-contributions: upstream", contributionsRes.status, txt);
+      console.error("github-contributions: upstream", contributionsRes.status, contributionsRes.body);
       return res.status(contributionsRes.status).json({ error: "GitHub API error" });
     }
 
-    const contributionsData = await contributionsRes.json();
+    const contributionsData = contributionsRes.body;
 
     // GitHub answers a failed GraphQL query with HTTP 200 and an `errors`
     // array, so the status check above misses rate limits, bad credentials and
@@ -132,7 +139,7 @@ export default async function handler(req, res) {
     if (contributionsData?.errors?.length) {
       const details = contributionsData.errors.map((e) => e.message).join("; ");
       const rateLimited = contributionsData.errors.some(
-        (e) => e.type === "RATE_LIMIT",
+        (e) => e.type === "RATE_LIMITED" || e.type === "RATE_LIMIT",
       );
       // Logged, not returned: the upstream text tells a prober whether the
       // token is live, out of scope or rate limited.
@@ -150,10 +157,9 @@ export default async function handler(req, res) {
     // succeeded: GitHub answers a rate limit or a bad scope with HTTP 200 and an
     // `errors` array, which used to fall straight through to an empty list and
     // get pinned at the edge for `s-maxage`, then served stale for a day.
-    let commitsFailed = !commitsRes.ok;
+    let commitsFailed = !commitsData;
     let recentCommits = [];
-    if (commitsRes.ok) {
-      const commitsData = await commitsRes.json();
+    if (commitsData) {
       if (commitsData?.errors?.length) commitsFailed = true;
       const repos = commitsData?.data?.user?.repositories?.nodes || [];
 
@@ -202,6 +208,8 @@ export default async function handler(req, res) {
     });
   } catch (e) {
     console.error("github-contributions: failed", e);
+    // A deadline is a passing failure the widget may retry; 500 is one it never retries.
+    if (e?.name === "TimeoutError") return res.status(504).json({ error: "GitHub took too long" });
     return res.status(500).json({ error: "Unexpected error" });
   }
 }
