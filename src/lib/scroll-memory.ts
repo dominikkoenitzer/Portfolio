@@ -15,8 +15,10 @@ const MAX_ENTRIES = 50;
 
 const offsets = new Map<string, number>();
 
-export function rememberOffset(key: string, offset: number): void {
+export function rememberOffset(key: string, offset: number, replaces?: string): void {
   if (!key) return;
+  // A replaced entry can never be visited again, so it must not hold a slot.
+  if (replaces && replaces !== key) offsets.delete(replaces);
   // Re-inserting moves the key to the end, so the Map's own iteration order is
   // least-recently-touched first and the eviction below can trust it.
   offsets.delete(key);
