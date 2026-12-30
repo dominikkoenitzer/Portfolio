@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@vercel/blob", () => import("./fake-blob"));
 
-const mail = vi.hoisted(() => ({ sent: 0, fails: false }));
+const mail = vi.hoisted(() => ({ sent: 0, fails: false, hold: null as null | Promise<void> }));
 vi.mock("nodemailer", () => ({
   default: {
     createTransport: () => ({
       sendMail: async () => {
+        if (mail.hold) await mail.hold;
         if (mail.fails) throw new Error("Invalid login");
         mail.sent += 1;
       },
@@ -82,6 +83,7 @@ beforeEach(async () => {
   blobStore.reset();
   mail.sent = 0;
   mail.fails = false;
+  mail.hold = null;
   vi.stubEnv("GMAIL_USER", "someone@example.com");
   vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -676,5 +678,28 @@ describe("contact store operations per request", () => {
     expect(reply.status).toBe(503);
     expect(Date.now() - start).toBeLessThan(700);
     expect(mail.sent).toBe(0);
+  });
+});
+
+describe("stored, and nobody told", () => {
+  it("does not call a resend sent while the first notice still runs and then fails", async () => {
+    let fail = () => {};
+    mail.hold = new Promise((_, no) => { fail = () => no(new Error("late")); });
+    const token = await formToken();
+    const first = post({ token });
+    await vi.waitFor(() => expect(messages()).toHaveLength(1));
+    const second = post({ token });
+    setTimeout(() => fail(), 150);
+    expect((await Promise.all([first, second])).map((r) => r.status)).toEqual([502, 502]);
+  });
+
+  it("sends the notice on the resend when the store's answer was lost", async () => {
+    blobStore.write(LIMITS, JSON.stringify({ day: "2020-01-01", count: 0, addresses: {}, used: {}, messages: [] }));
+    blobStore.afterPutError = new Error("socket hang up");
+    const token = await formToken();
+    expect((await post({ token })).status).toBe(503);
+    expect((await post({ token })).status).toBe(200);
+    expect(messages()).toHaveLength(1);
+    expect(mail.sent).toBe(1);
   });
 });
