@@ -465,10 +465,11 @@ export function ContactSection() {
         }
       }
       if (!res.ok) {
-        // The API refused the token, so the next try fetches a new one. Any
+        // The API refused the token (403), or may have stored the message
+        // without a notice (502, 503), so the next try fetches a new one. Any
         // other failure keeps it: a resend with the same token is stored once.
-        if (res.status === 403) token.current = null;
-        if (res.status === 403 || res.status === 429) sentWith.current.delete(text);
+        if ([403, 502, 503].includes(res.status)) token.current = null;
+        if ([403, 429, 502, 503].includes(res.status)) sentWith.current.delete(text);
         toast({
           closeLabel: t.closeNotice,
           title: res.status === 429 ? t.form.full : t.form.failed,

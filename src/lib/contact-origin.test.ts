@@ -66,10 +66,13 @@ async function post(headers: Record<string, string | string[]>): Promise<Reply> 
 
 beforeEach(() => {
   blobStore.reset();
+  vi.stubEnv("GMAIL_USER", "someone@example.com");
+  vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
