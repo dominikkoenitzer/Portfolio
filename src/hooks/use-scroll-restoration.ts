@@ -4,6 +4,7 @@ import { useLocation, useNavigationType } from "react-router-dom";
 import {
   clampOffset,
   type HistoryAction,
+  hasOffset,
   landsInPlace,
   rememberOffset,
   targetOffsetFor,
@@ -40,9 +41,16 @@ function currentOffset(): number {
 const maxScroll = () =>
   document.documentElement.scrollHeight - window.innerHeight;
 
+/** A followed link, found again by its href and its place among the links that share it. */
+type LinkPlace = { href: string; index: number };
+
+const linksTo = (href: string) =>
+  Array.from(document.querySelectorAll("a[href]")).filter((a) => a.getAttribute("href") === href);
+
 /**
  * History-aware scroll position. A fresh navigation lands at the top, back and
- * forward return to the offset that entry was left at.
+ * forward return to the offset that entry was left at. An entry left by a link
+ * pressed from the keyboard gets focus back on that link, without a scroll.
  *
  * Two callbacks because the two cases need different moments. Landing at the
  * top belongs in `onExitComplete`, where the outgoing page has already faded
@@ -69,6 +77,10 @@ export function useScrollRestoration() {
   // The offset at the last scroll event. On a page that stays mounted the new list is already
   // in the document when the layout effect runs, and a shorter one has clamped the live offset.
   const lastOffset = useRef(0);
+  // The link the last click followed, when the keyboard pressed it, and per entry the one to focus on coming back.
+  const clicked = useRef<(LinkPlace & { key: string }) | null>(null);
+  const followed = useRef(new Map<string, LinkPlace>());
+  const refocus = useRef<string | null>(null);
 
   // Lenis owns the real window scroll, so a bare window.scrollTo would move the
   // page without telling it and its next frame would snap back to the stale
@@ -104,6 +116,7 @@ export function useScrollRestoration() {
     const from = place.current;
     place.current = { pathname: location.pathname, search: location.search, hash: location.hash };
     inPlace.current = false;
+    refocus.current = null;
 
     if (navigationType === "REPLACE") {
       // A replace drops the entry we were on, so the offset moves across to
@@ -114,8 +127,22 @@ export function useScrollRestoration() {
     }
 
     inPlace.current = landsInPlace(from, place.current);
+    // An entry whose offset was dropped lands at the top, where a link far down must not take focus.
+    if (!hasOffset(location.key)) followed.current.delete(location.key);
     rememberOffset(leaving, inPlace.current ? lastOffset.current : currentOffset());
     pending.current = targetOffsetFor(navigationType, location.key);
+
+    const link = clicked.current;
+    clicked.current = null;
+    const to = location.pathname + location.search + location.hash;
+    if (navigationType === "POP") {
+      // Back and forward leave the link last followed from that entry as it was.
+      refocus.current = location.key;
+    } else if (link && link.key === leaving && link.href === to) {
+      followed.current.set(leaving, { href: link.href, index: link.index });
+    } else {
+      followed.current.delete(leaving);
+    }
   }, [location.key, location.pathname, location.search, location.hash, navigationType]);
 
   useEffect(() => {
@@ -128,6 +155,21 @@ export function useScrollRestoration() {
   }, []);
 
   useEffect(() => () => cancelAnimationFrame(settling.current), []);
+
+  // A link pressed with Enter fires a click with no pointer count while it holds focus.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const link = event.detail === 0 ? target?.closest?.("a[href]") : null;
+      const href = link?.getAttribute("href");
+      clicked.current =
+        link && href && link === document.activeElement
+          ? { href, index: linksTo(href).indexOf(link), key: entryKey.current }
+          : null;
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   const land = useCallback(
     (offset: number) => {
@@ -171,6 +213,14 @@ export function useScrollRestoration() {
    */
   const onRouteReady = useCallback(
     (path: string) => {
+      const back = refocus.current === entryKey.current ? followed.current.get(entryKey.current) : undefined;
+      if (back && path === pendingPath.current) {
+        refocus.current = null;
+        const active = document.activeElement;
+        const same = linksTo(back.href);
+        const link = (same[back.index] ?? same[0]) as HTMLElement | undefined;
+        if ((!active || active === document.body) && link) link.focus({ preventScroll: true });
+      }
       const target = pending.current;
       if (target === null || target <= 0) return;
       if (path !== pendingPath.current) return;

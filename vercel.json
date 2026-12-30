@@ -8,11 +8,13 @@
     },
     {
       "source": "/cv",
-      "destination": "/cv/curriculum-vitae.html"
+      "destination": "/cv/curriculum-vitae.html",
+      "permanent": true
     },
     {
       "source": "/lebenslauf",
-      "destination": "/cv/lebenslauf.html"
+      "destination": "/cv/lebenslauf.html",
+      "permanent": true
     },
     {
       "source": "/avatar.jpg",
