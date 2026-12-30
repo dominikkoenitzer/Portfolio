@@ -4,6 +4,7 @@ import { useLocation, useNavigationType } from "react-router-dom";
 import {
   clampOffset,
   type HistoryAction,
+  landsInPlace,
   rememberOffset,
   targetOffsetFor,
 } from "@/lib/scroll-memory";
@@ -62,6 +63,9 @@ export function useScrollRestoration() {
   // page it is speaking for.
   const pendingPath = useRef(location.pathname);
   const settling = useRef(0);
+  // The address last shown, and whether the navigation to the current one kept its page mounted.
+  const place = useRef({ pathname: location.pathname, search: location.search, hash: location.hash });
+  const inPlace = useRef(false);
 
   // Lenis owns the real window scroll, so a bare window.scrollTo would move the
   // page without telling it and its next frame would snap back to the stale
@@ -94,6 +98,9 @@ export function useScrollRestoration() {
     cancelAnimationFrame(settling.current);
     entryKey.current = location.key;
     pendingPath.current = location.pathname;
+    const from = place.current;
+    place.current = { pathname: location.pathname, search: location.search, hash: location.hash };
+    inPlace.current = false;
 
     if (navigationType === "REPLACE") {
       // A replace drops the entry we were on, so the offset moves across to
@@ -105,7 +112,8 @@ export function useScrollRestoration() {
 
     rememberOffset(leaving, currentOffset());
     pending.current = targetOffsetFor(navigationType, location.key);
-  }, [location.key, location.pathname, navigationType]);
+    inPlace.current = landsInPlace(from, place.current);
+  }, [location.key, location.pathname, location.search, location.hash, navigationType]);
 
   useEffect(() => () => cancelAnimationFrame(settling.current), []);
 
@@ -170,6 +178,19 @@ export function useScrollRestoration() {
     },
     [land],
   );
+
+  // The page stayed mounted, so no callback above fires; passive, so an overlay's scroll lock has let go first.
+  useEffect(() => {
+    if (!inPlace.current) return;
+    inPlace.current = false;
+    if (pending.current !== 0) onRouteReady(location.pathname);
+    else if (lenis?.isSmooth) {
+      // Lenis is gliding, as after the menu entry for the open page; glide home with it rather than jump.
+      pending.current = null;
+      rememberOffset(entryKey.current, 0);
+      lenis.scrollTo(0);
+    } else land(0);
+  }, [land, lenis, location.key, location.pathname, onRouteReady]);
 
   return { onExitComplete, onRouteReady };
 }
