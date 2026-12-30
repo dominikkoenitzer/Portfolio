@@ -681,6 +681,36 @@ describe("contact store operations per request", () => {
   });
 });
 
+describe("contact address hash", () => {
+  /** Loads the handler afresh on an empty store, the way a new function instance starts. */
+  const newInstance = async () => {
+    vi.resetModules();
+    handler = (await import("../../api/contact.js")).default;
+    blobStore.reset();
+  };
+  const storedHash = async () => {
+    expect((await post({}, "198.51.100.23")).status).toBe(200);
+    const kept = Object.keys(limits().addresses);
+    expect(kept).toHaveLength(1);
+    return kept[0];
+  };
+
+  it("keys the stored value of an address with the server secret", async () => {
+    vi.stubEnv("CONTACT_HASH_SECRET", "first-made-up-secret");
+    const first = await storedHash();
+    await newInstance();
+    vi.stubEnv("CONTACT_HASH_SECRET", "second-made-up-secret");
+    expect(await storedHash()).not.toBe(first);
+  });
+
+  it("keys it without the secret with a fallback that differs from one load to the next", async () => {
+    vi.stubEnv("CONTACT_HASH_SECRET", "");
+    const first = await storedHash();
+    await newInstance();
+    expect(await storedHash()).not.toBe(first);
+  });
+});
+
 describe("stored, and nobody told", () => {
   it("does not call a resend sent while the first notice still runs and then fails", async () => {
     let fail = () => {};
