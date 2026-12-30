@@ -11,14 +11,12 @@ const DELAY_CODE = `void HighResTimer::PreciseDelayMs(DWORD milliseconds, const 
     QueryPerformanceCounter(&start);
     const LONGLONG target = start.QuadPart + (freq.QuadPart * milliseconds) / 1000;
 
-    if (milliseconds > 2) {
-        DWORD remaining = milliseconds - 2;
-        while (remaining > 0) {
-            if (cancel && cancel->load()) return;
-            const DWORD slice = remaining > 50 ? 50 : remaining;
-            Sleep(slice);
-            remaining -= slice;
-        }
+    for (;;) {
+        if (cancel && cancel->load()) return;
+        QueryPerformanceCounter(&now);
+        const LONGLONG remainingUs = static_cast<LONGLONG>(TicksToUs(now.QuadPart, target, freq.QuadPart));
+        if (remainingUs <= 2000) break;
+        SleepMicroseconds(std::min<LONGLONG>(50000, remainingUs - 2000));
     }
     do {
         if (cancel && cancel->load()) return;
@@ -31,7 +29,7 @@ export const flow: Record<Language, CaseStudy> = {
     downloadNote:
       "First launch: Windows SmartScreen may appear. Choose “More info” → “Run anyway”, then approve the UAC prompt: Flow runs as administrator so it can also record and click into programs that do.",
     overview:
-      "Every auto-clicker I could find online was either spyware or a forum download from 2009, so I wrote my own in C++17, straight against the Win32 API and GDI+. It records mouse moves, clicks and keystrokes with microsecond timestamps, replays them at any speed and any loop count, and carries a separate high-priority auto-clicker. The timing sleeps through most of each delay and busy-waits the last few milliseconds on QueryPerformanceCounter, because Sleep alone is far too coarse for the gaps in a macro. The UI is drawn by hand with no framework, and everything links statically into one 3 MB FLOW.exe. It does run as Administrator, because Windows keeps a normal process from recording or clicking into programs that run elevated.",
+      "Every auto-clicker I could find online was either spyware or a forum download from 2009, so I wrote my own in C++17, straight against the Win32 API and GDI+. It records mouse moves, clicks and keystrokes with microsecond timestamps, replays them at any speed and any loop count, and carries a separate high-priority auto-clicker. The timing sleeps through most of each delay and busy-waits the last few milliseconds on QueryPerformanceCounter, because Sleep alone is far too coarse for the gaps in a macro. The UI is drawn by hand with no framework, and everything links statically into one 3.7 MB FLOW.exe. It does run as Administrator, because Windows keeps a normal process from recording or clicking into programs that run elevated.",
     roleSummary: "Just me: the engine, the hand-drawn UI, the build scripts.",
     sections: [
       {
@@ -78,12 +76,12 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Flow's one window: record and play back with F8 and F9, and the auto-clicker set to 10 ms, about 100 clicks a second.",
+      "Flow's one window: record and play back with F8 and F9, and the auto-clicker set to 10 ms, up to 91 clicks a second.",
       "The Flow mark: recorded input drawn as seven soft bars on a blue square, one half mirroring the other.",
     ],
     stats: [
-      { value: "3 MB", label: "static exe" },
-      { value: "86", label: "tests" },
+      { value: "3.7 MB", label: "static exe" },
+      { value: "186", label: "tests" },
       { value: "C++17", label: "straight on Win32 and GDI+" },
       { value: "Offline", label: "never touches the network" },
     ],
@@ -92,7 +90,7 @@ export const flow: Record<Language, CaseStudy> = {
     downloadNote:
       "Erster Start: Windows SmartScreen kann warnen. Wähle „Weitere Informationen“ → „Trotzdem ausführen“ und bestätige dann die UAC-Abfrage: Flow läuft als Administrator, damit es auch Programme aufnehmen und bedienen kann, die mit Administratorrechten laufen.",
     overview:
-      "Jeder Autoklicker, den ich online fand, war entweder Spyware oder ein Forum-Download von 2009, also schrieb ich meinen eigenen in C++17, direkt gegen die Win32-API und GDI+. Er nimmt Mausbewegungen, Klicks und Tastenanschläge mit Mikrosekunden-Zeitstempeln auf, spielt sie in jeder Geschwindigkeit und Wiederholungszahl ab und bringt einen eigenen Autoklicker mit hoher Priorität mit. Das Timing schläft den grössten Teil jeder Pause und wartet die letzten paar Millisekunden aktiv auf QueryPerformanceCounter, weil Sleep allein für die Pausen in einem Makro viel zu grob ist. Die UI ist von Hand gezeichnet, ohne Framework, und alles linkt statisch in eine 3 MB grosse FLOW.exe. Sie läuft als Administrator, weil Windows einem normalen Prozess nicht erlaubt, Programme mit erhöhten Rechten aufzunehmen oder in sie zu klicken.",
+      "Jeder Autoklicker, den ich online fand, war entweder Spyware oder ein Forum-Download von 2009, also schrieb ich meinen eigenen in C++17, direkt gegen die Win32-API und GDI+. Er nimmt Mausbewegungen, Klicks und Tastenanschläge mit Mikrosekunden-Zeitstempeln auf, spielt sie in jeder Geschwindigkeit und Wiederholungszahl ab und bringt einen eigenen Autoklicker mit hoher Priorität mit. Das Timing schläft den grössten Teil jeder Pause und wartet die letzten paar Millisekunden aktiv auf QueryPerformanceCounter, weil Sleep allein für die Pausen in einem Makro viel zu grob ist. Die UI ist von Hand gezeichnet, ohne Framework, und alles linkt statisch in eine 3.7 MB grosse FLOW.exe. Sie läuft als Administrator, weil Windows einem normalen Prozess nicht erlaubt, Programme mit erhöhten Rechten aufzunehmen oder in sie zu klicken.",
     roleSummary: "Nur ich: die Engine, die handgezeichnete UI, die Build-Skripte.",
     sections: [
       {
@@ -139,12 +137,12 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Das eine Fenster von Flow: Aufnehmen und Abspielen mit F8 und F9, darunter der Autoklicker auf 10 ms, etwa 100 Klicks pro Sekunde.",
+      "Das eine Fenster von Flow: Aufnehmen und Abspielen mit F8 und F9, darunter der Autoklicker auf 10 ms, bis zu 91 Klicks pro Sekunde.",
       "Das Flow-Zeichen: aufgenommene Eingaben als sieben weiche Balken auf einem blauen Quadrat, die eine Hälfte spiegelt die andere.",
     ],
     stats: [
-      { value: "3 MB", label: "statische Exe" },
-      { value: "86", label: "Tests" },
+      { value: "3.7 MB", label: "statische Exe" },
+      { value: "186", label: "Tests" },
       { value: "C++17", label: "direkt auf Win32 und GDI+" },
       { value: "Offline", label: "nie im Netzwerk" },
     ],
@@ -153,7 +151,7 @@ export const flow: Record<Language, CaseStudy> = {
     downloadNote:
       "Premier lancement : Windows SmartScreen peut s’afficher. Choisissez « Informations complémentaires » → « Exécuter quand même », puis approuvez l’invite UAC : Flow tourne en administrateur pour pouvoir aussi enregistrer et cliquer dans les programmes lancés en administrateur.",
     overview:
-      "Tous les auto-clickers que j'ai trouvés en ligne étaient soit des spywares, soit un téléchargement de forum de 2009, alors j'ai écrit le mien en C++17, directement contre l'API Win32 et GDI+. Il enregistre les mouvements de souris, les clics et les frappes avec des horodatages à la microseconde, les rejoue à n'importe quelle vitesse et n'importe quel nombre de boucles, et embarque un auto-clicker distinct à haute priorité. Le timing dort pendant l'essentiel de chaque délai et attend activement les dernières millisecondes sur QueryPerformanceCounter, parce que Sleep seul est bien trop grossier pour les pauses d'une macro. L'interface est dessinée à la main, sans framework, et tout se lie statiquement en un seul FLOW.exe de 3 Mo. Il tourne en administrateur, parce que Windows empêche un processus normal d'enregistrer ou de cliquer dans les programmes lancés avec des droits élevés.",
+      "Tous les auto-clickers que j'ai trouvés en ligne étaient soit des spywares, soit un téléchargement de forum de 2009, alors j'ai écrit le mien en C++17, directement contre l'API Win32 et GDI+. Il enregistre les mouvements de souris, les clics et les frappes avec des horodatages à la microseconde, les rejoue à n'importe quelle vitesse et n'importe quel nombre de boucles, et embarque un auto-clicker distinct à haute priorité. Le timing dort pendant l'essentiel de chaque délai et attend activement les dernières millisecondes sur QueryPerformanceCounter, parce que Sleep seul est bien trop grossier pour les pauses d'une macro. L'interface est dessinée à la main, sans framework, et tout se lie statiquement en un seul FLOW.exe de 3,7 Mo. Il tourne en administrateur, parce que Windows empêche un processus normal d'enregistrer ou de cliquer dans les programmes lancés avec des droits élevés.",
     roleSummary: "Moi seul : le moteur, l'interface dessinée à la main, les scripts de build.",
     sections: [
       {
@@ -200,12 +198,12 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "L'unique fenêtre de Flow : enregistrer et rejouer avec F8 et F9, et l'autocliqueur réglé sur 10 ms, environ 100 clics par seconde.",
+      "L'unique fenêtre de Flow : enregistrer et rejouer avec F8 et F9, et l'autocliqueur réglé sur 10 ms, jusqu'à 91 clics par seconde.",
       "Le logo de Flow : des entrées enregistrées dessinées en sept barres arrondies sur un carré bleu, une moitié en miroir de l'autre.",
     ],
     stats: [
-      { value: "3 Mo", label: "exe statique" },
-      { value: "86", label: "tests" },
+      { value: "3,7 Mo", label: "exe statique" },
+      { value: "186", label: "tests" },
       { value: "C++17", label: "directement sur Win32 et GDI+" },
       { value: "Hors ligne", label: "jamais sur le réseau" },
     ],
@@ -214,7 +212,7 @@ export const flow: Record<Language, CaseStudy> = {
     downloadNote:
       "首次启动：Windows SmartScreen 可能会提示，选择“更多信息”→“仍要运行”，然后允许 UAC 提示：Flow 以管理员身份运行，这样也能录制和点击同样以管理员身份运行的程序。",
     overview:
-      "网上能找到的连点器，要么是间谍软件，要么是 2009 年的论坛附件，于是我用 C++17 自己写了一个，直接对着 Win32 API 和 GDI+ 写。它以微秒级时间戳录制鼠标移动、点击和按键，可以按任意速度、任意循环次数回放，另外还带一个独立的高优先级连点器。计时在每段延迟的大部分时间里休眠，只在最后几毫秒基于 QueryPerformanceCounter 忙等，因为单靠 Sleep 对宏里的停顿来说太粗了。界面全部手绘，没有框架，全部静态链接成一个 3 MB 的 FLOW.exe。它以管理员身份运行，因为 Windows 不允许普通进程录制或点击以提升权限运行的程序。",
+      "网上能找到的连点器，要么是间谍软件，要么是 2009 年的论坛附件，于是我用 C++17 自己写了一个，直接对着 Win32 API 和 GDI+ 写。它以微秒级时间戳录制鼠标移动、点击和按键，可以按任意速度、任意循环次数回放，另外还带一个独立的高优先级连点器。计时在每段延迟的大部分时间里休眠，只在最后几毫秒基于 QueryPerformanceCounter 忙等，因为单靠 Sleep 对宏里的停顿来说太粗了。界面全部手绘，没有框架，全部静态链接成一个 3.7 MB 的 FLOW.exe。它以管理员身份运行，因为 Windows 不允许普通进程录制或点击以提升权限运行的程序。",
     roleSummary: "只有我：引擎、手绘界面、构建脚本。",
     sections: [
       {
@@ -261,12 +259,12 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Flow 唯一的窗口：用 F8 和 F9 录制和回放，下方的自动连点器设为 10 毫秒，约每秒 100 次点击。",
+      "Flow 唯一的窗口：用 F8 和 F9 录制和回放，下方的自动连点器设为 10 毫秒，每秒最多 91 次点击。",
       "Flow 的标志：录下的输入画成蓝色方块上的七根圆润竖条，左右两半互为镜像。",
     ],
     stats: [
-      { value: "3 MB", label: "静态 exe" },
-      { value: "86", label: "个测试" },
+      { value: "3.7 MB", label: "静态 exe" },
+      { value: "186", label: "个测试" },
       { value: "C++17", label: "直接基于 Win32 和 GDI+" },
       { value: "离线", label: "从不联网" },
     ],

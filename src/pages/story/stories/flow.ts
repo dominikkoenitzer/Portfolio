@@ -25,7 +25,7 @@ export const story: Story = {
     width: 1600,
     height: 1000,
     alt: "Flow's window: Record on F8, Play on F9 with speed and loop settings, and the auto-clicker set to a 10 ms interval",
-    caption: "Flow's one window: record and play back on F8 and F9, and the auto-clicker at 10 ms, about 100 clicks a second.",
+    caption: "Flow's one window: record and play back on F8 and F9, and the auto-clicker at 10 ms, up to 91 clicks a second.",
   },
   opening: [
     "Every auto-clicker I could find online was either spyware or a forum download from 2009, so I wrote my own. Flow records mouse moves, clicks, the wheel and keys with microsecond timestamps, replays them at any speed and loop count, and runs a separate auto-clicker.",
@@ -60,7 +60,7 @@ export const story: Story = {
               width: 694,
               height: 1203,
               crop: WINDOW_TOP,
-              alt: "Flow while recording: the status reads Recording in red, the button Stop Recording, with 310 events and 6.7 s recorded",
+              alt: "Flow while recording: the status reads Recording in red, the button Stop Recording, with 311 events and 6.8 s recorded",
             },
             {
               name: "flow-playing",
