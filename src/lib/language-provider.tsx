@@ -166,10 +166,25 @@ export function LanguageProvider({
     [applyLanguage],
   );
 
+  const followBrowserLanguage = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* private mode etc., the in-memory switch still applies */
+    }
+    const next = detectFromBrowser();
+    setDetected(next);
+    applyLanguage(next.resolved);
+  }, [applyLanguage]);
+
   // Mirror the choice across open tabs.
   useEffect(() => {
     const sync = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue && isSupported(e.newValue)) {
+      if (e.key !== STORAGE_KEY) return;
+      // Another tab forgot the pick: follow the browser again.
+      if (e.newValue === null) {
+        applyLanguage(detectFromBrowser().resolved);
+      } else if (isSupported(e.newValue)) {
         applyLanguage(e.newValue);
       }
     };
@@ -199,10 +214,11 @@ export function LanguageProvider({
     () => ({
       language,
       setLanguage,
+      followBrowserLanguage,
       detectedLanguage: detected.resolved,
       detectedLanguageCode: detected.raw,
     }),
-    [language, setLanguage, detected],
+    [language, setLanguage, followBrowserLanguage, detected],
   );
 
   return (

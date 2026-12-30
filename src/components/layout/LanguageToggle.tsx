@@ -14,7 +14,8 @@ import { translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 
 export function LanguageToggle() {
-  const { language, setLanguage, detectedLanguage } = useLanguage();
+  const { language, setLanguage, followBrowserLanguage, detectedLanguage } =
+    useLanguage();
   const t = translations[language];
   const [open, setOpen] = useState(false);
   // Inside the phone menu the popover sits on top of the sheet, and without a
@@ -116,7 +117,7 @@ export function LanguageToggle() {
               <button
                 className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left transition-colors hover:bg-muted"
                 onClick={() => {
-                  setLanguage(detectedLanguage);
+                  followBrowserLanguage();
                   setOpen(false);
                 }}
                 type="button"

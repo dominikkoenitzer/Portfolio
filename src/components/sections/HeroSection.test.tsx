@@ -15,6 +15,7 @@ function render(language: (typeof LANGUAGES)[number]) {
         value={{
           detectedLanguage: language,
           detectedLanguageCode: language,
+          followBrowserLanguage: () => {},
           language,
           setLanguage: () => {},
         }}

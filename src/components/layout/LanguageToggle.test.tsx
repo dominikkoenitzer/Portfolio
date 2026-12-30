@@ -17,6 +17,7 @@ function render() {
       value={{
         detectedLanguage: "de",
         detectedLanguageCode: "de-CH",
+        followBrowserLanguage: () => {},
         language: "en",
         setLanguage: () => {},
       }}
