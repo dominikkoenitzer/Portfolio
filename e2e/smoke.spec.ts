@@ -644,6 +644,65 @@ test.describe("keyboard", () => {
     expect(posted).toEqual(["t1", "t2"]);
   });
 
+  test("a message changed after a lost answer goes with a new token", async ({ page }) => {
+    // The first send is stored but its answer never arrives; a spent token stores nothing more.
+    const stored: string[] = [];
+    const spent = new Set<string>();
+    let issued = 0;
+    let posts = 0;
+    await page.route("**/api/contact", (route) => {
+      if (route.request().method() === "GET") {
+        issued += 1;
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ token: `t${issued}`, minAgeMs: 0, maxAgeMs: 21600000 }),
+        });
+      }
+      posts += 1;
+      const { message, token } = route.request().postDataJSON();
+      if (!spent.has(token)) {
+        spent.add(token);
+        stored.push(message);
+      }
+      if (posts === 1) return route.abort("connectionreset");
+      return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const submit = page.locator('button[type="submit"]');
+    await submit.click();
+    await expect(submit).toBeFocused();
+    await page.locator('textarea[name="message"]').fill("A short note, corrected.");
+    await submit.click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(stored).toEqual(["A short note.", "A short note, corrected."]);
+  });
+
+  test("a message resent unchanged after a lost answer keeps its token", async ({ page }) => {
+    let lost = false;
+    const posted = await contactApi(page, () => 200);
+    await page.route("**/api/contact", (route) => {
+      if (route.request().method() === "POST" && !lost) {
+        lost = true;
+        return route.abort("connectionreset");
+      }
+      return route.fallback();
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const submit = page.locator('button[type="submit"]');
+    await submit.click();
+    await expect(submit).toBeFocused();
+    await submit.click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(posted).toEqual(["t1"]);
+  });
+
   test("a full day says so and keeps the message", async ({ page }) => {
     await contactApi(page, () => 429);
     await page.goto("/contact");
