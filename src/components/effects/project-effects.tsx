@@ -216,29 +216,38 @@ export function Lightbox({
   useLayoutEffect(() => {
     const el = imageRef.current;
     if (!morph || !el) return;
-    const box = el.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const [x0, y0, x1, y1] = morph.crop;
-    const width = morph.rect.width / (x1 - x0);
-    const height = morph.rect.height / (y1 - y0);
-    const left = morph.rect.left - x0 * width;
-    const top = morph.rect.top - y0 * height;
-    const scale = width / box.width;
-    const from = {
-      x: left + width / 2 - (box.left + box.width / 2),
-      y: top + height / 2 - (box.top + box.height / 2),
-      scale,
-      clipPath: `inset(${(y0 * 100).toFixed(3)}% ${((1 - x1) * 100).toFixed(3)}% ${((1 - y1) * 100).toFixed(3)}% ${(x0 * 100).toFixed(3)}% round ${(morph.radius / scale).toFixed(2)}px)`,
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const [x0, y0, x1, y1] = morph.crop;
+      const width = morph.rect.width / (x1 - x0);
+      const height = morph.rect.height / (y1 - y0);
+      const left = morph.rect.left - x0 * width;
+      const top = morph.rect.top - y0 * height;
+      const scale = width / box.width;
+      const from = {
+        x: left + width / 2 - (box.left + box.width / 2),
+        y: top + height / 2 - (box.top + box.height / 2),
+        scale,
+        clipPath: `inset(${(y0 * 100).toFixed(3)}% ${((1 - x1) * 100).toFixed(3)}% ${((1 - y1) * 100).toFixed(3)}% ${(x0 * 100).toFixed(3)}% round ${(morph.radius / scale).toFixed(2)}px)`,
+      };
+      morphX.set(from.x);
+      morphY.set(from.y);
+      morphScale.set(scale);
+      morphClip.set(from.clipPath);
+      animate(morphX, 0, SPRING_FLUID);
+      animate(morphY, 0, SPRING_FLUID);
+      animate(morphScale, 1, SPRING_FLUID);
+      animate(morphClip, "inset(0% 0% 0% 0% round 16px)", { duration: 0.45, ease: EASE_OUT });
+      setReturnTo({ ...from, transition: { ...SPRING_FLUID, clipPath: { duration: 0.35, ease: EASE_OUT } } });
     };
-    morphX.set(from.x);
-    morphY.set(from.y);
-    morphScale.set(scale);
-    morphClip.set(from.clipPath);
-    animate(morphX, 0, SPRING_FLUID);
-    animate(morphY, 0, SPRING_FLUID);
-    animate(morphScale, 1, SPRING_FLUID);
-    animate(morphClip, "inset(0% 0% 0% 0% round 16px)", { duration: 0.45, ease: EASE_OUT });
-    setReturnTo({ ...from, transition: { ...SPRING_FLUID, clipPath: { duration: 0.35, ease: EASE_OUT } } });
+    if (el.naturalWidth) {
+      measure();
+      return;
+    }
+    // Until its file arrives the image is only its border, so its box says nothing yet.
+    el.addEventListener("load", measure, { once: true });
+    return () => el.removeEventListener("load", measure);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 

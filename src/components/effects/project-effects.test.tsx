@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { callComponent, fakeKey } from "@/lib/fake-hooks";
+import * as React from "react";
+import type { ReactNode } from "react";
+
+import { callComponent, fakeKey, findElement } from "@/lib/fake-hooks";
 
 vi.mock("react-dom", async (actual) => ({ ...(await actual<object>()), createPortal: (node: unknown) => node }));
 vi.mock("@/hooks/use-body-scroll-lock", () => ({ useBodyScrollLock: () => {} }));
 vi.mock("@/hooks/use-overlay-layer", () => ({ useOverlayLayer: () => () => true }));
+// The grow is read from the values it starts at; the springs themselves are not run.
+vi.mock("framer-motion", async (actual) => ({ ...(await actual<object>()), animate: () => ({ stop: () => {} }) }));
 
 const { Lightbox } = await import("./project-effects");
 
@@ -61,5 +66,135 @@ describe("Lightbox keys", () => {
 
   it("still closes on Escape", () => {
     expect(press("Escape")).toEqual({ cancelled: true, closed: 1, shown: [] });
+  });
+});
+
+// Renders the viewer again and again with hooks that keep their state, refs and
+// effect deps between renders, as React does, so a test can open, arrow and close.
+function mountLightbox() {
+  type Slot = { value?: unknown; deps?: unknown[]; cleanup?: void | (() => void) };
+  const slots: Slot[] = [];
+  const internals = (React as unknown as Record<string, { H: unknown }>)
+    .__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  return (props: Parameters<typeof Lightbox>[0]) => {
+    let at = 0;
+    const pending: Array<{ layout: boolean; run: () => void }> = [];
+    const changed = (slot: Slot, deps?: unknown[]) =>
+      !deps || !slot.deps || deps.some((dep, i) => !Object.is(dep, slot.deps?.[i]));
+    const effect = (layout: boolean) => (make: () => void | (() => void), deps?: unknown[]) => {
+      const slot = (slots[at++] ??= {});
+      if (!changed(slot, deps)) return;
+      slot.deps = deps;
+      pending.push({
+        layout,
+        run: () => {
+          if (typeof slot.cleanup === "function") slot.cleanup();
+          slot.cleanup = make();
+        },
+      });
+    };
+    const dispatcher = {
+      readContext: (context: { _currentValue: unknown }) => context._currentValue,
+      useContext: (context: { _currentValue: unknown }) => context._currentValue,
+      useCallback: <T,>(callback: T) => callback,
+      useMemo: <T,>(make: () => T, deps?: unknown[]) => {
+        const slot = (slots[at++] ??= {});
+        if (changed(slot, deps) || !("value" in slot)) {
+          slot.value = make();
+          slot.deps = deps;
+        }
+        return slot.value as T;
+      },
+      useRef: <T,>(current: T) => (slots[at++] ??= { value: { current } }).value as { current: T },
+      useState: (initial: unknown) => {
+        const slot = (slots[at++] ??= { value: typeof initial === "function" ? initial() : initial });
+        return [slot.value, (next: unknown) => (slot.value = next)];
+      },
+      useEffect: effect(false),
+      useLayoutEffect: effect(true),
+      useInsertionEffect: () => {},
+    };
+    const previous = internals.H;
+    internals.H = dispatcher;
+    let tree: ReactNode;
+    try {
+      tree = Lightbox(props);
+    } finally {
+      internals.H = previous;
+    }
+    const image = findElement(tree, (element) => "dragElastic" in element.props)!;
+    return {
+      image,
+      // Attaches a stand-in for the <img>, then commits what this render scheduled.
+      commit: (element: unknown) => {
+        (image.props.ref as { current: unknown }).current = element;
+        for (const run of pending.filter((p) => p.layout)) run.run();
+        for (const run of pending.filter((p) => !p.layout)) run.run();
+      },
+    };
+  };
+}
+
+// An <img> as the effect sees it: its box, whether its file has arrived, and its listeners.
+function fakeImage(box: { left: number; top: number; width: number; height: number }, naturalWidth: number) {
+  const listeners: Record<string, Array<() => void>> = {};
+  const element = {
+    box,
+    naturalWidth,
+    getBoundingClientRect: () => element.box,
+    addEventListener: (type: string, listener: () => void) => (listeners[type] ??= []).push(listener),
+    removeEventListener: (type: string, listener: () => void) => {
+      listeners[type] = (listeners[type] ?? []).filter((l) => l !== listener);
+    },
+    // The file arrives: the image takes its real size, then `load` fires.
+    load(real: typeof box) {
+      element.box = real;
+      element.naturalWidth = 1600;
+      for (const listener of listeners.load ?? []) listener();
+    },
+  };
+  return element;
+}
+
+// A crop of the middle half of a picture, 300 by 150 on the page: the whole picture is 600 by 300 there.
+const ORIGIN = { rect: { left: 100, top: 200, width: 300, height: 150 }, crop: [0.25, 0.25, 0.75, 0.75] as [number, number, number, number], radius: 8 };
+// Where the picture sits in the viewer once its file has arrived.
+const SHOWN = { left: 240, top: 150, width: 800, height: 400 };
+
+function stubViewerDocument() {
+  vi.stubGlobal("document", {
+    activeElement: null,
+    addEventListener: () => {},
+    getElementById: () => null,
+    removeEventListener: () => {},
+  });
+  vi.stubGlobal("Image", class {});
+}
+
+const viewer = (index: number) => ({
+  alt: "Shot",
+  images: ["/a.webp", "/b.webp"],
+  index,
+  labels: LABELS,
+  onClose: () => {},
+  onSelect: () => {},
+  origin: ORIGIN,
+  originIndex: 0,
+});
+
+describe("Lightbox grow out of a crop", () => {
+  it("does not measure the grow from a picture whose file has not arrived", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    const first = render(viewer(0));
+    // Before its file arrives the image is only its 1px border: a 2 by 2 box.
+    const image = fakeImage({ left: 639, top: 349, width: 2, height: 2 }, 0);
+    first.commit(image);
+    const style = first.image.props.style as Record<string, { get: () => unknown }>;
+    expect(style.scale.get()).toBeLessThanOrEqual(1);
+    image.load(SHOWN);
+    // 600 wide on the page, 800 wide in the viewer.
+    expect(style.scale.get()).toBe(0.75);
+    expect(style.x.get()).toBe(250 - 640);
   });
 });
