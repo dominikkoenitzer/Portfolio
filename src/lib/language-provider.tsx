@@ -16,6 +16,9 @@ import { isTranslationLoaded, loadTranslation } from "@/lib/translations";
 
 const STORAGE_KEY = "preferred-language";
 
+/** How long the first page waits for its language before it shows in English. */
+const FIRST_LOAD_DEADLINE_MS = 10_000;
+
 const isSupported = (code: string): code is Language =>
   (SUPPORTED_LANGUAGE_CODES as readonly string[]).includes(code);
 
@@ -75,6 +78,11 @@ export function LanguageProvider({
     () => readStored() ?? detected.resolved ?? defaultLanguage,
   );
 
+  // The language asked for last. Two quick picks load in parallel and can
+  // resolve in either order; only the latest may take effect, or the page
+  // shows one language while the other is stored.
+  const latestRequest = useRef<Language>(language);
+
   // Only English ships in the entry chunk; the other languages are fetched on
   // demand (see lib/translations). Nothing renders under the provider until
   // the initial language's copy is in memory, so `translations[language]` is
@@ -84,27 +92,37 @@ export function LanguageProvider({
   useEffect(() => {
     if (ready) return;
     let cancelled = false;
+    let late = false;
+    // English ships in the entry chunk, so a page is always possible;
+    // without this the whole site stayed blank, cursor included.
+    const fallBack = () => {
+      if (cancelled) return;
+      cancelled = true;
+      setLanguageState("en");
+      setReady(true);
+    };
+    // A file that never answers is a failure too, or the page stayed blank for as long as it hung.
+    const deadline = window.setTimeout(() => {
+      late = !cancelled;
+      fallBack();
+    }, FIRST_LOAD_DEADLINE_MS);
     loadTranslation(language).then(
       () => {
+        window.clearTimeout(deadline);
         if (!cancelled) setReady(true);
+        // Past the deadline it still brings the page into the visitor's language, unless they picked another since.
+        else if (late && latestRequest.current === language) setLanguageState(language);
       },
       () => {
-        // English ships in the entry chunk, so a page is always possible;
-        // without this the whole site stayed blank, cursor included.
-        if (cancelled) return;
-        setLanguageState("en");
-        setReady(true);
+        window.clearTimeout(deadline);
+        fallBack();
       },
     );
     return () => {
       cancelled = true;
+      window.clearTimeout(deadline);
     };
   }, [language, ready]);
-
-  // The language asked for last. Two quick picks load in parallel and can
-  // resolve in either order; only the latest may take effect, or the page
-  // shows one language while the other is stored.
-  const latestRequest = useRef<Language>(language);
 
   // Every path that changes the language goes through here, so the copy is
   // always loaded before the switch is visible.
