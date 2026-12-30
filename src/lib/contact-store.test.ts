@@ -727,6 +727,33 @@ describe("contact notice transport", () => {
   });
 });
 
+describe("contact default deadlines", () => {
+  // The form gives up on the answer after 20 s (timeoutSignal in ContactSection.tsx).
+  const BROWSER_WAIT_MS = 20_000;
+
+  it("answers a stalled notice before the browser gives up, even after the store used its whole deadline", async () => {
+    vi.stubEnv("CONTACT_STORE_DEADLINE_MS", "");
+    vi.stubEnv("CONTACT_MAIL_DEADLINE_MS", "");
+    blobStore.instant = true;
+    mail.hold = new Promise(() => {});
+    const storeDeadline = vi.spyOn(AbortSignal, "timeout");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const replies: Reply[] = [];
+    const answer = post().then((reply) => replies.push(reply));
+    // The fake store answers without timers, so a few turns store the message.
+    for (let turn = 0; turn < 100 && messages().length === 0; turn += 1) {
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    expect(messages()).toHaveLength(1);
+    expect(storeDeadline).toHaveBeenCalledTimes(1);
+    const storeMs = storeDeadline.mock.calls[0][0];
+    expect(storeMs).toBeLessThan(BROWSER_WAIT_MS);
+    await vi.advanceTimersByTimeAsync(BROWSER_WAIT_MS - storeMs - 1);
+    expect(replies.map((r) => r.status)).toEqual([502]);
+    await answer;
+  });
+});
+
 describe("stored, and nobody told", () => {
   it("does not call a resend sent while the first notice still runs and then fails", async () => {
     let fail = () => {};
