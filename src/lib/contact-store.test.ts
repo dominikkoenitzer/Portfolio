@@ -4,16 +4,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@vercel/blob", () => import("./fake-blob"));
 
-const mail = vi.hoisted(() => ({ sent: 0, fails: false, hold: null as null | Promise<void> }));
+const mail = vi.hoisted(() => ({
+  sent: 0,
+  fails: false,
+  hold: null as null | Promise<void>,
+  options: null as null | object,
+}));
 vi.mock("nodemailer", () => ({
   default: {
-    createTransport: () => ({
-      sendMail: async () => {
-        if (mail.hold) await mail.hold;
-        if (mail.fails) throw new Error("Invalid login");
-        mail.sent += 1;
-      },
-    }),
+    createTransport: (options: object) => {
+      mail.options = options;
+      return {
+        sendMail: async () => {
+          if (mail.hold) await mail.hold;
+          if (mail.fails) throw new Error("Invalid login");
+          mail.sent += 1;
+        },
+      };
+    },
   },
 }));
 
@@ -84,6 +92,7 @@ beforeEach(async () => {
   mail.sent = 0;
   mail.fails = false;
   mail.hold = null;
+  mail.options = null;
   vi.stubEnv("GMAIL_USER", "someone@example.com");
   vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -708,6 +717,13 @@ describe("contact address hash", () => {
     const first = await storedHash();
     await newInstance();
     expect(await storedHash()).not.toBe(first);
+  });
+});
+
+describe("contact notice transport", () => {
+  it("sends the notice to Gmail on port 465 over a connection encrypted from the start", async () => {
+    expect((await post()).status).toBe(200);
+    expect(mail.options).toMatchObject({ host: "smtp.gmail.com", port: 465, secure: true });
   });
 });
 
