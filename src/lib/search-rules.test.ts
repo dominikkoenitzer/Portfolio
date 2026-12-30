@@ -31,6 +31,7 @@ describe("Chinese typed against Latin letters without a blank", () => {
     service("web", "网站开发", "用 React 和 TypeScript 构建快速的网站"),
     service("seo", "SEO 优化", "让搜索引擎找到你的网站"),
     service("app", "移动应用", "为 iOS 和 Android 开发应用"),
+    service("cpp", "C++ 与 C#", "桌面软件开发"),
   ];
 
   it.each([
@@ -40,6 +41,8 @@ describe("Chinese typed against Latin letters without a blank", () => {
     ["应用ios", "app"],
     ["优化seo", "seo"],
     ["typescript网站开发", "web"],
+    ["c++开发", "cpp"],
+    ["c#开发", "cpp"],
   ])("%s finds what the same words with a blank find", (query, id) => {
     expect(ids(records, query)[0]).toBe(id);
   });

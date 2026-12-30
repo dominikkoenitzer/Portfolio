@@ -93,7 +93,7 @@ const SEPARATORS = /[^\p{L}\p{N}+#]+/gu;
 
 /** Where Han meets a Latin letter, as in "react网站", which a visitor types without a blank. */
 const HAN_LATIN_BOUNDARY =
-  /(?<=\p{Script=Han})(?=\p{Script=Latin})|(?<=\p{Script=Latin})(?=\p{Script=Han})/u;
+  /(?<=\p{Script=Han})(?=\p{Script=Latin})|(?<=[\p{Script=Latin}+#])(?=\p{Script=Han})/u;
 
 /** The query as normalized tokens. */
 export function tokenizeQuery(query: string): string[] {
