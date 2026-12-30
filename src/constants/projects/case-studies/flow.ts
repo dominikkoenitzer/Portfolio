@@ -76,7 +76,7 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Flow's one window: record and play back with F8 and F9, and the auto-clicker set to 10 ms, up to 91 clicks a second.",
+      "Flow's one window: record and play back with F8 and F9, and the auto-clicker set to 10 ms.",
       "The Flow mark: recorded input drawn as seven soft bars on a blue square, one half mirroring the other.",
     ],
     stats: [
@@ -137,7 +137,7 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Das eine Fenster von Flow: Aufnehmen und Abspielen mit F8 und F9, darunter der Autoklicker auf 10 ms, bis zu 91 Klicks pro Sekunde.",
+      "Das eine Fenster von Flow: Aufnehmen und Abspielen mit F8 und F9, darunter der Autoklicker auf 10 ms.",
       "Das Flow-Zeichen: aufgenommene Eingaben als sieben weiche Balken auf einem blauen Quadrat, die eine Hälfte spiegelt die andere.",
     ],
     stats: [
@@ -198,7 +198,7 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "L'unique fenêtre de Flow : enregistrer et rejouer avec F8 et F9, et l'autocliqueur réglé sur 10 ms, jusqu'à 91 clics par seconde.",
+      "L'unique fenêtre de Flow : enregistrer et rejouer avec F8 et F9, et l'autocliqueur réglé sur 10 ms.",
       "Le logo de Flow : des entrées enregistrées dessinées en sept barres arrondies sur un carré bleu, une moitié en miroir de l'autre.",
     ],
     stats: [
@@ -259,7 +259,7 @@ export const flow: Record<Language, CaseStudy> = {
       },
     ],
     captions: [
-      "Flow 唯一的窗口：用 F8 和 F9 录制和回放，下方的自动连点器设为 10 毫秒，每秒最多 91 次点击。",
+      "Flow 唯一的窗口：用 F8 和 F9 录制和回放，下方的自动连点器设为 10 毫秒。",
       "Flow 的标志：录下的输入画成蓝色方块上的七根圆润竖条，左右两半互为镜像。",
     ],
     stats: [
