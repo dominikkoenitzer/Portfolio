@@ -353,7 +353,9 @@ export default function ServiceExplorer({
     const onPointerCancel = (e: PointerEvent) => {
       if (e.pointerId !== dragId) return;
       dragging = false;
-      canvas.style.cursor = "grab";
+      // The finger points at nothing any more: a leaf it started on lets go of its label.
+      ndc.set(-2, -2);
+      updateHover();
     };
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);

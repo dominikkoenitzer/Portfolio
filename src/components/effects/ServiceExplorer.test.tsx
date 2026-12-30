@@ -155,6 +155,22 @@ describe("ServiceExplorer under a finger", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it("lets go of the leaf under a touch the browser takes for a scroll", () => {
+    const { canvas, win } = mount();
+    let lit = false;
+    Object.assign(canvas.classList, {
+      contains: () => lit,
+      toggle: (_: string, on: boolean) => {
+        lit = on;
+      },
+    });
+    canvas.fire("pointerdown", at(100, 100));
+    expect(lit).toBe(true);
+    win.fire("pointercancel", at(100, 98));
+    expect(lit).toBe(false);
+    expect(canvas.style.cursor).toBe("grab");
+  });
+
   it("lets a second finger come and go without ending the first one's tap", () => {
     const { canvas, onSelect, win } = mount();
     canvas.fire("pointerdown", at(100, 100, 7));
