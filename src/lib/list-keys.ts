@@ -24,6 +24,7 @@ export function listKeyTarget(key: string, from: number, count: number): number 
 
 // Radix gives a popover focus but no roving movement, so its plain buttons were reachable by Tab alone.
 export function moveFocusInList(e: KeyboardEvent<HTMLElement>) {
+  if (isBrowserShortcut(e)) return;
   const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
   const next = listKeyTarget(e.key, items.indexOf(document.activeElement as HTMLButtonElement), items.length);
   if (next === null) return;
