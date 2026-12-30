@@ -251,6 +251,7 @@ export function SyncDemo() {
                 max={5000}
                 min={-5000}
                 onChange={(e) => {
+                  started.current = true;
                   run.current++;
                   setSkew(Number(e.target.value));
                   setPhase("off");

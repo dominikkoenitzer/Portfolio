@@ -360,8 +360,12 @@ export function TimerDemo() {
   const started = useRef(false);
   useEffect(() => {
     if (!seen || reduced || started.current) return;
-    started.current = true;
-    const t = window.setTimeout(() => setRunning(true), 500);
+    // Start or a session picked before the timer is the reader's, and this one stands down.
+    const t = window.setTimeout(() => {
+      if (started.current) return;
+      started.current = true;
+      setRunning(true);
+    }, 500);
     return () => window.clearTimeout(t);
   }, [seen, reduced]);
   // The clock stops by itself at zero.
@@ -379,6 +383,7 @@ export function TimerDemo() {
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   const switchTo = (next: "focus" | "break") => {
+    started.current = true;
     setPhase(next);
     setLeft(LENGTH[next]);
     setRunning(false);
