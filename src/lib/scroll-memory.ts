@@ -36,6 +36,11 @@ export function recallOffset(key: string): number {
   return offsets.get(key) ?? 0;
 }
 
+/** Whether the entry's offset is still kept, or has been dropped as the oldest. */
+export function hasOffset(key: string): boolean {
+  return offsets.has(key);
+}
+
 /** Drop everything. A test seam, and what a full page load gives us for free. */
 export function clearOffsets(): void {
   offsets.clear();
