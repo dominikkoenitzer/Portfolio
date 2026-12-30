@@ -52,7 +52,7 @@ afterEach(() => {
 
 describe("contact API with a mail send that never finishes", () => {
   it(
-    "answers 200 for the stored message once the mail deadline passes",
+    "says the message did not get through once the mail deadline passes, and keeps it stored",
     async () => {
       const reply = { status: 0, body: null as unknown };
       const res = {
@@ -90,7 +90,7 @@ describe("contact API with a mail send that never finishes", () => {
         },
         res,
       );
-      expect(reply.status).toBe(200);
+      expect(reply.status).toBe(502);
       expect(blobStore.read("contact/limits/day.json").messages).toHaveLength(1);
       expect(Date.now() - start).toBeLessThan(5_000);
     },

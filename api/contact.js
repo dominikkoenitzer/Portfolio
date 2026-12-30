@@ -13,7 +13,7 @@ import { createCap } from "./_contact-store.js";
  *
  * Environment (Vercel project settings, `.env.local` for `vite dev`):
  *   BLOB_READ_WRITE_TOKEN                      required, set by the linked store
- *   GMAIL_USER, GMAIL_APP_PASSWORD             optional, the notification mail
+ *   GMAIL_USER, GMAIL_APP_PASSWORD             required, the notification mail
  *   CONTACT_TO                                 optional, defaults to GMAIL_USER
  *   CONTACT_HASH_SECRET                        signs the form token and keys
  *                                              the address hash the cap counts
@@ -43,6 +43,8 @@ const CAPS = {
   tokenMaxAgeMs: TOKEN_MAX_AGE_MS,
 };
 const takeSlot = createCap(CAPS);
+// Form tokens whose message this instance stored but could not announce, so a resend is not told it arrived.
+const unheard = new Set();
 // The store gets this long per request. With the mail's own deadline the
 // answer stays inside the 20 s the browser waits.
 const STORE_DEADLINE_MS = () => Number(process.env.CONTACT_STORE_DEADLINE_MS) || 8000;
@@ -191,9 +193,8 @@ async function notify(row) {
   }
   // The visitor's browser gives up after 20 s, and the mail is awaited before
   // the answer. With nodemailer's defaults (2 min to connect, 30 s for the
-  // greeting, 10 min of silence) a slow Gmail turned a stored message into
-  // "didn't go through", and the retry stored it twice. Stalled, the mail now
-  // fails into the catch below and the visitor still gets the 200.
+  // greeting, 10 min of silence) the browser would give up first and never
+  // hear the answer. Stalled, the mail fails into the catch below in time.
   const transport = nodemailer.createTransport({
     host: "smtp.gmail.com",
     port: 465,
@@ -351,6 +352,7 @@ export default async function handler(req, res) {
     // This token already stored its message: a resend after a lost answer, or
     // a replay. Nothing new is stored or mailed, and the form shows it as sent.
     if (slot === "sent") {
+      if (unheard.has(token.nonce)) return res.status(502).json({ error: "Not announced" });
       return res.status(200).json({ ok: true });
     }
     // Both caps get one plain answer: the form is full for today and the mail
@@ -362,12 +364,18 @@ export default async function handler(req, res) {
       return res.status(503).json({ error: "Not taking messages right now" });
     }
 
-    // The stored message is the record; the mail is a courtesy. A mail failure
-    // must not turn a stored message into an error the visitor sees.
+    // A stored message nobody hears of is not sent. The message stays in the
+    // store, and the form shows its general failure, which points to the mail
+    // link. A mail that arrives after its deadline is then one too many.
+    let heard = false;
     try {
-      await withDeadline(notify(row), MAIL_DEADLINE_MS());
+      heard = await withDeadline(notify(row), MAIL_DEADLINE_MS());
     } catch (err) {
       console.error("contact: notification failed", err);
+    }
+    if (!heard) {
+      unheard.add(token.nonce);
+      return res.status(502).json({ error: "Not announced" });
     }
 
     return res.status(200).json({ ok: true });

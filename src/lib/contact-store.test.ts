@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@vercel/blob", () => import("./fake-blob"));
 
-const mail = vi.hoisted(() => ({ sent: 0 }));
+const mail = vi.hoisted(() => ({ sent: 0, fails: false }));
 vi.mock("nodemailer", () => ({
   default: {
     createTransport: () => ({
       sendMail: async () => {
+        if (mail.fails) throw new Error("Invalid login");
         mail.sent += 1;
       },
     }),
@@ -80,6 +81,9 @@ beforeEach(async () => {
   handler = (await import("../../api/contact.js")).default;
   blobStore.reset();
   mail.sent = 0;
+  mail.fails = false;
+  vi.stubEnv("GMAIL_USER", "someone@example.com");
+  vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -559,11 +563,30 @@ describe("contact store operations per request", () => {
     expect(messages()).toHaveLength(1);
   });
 
-  it("spends the same when no mail goes out, and says why in the log", async () => {
+  it("spends the same when no mail can go out, says why in the log, and never calls it sent", async () => {
     vi.stubEnv("GMAIL_USER", "");
-    expect((await post()).status).toBe(200);
+    expect((await post()).status).toBe(502);
+    expect(messages()).toHaveLength(1);
     expect(blobStore.ops).toEqual({ simple: 1, advanced: 1 });
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining("GMAIL_USER"));
+  });
+
+  it("keeps a message whose mail fails and says it did not get through", async () => {
+    mail.fails = true;
+    expect(await post()).toEqual({ status: 502, body: { error: "Not announced" } });
+    expect(messages()).toHaveLength(1);
+    expect(blobStore.ops).toEqual({ simple: 1, advanced: 1 });
+  });
+
+  it("does not call a message sent when its token comes back after the mail failed", async () => {
+    mail.fails = true;
+    const token = await formToken();
+    expect((await post({ token })).status).toBe(502);
+    expect((await post({ token })).status).toBe(502);
+    expect(messages()).toHaveLength(1);
+    mail.fails = false;
+    expect((await post()).status).toBe(200);
+    expect(mail.sent).toBe(1);
   });
 
   it("spends nothing on a message refused for an address the instance knows is full", async () => {

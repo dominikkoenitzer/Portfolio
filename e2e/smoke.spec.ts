@@ -773,6 +773,24 @@ test.describe("keyboard", () => {
     expect(events.slice(0, 2)).toEqual(["answered", "reload"]);
   });
 
+  test("a message nobody was told of says so, keeps the text and sends afresh", async ({ page }) => {
+    const posted = await contactApi(page, (token) => (token === "t1" ? 502 : 200));
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const submit = page.locator('button[type="submit"]');
+    await submit.click();
+    await expect(
+      page.getByText("That didn't go through. Try again, or write to me directly.").first(),
+    ).toBeVisible();
+    await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+    await expect(page.locator('textarea[name="message"]')).toHaveValue("A short note.");
+    await submit.click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(posted).toEqual(["t1", "t2"]);
+  });
+
   test("a full day says so and keeps the message", async ({ page }) => {
     await contactApi(page, () => 429);
     await page.goto("/contact");

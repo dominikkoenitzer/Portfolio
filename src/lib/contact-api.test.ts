@@ -11,9 +11,9 @@ import {
   vi,
 } from "vitest";
 
-// The mail goes to a local socket that accepts and then never answers, the way
-// a stalled SMTP server behaves. Every option the handler passes is kept; only
-// the address changes.
+// The mail goes through, unless a test names a port: then it goes to a local
+// socket that accepts and never answers, the way a stalled SMTP server behaves.
+// Every option the handler passes is kept there; only the address changes.
 const smtp = vi.hoisted(() => ({ port: 0 }));
 vi.mock("nodemailer", async (importOriginal) => {
   const real = ((await importOriginal()) as {
@@ -22,7 +22,9 @@ vi.mock("nodemailer", async (importOriginal) => {
   return {
     default: {
       createTransport: (options: object) =>
-        real.createTransport({ ...options, host: "127.0.0.1", port: smtp.port }),
+        smtp.port
+          ? real.createTransport({ ...options, host: "127.0.0.1", port: smtp.port })
+          : { sendMail: async () => {} },
     },
   };
 });
@@ -111,8 +113,8 @@ beforeEach(async () => {
   handler = (await import("../../api/contact.js")).default;
   blobStore.reset();
   vi.stubEnv("CONTACT_HASH_SECRET", "test-secret");
-  vi.stubEnv("GMAIL_USER", "");
-  vi.stubEnv("GMAIL_APP_PASSWORD", "");
+  vi.stubEnv("GMAIL_USER", "someone@example.com");
+  vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -333,6 +335,7 @@ describe("contact API with a stalled mail server", () => {
   });
 
   afterAll(async () => {
+    smtp.port = 0;
     for (const socket of sockets) socket.destroy();
     await new Promise<void>((resolve) => server.close(resolve));
   });
@@ -340,11 +343,9 @@ describe("contact API with a stalled mail server", () => {
   it(
     "answers a stored message well inside the browser's 20 s deadline",
     async () => {
-      vi.stubEnv("GMAIL_USER", "someone@example.com");
-      vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
       const start = Date.now();
       const reply = await post(message());
-      expect(reply.status).toBe(200);
+      expect(reply.status).toBe(502);
       expect(stored()).toHaveLength(1);
       expect(Date.now() - start).toBeLessThan(15_000);
     },
