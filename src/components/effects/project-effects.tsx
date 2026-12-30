@@ -286,7 +286,9 @@ export function Lightbox({
       role="dialog"
       transition={{ duration: DUR.fast, ease: EASE_OUT }}
     >
-      {/* The backdrop closes on click. The header and the picture's row fill the
+      {/* The backdrop closes on click, but not on the second one of the
+          double-click that opened the viewer: until the picture is there, that
+          one lands here. The header and the picture's row fill the
           screen above it, so they let a click through, and only their buttons
           and the picture take one. It is not tabbable, so Escape and the close button stay
           the keyboard route out. `data-cursor-ignore` for the same reason as
@@ -296,7 +298,9 @@ export function Lightbox({
         aria-hidden
         className="absolute inset-0 cursor-zoom-out"
         data-cursor-ignore
-        onClick={onClose}
+        onClick={(e) => {
+          if (e.detail < 2) onClose();
+        }}
         tabIndex={-1}
         type="button"
       />

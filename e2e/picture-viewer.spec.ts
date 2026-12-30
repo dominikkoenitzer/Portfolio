@@ -39,6 +39,22 @@ for (const [name, size] of [
       }
     });
 
+    test("stays open when a double-click opened it and the picture is still on its way", async ({ page }) => {
+      await page.route(/flow-recording.*\.webp/, async (route) => {
+        await new Promise((done) => setTimeout(done, 900));
+        await route.continue();
+      });
+      await page.goto("/projects/flow");
+      const shot = page.locator("button:has(img[src*='flow-recording'])");
+      await shot.scrollIntoViewIfNeeded();
+      await shot.dblclick({ delay: 40 });
+      const viewer = page.getByRole("dialog");
+      await page.waitForTimeout(1500);
+      await expect(viewer).toHaveCount(1);
+      await page.mouse.click(size.width / 2, 20);
+      await expect(viewer).toHaveCount(0);
+    });
+
     test("stays open on a click on the picture, the arrows and the small pictures", async ({ page }) => {
       const { viewer, box } = await open(page);
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
