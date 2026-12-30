@@ -703,6 +703,43 @@ test.describe("keyboard", () => {
     expect(posted).toEqual(["t1"]);
   });
 
+  test("leaving the page while a message is sending does not let a waiting reload cut it off", async ({
+    page,
+  }) => {
+    // A tab left open across a deploy: the German file is gone, so picking German asks for a reload.
+    await page.route(/\/assets\/de-[\w-]+\.js$/, (route) =>
+      route.fulfill({ status: 404, body: "" }),
+    );
+    const events: string[] = [];
+    await page.route("**/api/contact", async (route) => {
+      if (route.request().method() === "GET") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ token: "t1", minAgeMs: 0, maxAgeMs: 21600000 }),
+        });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      events.push("answered");
+      return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) events.push("reload");
+    });
+    await fillContact(page);
+    await page.locator("button:has(svg.lucide-languages):visible").first().click();
+    await page.locator('[data-radix-popper-content-wrapper] button:has([lang="de"])').first().click();
+    await page.keyboard.press("Escape");
+    await page.locator('button[type="submit"]').click();
+    await page.waitForTimeout(500);
+    await page.locator('header a[href="/projects"]').first().click();
+    await expect.poll(() => events.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    expect(events.slice(0, 2)).toEqual(["answered", "reload"]);
+  });
+
   test("a full day says so and keeps the message", async ({ page }) => {
     await contactApi(page, () => 429);
     await page.goto("/contact");

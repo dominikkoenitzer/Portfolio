@@ -433,6 +433,8 @@ export function ContactSection() {
         }),
       });
     };
+    // The send holds a deploy reload too, or leaving the page while it is out cuts it off unanswered.
+    const letGo = holdReload();
     try {
       // A text sent before goes again with its own token; a changed one needs a token no other text went with.
       const earlier = sentWith.current.get(text);
@@ -493,6 +495,8 @@ export function ContactSection() {
       });
       restoreFocus();
       setStatus("idle");
+    } finally {
+      letGo();
     }
   };
 
