@@ -212,10 +212,12 @@ export function Lightbox({
   const morphY = useMotionValue(0);
   const morphScale = useMotionValue(1);
   const morphClip = useMotionValue("inset(0% 0% 0% 0% round 16px)");
-  // Once per picture: `index` is the key the image remounts on.
+  // Once per open: arrowing back to the picture it was opened on does not grow it again.
+  const grown = useRef(false);
   useLayoutEffect(() => {
     const el = imageRef.current;
-    if (!morph || !el) return;
+    if (!morph || !el || grown.current) return;
+    grown.current = true;
     const measure = () => {
       const box = el.getBoundingClientRect();
       if (!box.width || !box.height) return;
@@ -316,8 +318,8 @@ export function Lightbox({
           drag={reduced || total < 2 ? false : "x"}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.16}
-          initial={{ opacity: reduced || sharedId || morph ? 1 : 0 }}
-          exit={returnTo ?? undefined}
+          initial={{ opacity: reduced || sharedId || (morph && !returnTo) ? 1 : 0 }}
+          exit={morph ? (returnTo ?? undefined) : undefined}
           key={images[index]}
           layoutId={sharedId}
           ref={imageRef}

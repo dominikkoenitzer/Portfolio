@@ -9,7 +9,8 @@ vi.mock("react-dom", async (actual) => ({ ...(await actual<object>()), createPor
 vi.mock("@/hooks/use-body-scroll-lock", () => ({ useBodyScrollLock: () => {} }));
 vi.mock("@/hooks/use-overlay-layer", () => ({ useOverlayLayer: () => () => true }));
 // The grow is read from the values it starts at; the springs themselves are not run.
-vi.mock("framer-motion", async (actual) => ({ ...(await actual<object>()), animate: () => ({ stop: () => {} }) }));
+const animate = vi.hoisted(() => vi.fn(() => ({ stop: () => {} })));
+vi.mock("framer-motion", async (actual) => ({ ...(await actual<object>()), animate }));
 
 const { Lightbox } = await import("./project-effects");
 
@@ -196,5 +197,26 @@ describe("Lightbox grow out of a crop", () => {
     // 600 wide on the page, 800 wide in the viewer.
     expect(style.scale.get()).toBe(0.75);
     expect(style.x.get()).toBe(250 - 640);
+  });
+
+  it("returns only the picture it was opened on to the crop, and does not replay the grow", () => {
+    stubViewerDocument();
+    animate.mockClear();
+    const render = mountLightbox();
+    render(viewer(0)).commit(fakeImage(SHOWN, 1600));
+    const grows = animate.mock.calls.length;
+    expect(grows).toBeGreaterThan(0);
+
+    // Right: the second picture is no crop's, so it fades on close.
+    const second = render(viewer(1));
+    second.commit(fakeImage(SHOWN, 1600));
+    expect(second.image.props.exit).toBeUndefined();
+
+    // Left: back on the first picture, which fades in like the others and still returns on close.
+    const back = render(viewer(0));
+    back.commit(fakeImage(SHOWN, 1600));
+    expect(animate.mock.calls.length).toBe(grows);
+    expect(back.image.props.initial).toEqual({ opacity: 0 });
+    expect(back.image.props.exit).toMatchObject({ scale: 0.75, x: 250 - 640 });
   });
 });
