@@ -154,6 +154,7 @@ export default function ServiceExplorer({
     };
     let hovered: number | null = null;
     let dragging = false;
+    let dragId = -1;
     let lastUser = -9999;
     let lastX = 0;
     let lastY = 0;
@@ -299,6 +300,7 @@ export default function ServiceExplorer({
     // ── Pointer interaction ───────────────────────────────────────────────
     const onPointerDown = (e: PointerEvent) => {
       dragging = true;
+      dragId = e.pointerId;
       lastX = e.clientX;
       lastY = e.clientY;
       downX = e.clientX;
@@ -337,6 +339,8 @@ export default function ServiceExplorer({
       updateHover();
     };
     const onPointerUp = (e: PointerEvent) => {
+      // Only the press that began on the canvas, not cancelled, ends here.
+      if (!dragging || e.pointerId !== dragId) return;
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
       dragging = false;
       canvas.style.cursor = hovered != null ? "pointer" : "grab";
@@ -345,9 +349,18 @@ export default function ServiceExplorer({
         else if (selectedRef.current) onSelectRef.current(null);
       }
     };
+    // The browser cancels a touch it takes for a page scroll or a pinch: end the drag, select nothing.
+    const onPointerCancel = (e: PointerEvent) => {
+      if (e.pointerId !== dragId) return;
+      dragging = false;
+      // The finger points at nothing any more: a leaf it started on lets go of its label.
+      ndc.set(-2, -2);
+      updateHover();
+    };
     canvas.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
 
     // ── Tooltip (project the hovered or focused leaf to screen each frame) ─
     // Scratch vectors reused every frame: the loop never allocates.
@@ -595,6 +608,7 @@ export default function ServiceExplorer({
       canvas.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
       // Drop any leaf magnet so the custom cursor doesn't keep a stale rect.
       canvas.classList.remove("cursor-pointer");
       setCursorMagnetRect(canvas, null);
@@ -643,7 +657,7 @@ export default function ServiceExplorer({
     // panel's context and layers above the vignette/header (as in the spec).
     <div aria-hidden="true" className="absolute inset-0" ref={containerRef}>
       <canvas
-        className="block h-full w-full touch-none"
+        className="block h-full w-full touch-pan-y touch-pinch-zoom"
         ref={canvasRef}
         style={{ cursor: "grab" }}
       />
