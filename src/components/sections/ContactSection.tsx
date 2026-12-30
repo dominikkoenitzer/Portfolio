@@ -301,6 +301,8 @@ export function ContactSection() {
   // `api/contact.js`.
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const token = useRef<Promise<FormToken | null> | null>(null);
+  // Each text sent with the token it went with: the API answers "sent" for a spent token whatever it carries.
+  const sentWith = useRef(new Map<string, Promise<FormToken | null>>());
   const formRef = useRef<HTMLFormElement>(null);
   // Sending disables the button, and disabling the focused element drops focus
   // to <body>. On a failure the toast is the only sign anything happened, and a
@@ -390,6 +392,7 @@ export function ContactSection() {
       return;
     }
     setStatus("sending");
+    const text = JSON.stringify([...TYPED_FIELDS.map(typed), effectiveIntent]);
     // Each token carries one message. `fresh` drops the one held, for a retry
     // after the API refused it.
     const send = async (fresh: boolean) => {
@@ -409,6 +412,7 @@ export function ContactSection() {
       if (wait > 0) {
         await new Promise((resolve) => window.setTimeout(resolve, wait));
       }
+      if (token.current) sentWith.current.set(text, token.current);
       return fetch("/api/contact", {
         method: "POST",
         // Without a deadline a hung request parked the button on "Sending…"
@@ -429,8 +433,14 @@ export function ContactSection() {
         }),
       });
     };
+    // The send holds a deploy reload too, or leaving the page while it is out cuts it off unanswered.
+    const letGo = holdReload();
     try {
-      let res = await send(false);
+      // A text sent before goes again with its own token; a changed one needs a token no other text went with.
+      const earlier = sentWith.current.get(text);
+      if (earlier) token.current = earlier;
+      const spent = [...sentWith.current.values()];
+      let res = await send(!earlier && token.current !== null && spent.includes(token.current));
       // A refused token expired while the laptop slept or was spent by an
       // earlier message: one more try with a new one, unseen by the visitor.
       if (res.status === 403) res = await send(true);
@@ -446,6 +456,8 @@ export function ContactSection() {
           ? TYPED_FIELDS.filter((field) => named.includes(field))
           : [];
         if (fields.length) {
+          // Refused before it was stored, so the token is still unspent.
+          sentWith.current.delete(text);
           markFields(fields);
           afterSend.current = () => formRef.current?.reportValidity();
           setStatus("idle");
@@ -456,6 +468,7 @@ export function ContactSection() {
         // The API refused the token, so the next try fetches a new one. Any
         // other failure keeps it: a resend with the same token is stored once.
         if (res.status === 403) token.current = null;
+        if (res.status === 403 || res.status === 429) sentWith.current.delete(text);
         toast({
           closeLabel: t.closeNotice,
           title: res.status === 429 ? t.form.full : t.form.failed,
@@ -467,6 +480,7 @@ export function ContactSection() {
       }
       // The token is spent; the next message needs a new one.
       token.current = requestToken();
+      sentWith.current.clear();
       // The form, and the focused button with it, is gone once the
       // confirmation shows. Focus goes to its title, so a screen reader reads
       // "Sent." instead of only the button, and Tab reaches the button next.
@@ -481,6 +495,8 @@ export function ContactSection() {
       });
       restoreFocus();
       setStatus("idle");
+    } finally {
+      letGo();
     }
   };
 

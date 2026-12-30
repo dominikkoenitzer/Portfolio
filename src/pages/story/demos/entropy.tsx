@@ -314,8 +314,12 @@ export function RandomDemo() {
   const started = useRef(false);
   useEffect(() => {
     if (!seen || reduced || started.current) return;
-    started.current = true;
-    const t = window.setTimeout(run, 500);
+    // A press on Draw before the timer is the reader's start, and this one stands down.
+    const t = window.setTimeout(() => {
+      if (started.current) return;
+      started.current = true;
+      run();
+    }, 500);
     return () => window.clearTimeout(t);
     // run is rebuilt every render; this only ever fires once.
     // eslint-disable-next-line react-hooks/exhaustive-deps

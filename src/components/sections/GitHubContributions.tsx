@@ -138,7 +138,7 @@ function ContributionsCalendar() {
       window.matchMedia("(pointer: coarse)").matches,
   );
 
-  const { data, isLoading, error } = useQuery<GitHubData>({
+  const { data } = useQuery<GitHubData>({
     queryKey: ["github-contributions", username],
     queryFn: () => fetchGitHubData(username),
     staleTime: 1000 * 60 * 60, // 1 hour
@@ -186,7 +186,8 @@ function ContributionsCalendar() {
   // hundred pixels of empty page above the footer, which is worse than no
   // widget at all. The card carries its own top margin, so the section closes
   // cleanly at the bio either way.
-  if (isLoading || error || !data) return null;
+  // A failed refresh keeps a calendar that already arrived, with the focus inside it.
+  if (!data) return null;
 
   // The loaded card is a sequence: the panel, its count, then the calendar. The
   // commits block below keeps a trigger of its own, since it sits far enough

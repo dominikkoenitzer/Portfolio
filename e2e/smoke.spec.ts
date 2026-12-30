@@ -460,6 +460,39 @@ test.describe("keyboard", () => {
       .toBe(true);
   });
 
+  test("a key typed after the list was scrolled keeps the highlighted first row in view", async ({ page }) => {
+    await page.goto("/");
+    await expectRendered(page);
+    await settle(page);
+    await page.locator("header [data-search-trigger]:visible").first().click();
+    const field = page.getByRole("combobox");
+    await expect(field).toBeFocused();
+    const dialog = page.getByRole("dialog", { name: "Site search" });
+    const options = dialog.getByRole("option");
+    const scroller = dialog.locator("[data-lenis-prevent]");
+    await page.keyboard.type("e");
+    await expect(options.first()).toBeVisible();
+    // Up from the first row wraps to the last, which scrolls the list to its end.
+    await page.keyboard.press("ArrowUp");
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollTop), { message: "the list scrolled to its last row" })
+      .toBeGreaterThan(0);
+    // A space leaves the results as they are and puts the highlight back on the first row.
+    await page.keyboard.type(" ");
+    const first = options.first();
+    await expect(field).toHaveAttribute("aria-activedescendant", (await first.getAttribute("id")) ?? "");
+    await expect
+      .poll(
+        async () => {
+          const row = await first.boundingBox();
+          const view = await scroller.boundingBox();
+          return !!row && !!view && row.y >= view.y - 1 && row.y + row.height <= view.y + view.height + 1;
+        },
+        { message: "the highlighted row is inside the list", timeout: 3000 },
+      )
+      .toBe(true);
+  });
+
   test("the search answers when opened before it has been armed", async ({ page }) => {
     // A saved-data connection never arms the palette, so only the open itself can load it.
     await page.addInitScript(() =>
@@ -642,6 +675,102 @@ test.describe("keyboard", () => {
     await page.locator('button[type="submit"]').click();
     await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
     expect(posted).toEqual(["t1", "t2"]);
+  });
+
+  test("a message changed after a lost answer goes with a new token", async ({ page }) => {
+    // The first send is stored but its answer never arrives; a spent token stores nothing more.
+    const stored: string[] = [];
+    const spent = new Set<string>();
+    let issued = 0;
+    let posts = 0;
+    await page.route("**/api/contact", (route) => {
+      if (route.request().method() === "GET") {
+        issued += 1;
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ token: `t${issued}`, minAgeMs: 0, maxAgeMs: 21600000 }),
+        });
+      }
+      posts += 1;
+      const { message, token } = route.request().postDataJSON();
+      if (!spent.has(token)) {
+        spent.add(token);
+        stored.push(message);
+      }
+      if (posts === 1) return route.abort("connectionreset");
+      return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const submit = page.locator('button[type="submit"]');
+    await submit.click();
+    await expect(submit).toBeFocused();
+    await page.locator('textarea[name="message"]').fill("A short note, corrected.");
+    await submit.click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(stored).toEqual(["A short note.", "A short note, corrected."]);
+  });
+
+  test("a message resent unchanged after a lost answer keeps its token", async ({ page }) => {
+    let lost = false;
+    const posted = await contactApi(page, () => 200);
+    await page.route("**/api/contact", (route) => {
+      if (route.request().method() === "POST" && !lost) {
+        lost = true;
+        return route.abort("connectionreset");
+      }
+      return route.fallback();
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const submit = page.locator('button[type="submit"]');
+    await submit.click();
+    await expect(submit).toBeFocused();
+    await submit.click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(posted).toEqual(["t1"]);
+  });
+
+  test("leaving the page while a message is sending does not let a waiting reload cut it off", async ({
+    page,
+  }) => {
+    // A tab left open across a deploy: the German file is gone, so picking German asks for a reload.
+    await page.route(/\/assets\/de-[\w-]+\.js$/, (route) =>
+      route.fulfill({ status: 404, body: "" }),
+    );
+    const events: string[] = [];
+    await page.route("**/api/contact", async (route) => {
+      if (route.request().method() === "GET") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ token: "t1", minAgeMs: 0, maxAgeMs: 21600000 }),
+        });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      events.push("answered");
+      return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) events.push("reload");
+    });
+    await fillContact(page);
+    await page.locator("button:has(svg.lucide-languages):visible").first().click();
+    await page.locator('[data-radix-popper-content-wrapper] button:has([lang="de"])').first().click();
+    await page.keyboard.press("Escape");
+    await page.locator('button[type="submit"]').click();
+    await page.waitForTimeout(500);
+    await page.locator('header a[href="/projects"]').first().click();
+    await expect.poll(() => events.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+    expect(events.slice(0, 2)).toEqual(["answered", "reload"]);
   });
 
   test("a full day says so and keeps the message", async ({ page }) => {
@@ -852,5 +981,80 @@ test.describe("diagnostics", () => {
     await expect(page.getByRole("button", { name: "Open the panel again" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open the panel again" })).toBeFocused();
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("contributions calendar", () => {
+  test("a failed refresh keeps the calendar on screen and the focus in it", async ({ page }) => {
+    const days = Array.from({ length: 7 }, (_, i) => ({
+      color: "#000",
+      contributionCount: i,
+      date: `2026-12-${20 + i}`,
+      weekday: i,
+    }));
+    let calls = 0;
+    await page.route("**/api/github-contributions**", (route) => {
+      calls += 1;
+      return calls === 1
+        ? route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ total: 21, weeks: [{ contributionDays: days }], recentCommits: [] }),
+          })
+        : route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"upstream"}' });
+    });
+    await page.clock.install();
+    await page.goto("/about");
+    await expectRendered(page);
+    const count = page.locator("h2", { hasText: "21" });
+    await count.scrollIntoViewIfNeeded();
+    await expect(count).toBeVisible();
+    const day = page.locator("[data-cell]").first();
+    await day.focus();
+    // An hour later the data is stale and coming back to the tab refreshes it.
+    await page.clock.fastForward("01:01:00");
+    await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => calls).toBe(2);
+    await page.clock.runFor(2000);
+    await expect(count).toBeVisible();
+    await expect(day).toBeFocused();
+  });
+});
+
+test.describe("print", () => {
+  test("a project page prints its whole story, not only the first screen", async ({ page }) => {
+    await page.goto([...PROJECT_TITLES.keys()][0]);
+    await expectRendered(page);
+    await settle(page);
+    // The story arrives in its own chunk; without it there is nothing below the fold to check.
+    await expect(page.locator('main section[id^="story-"]').first()).toBeAttached();
+    await page.emulateMedia({ media: "print" });
+    // Text under a scroll reveal that never ran stays invisible on paper.
+    const unseen = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("main h1, main h2, main h3, main p")].filter((el) => {
+          for (let e: Element | null = el; e; e = e.parentElement) {
+            if (getComputedStyle(e).opacity === "0") return true;
+          }
+          return false;
+        }).length,
+    );
+    expect(unseen).toBe(0);
+  });
+});
+
+test.describe("print in the dark theme", () => {
+  test("a project page prints dark text, not the night colours", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto([...PROJECT_TITLES.keys()][0]);
+    await expectRendered(page);
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await page.emulateMedia({ media: "print" });
+    const [r, g, b] = (
+      await page.locator("main h1").first().evaluate((el) => getComputedStyle(el).color)
+    )
+      .match(/\d+/g)!
+      .map(Number);
+    expect((r + g + b) / 3).toBeLessThan(128);
   });
 });

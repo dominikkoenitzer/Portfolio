@@ -199,8 +199,12 @@ export function SyncDemo() {
   // Plays its moment once, the first time it is on screen; then it is the reader's.
   useEffect(() => {
     if (!onScreen || started.current || reduced) return;
-    started.current = true;
-    const t = window.setTimeout(() => void sync(), 700);
+    // Counted as played only when it plays, so a quick scroll past does not use it up.
+    const t = window.setTimeout(() => {
+      if (started.current) return;
+      started.current = true;
+      void sync();
+    }, 700);
     return () => window.clearTimeout(t);
   }, [onScreen, reduced, sync]);
 
@@ -225,7 +229,14 @@ export function SyncDemo() {
           bottom={
             <>
               <BarText>{status}</BarText>
-              <Action onClick={() => void sync()} primary={phase === "off"} width="min-w-[6.5rem]">
+              <Action
+                onClick={() => {
+                  started.current = true;
+                  void sync();
+                }}
+                primary={phase === "off"}
+                width="min-w-[6.5rem]"
+              >
                 {phase === "off" ? "Sync" : "Sync again"}
               </Action>
             </>
