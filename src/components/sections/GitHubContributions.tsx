@@ -16,6 +16,7 @@ import {
 import { SITE_CONFIG } from "@/constants";
 import { revealOnScroll, revealStagger } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
+import { isBrowserShortcut } from "@/lib/list-keys";
 import { DATE_FNS_LOCALE, LOCALE_TAG } from "@/lib/locale";
 import { REVEAL, stagger } from "@/lib/motion";
 import { translations } from "@/lib/translations";
@@ -248,7 +249,7 @@ function ContributionsCalendar() {
                 };
                 const move = step[e.key];
                 const from = (e.target as HTMLElement).dataset.cell;
-                if (!move || !from || !gridEl) return;
+                if (!move || !from || !gridEl || isBrowserShortcut(e)) return;
                 e.preventDefault();
                 let [w, d] = from.split(":").map(Number);
                 // Skip the empty slots before the first and after the last day.

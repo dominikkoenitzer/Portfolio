@@ -24,6 +24,7 @@ import {
 import { useSearchDraft } from "@/hooks/use-search-draft";
 import { useRoutePrefetch } from "@/hooks/use-route-prefetch";
 import { clearFilter } from "@/lib/clear-filter";
+import { isBrowserShortcut } from "@/lib/list-keys";
 import { revealOnScroll } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { REVEAL, SPRING_FLUID, stagger } from "@/lib/motion";
@@ -103,6 +104,7 @@ function SegmentedControl<Key extends string>({
   // arrow keys move between (and select) the rest, which is what a native radio
   // set does and what a row of aria-pressed buttons never did.
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isBrowserShortcut(event)) return;
     const current = options.findIndex((option) => option.key === value);
     let next = -1;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
