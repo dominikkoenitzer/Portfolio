@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useOverlayLayer } from "@/hooks/use-overlay-layer";
+import { isBrowserShortcut } from "@/lib/list-keys";
 import { DUR, EASE_OUT, SPRING_FLUID } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
 
@@ -147,7 +148,7 @@ export function Lightbox({
         }
         return;
       }
-      if (total < 2) return;
+      if (total < 2 || isBrowserShortcut(event)) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
         go(1);
