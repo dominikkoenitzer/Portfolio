@@ -129,14 +129,30 @@ function CvDialog({
       if (event.key === "Escape" && isTopLayer(event)) onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Keys pressed in the same-origin document reach only the frame's window, which a load can replace.
+    const frame = panelRef.current?.querySelector("iframe");
+    const frameWindow = (call: (win: Window) => void) => {
+      try {
+        if (frame?.contentWindow) call(frame.contentWindow);
+      } catch {
+        // A document from another origin, such as the browser's error page, keeps its keys.
+      }
+    };
+    const listen = () => frameWindow((win) => win.addEventListener("keydown", onKey));
+    listen();
+    frame?.addEventListener("load", listen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      frame?.removeEventListener("load", listen);
+      frameWindow((win) => win.removeEventListener("keydown", onKey));
+    };
   }, [onClose, isTopLayer]);
 
   // The frame is left out of the selector: `tabIndex={-1}` keeps Tab from
   // reaching it but still allows `.focus()`, so as the last match it was where
-  // Shift+Tab from the first control landed, and neither this handler nor the
-  // Escape listener sees a key pressed inside the embedded document. The trap
-  // holds the two controls in the header.
+  // Shift+Tab from the first control landed, and this handler does not see a
+  // key pressed inside the embedded document. The trap holds the two controls
+  // in the header.
   const trapTab = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
     const items = panelRef.current?.querySelectorAll<HTMLElement>(
@@ -258,11 +274,11 @@ function CvFrame({ href, name }: { href: string; name: string }) {
       {/* `max-w-none`: index.css carries a blanket `* { max-width: 100% }`
           under 640px, which would clamp the 860px frame back to the panel
           width and then scale it again, painting the document at 42%. */}
-      {/* Not a tab stop: the embedded document swallows Escape and Shift+Tab,
-          so focus inside the frame has no keyboard route back out of the
-          dialog, a keyboard trap and a WCAG A failure. `tabIndex={-1}` keeps
-          Tab out of it; it is also left out of the dialog's focus trap, which
-          would otherwise focus it programmatically. The CV is reachable as a
+      {/* Not a tab stop: the embedded document swallows Shift+Tab, so
+          focus inside the frame has no Tab route back to the dialog's
+          controls. `tabIndex={-1}` keeps Tab out of it; it is also left out
+          of the dialog's focus trap, which would otherwise focus it
+          programmatically. The CV is reachable as a
           normal page from the button beside Close, so nothing is lost. */}
       <iframe
         className="absolute top-0 left-0 max-w-none border-0"
