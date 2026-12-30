@@ -15,6 +15,7 @@ import { useLanguage } from "@/lib/language-context";
 import { DUR, EASE_OUT, SPRING_SOFT, stagger } from "@/lib/motion";
 import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { prefersReducedMotion } from "@/lib/prefers-reduced-motion";
+import { isSameLocation } from "@/lib/same-location";
 import { translations } from "@/lib/translations";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "./LanguageToggle";
@@ -481,9 +482,12 @@ export function Navbar() {
                          a visitor halfway down /projects pressed "Projects" and
                          the page sat still. Take them to the top, the way the
                          back-to-top control does, Lenis included so the smooth
-                         scroll and Lenis's own target stay in sync. */
+                         scroll and Lenis's own target stay in sync. From a
+                         filtered list the link does navigate, and the scroll
+                         restoration lands it: a glide begun here would be saved
+                         as the place Back returns to. */
                       onClick={() => {
-                        if (!isActive) return;
+                        if (!isSameLocation(location, link.targetId)) return;
                         if (lenis) {
                           lenis.scrollTo(0);
                         } else {

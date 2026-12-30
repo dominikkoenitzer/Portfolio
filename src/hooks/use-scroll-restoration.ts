@@ -4,6 +4,7 @@ import { useLocation, useNavigationType } from "react-router-dom";
 import {
   clampOffset,
   type HistoryAction,
+  landsInPlace,
   rememberOffset,
   targetOffsetFor,
 } from "@/lib/scroll-memory";
@@ -62,6 +63,12 @@ export function useScrollRestoration() {
   // page it is speaking for.
   const pendingPath = useRef(location.pathname);
   const settling = useRef(0);
+  // The address last shown, and whether the navigation to the current one kept its page mounted.
+  const place = useRef({ pathname: location.pathname, search: location.search, hash: location.hash });
+  const inPlace = useRef(false);
+  // The offset at the last scroll event. On a page that stays mounted the new list is already
+  // in the document when the layout effect runs, and a shorter one has clamped the live offset.
+  const lastOffset = useRef(0);
 
   // Lenis owns the real window scroll, so a bare window.scrollTo would move the
   // page without telling it and its next frame would snap back to the stale
@@ -94,6 +101,9 @@ export function useScrollRestoration() {
     cancelAnimationFrame(settling.current);
     entryKey.current = location.key;
     pendingPath.current = location.pathname;
+    const from = place.current;
+    place.current = { pathname: location.pathname, search: location.search, hash: location.hash };
+    inPlace.current = false;
 
     if (navigationType === "REPLACE") {
       // A replace drops the entry we were on, so the offset moves across to
@@ -103,9 +113,19 @@ export function useScrollRestoration() {
       return;
     }
 
-    rememberOffset(leaving, currentOffset());
+    inPlace.current = landsInPlace(from, place.current);
+    rememberOffset(leaving, inPlace.current ? lastOffset.current : currentOffset());
     pending.current = targetOffsetFor(navigationType, location.key);
-  }, [location.key, location.pathname, navigationType]);
+  }, [location.key, location.pathname, location.search, location.hash, navigationType]);
+
+  useEffect(() => {
+    const track = () => {
+      lastOffset.current = currentOffset();
+    };
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    return () => window.removeEventListener("scroll", track);
+  }, []);
 
   useEffect(() => () => cancelAnimationFrame(settling.current), []);
 
@@ -170,6 +190,14 @@ export function useScrollRestoration() {
     },
     [land],
   );
+
+  // The page stayed mounted, so no callback above fires; passive, so an overlay's scroll lock has let go first.
+  useEffect(() => {
+    if (!inPlace.current) return;
+    inPlace.current = false;
+    if (pending.current === 0) land(0);
+    else onRouteReady(location.pathname);
+  }, [land, location.key, location.pathname, onRouteReady]);
 
   return { onExitComplete, onRouteReady };
 }

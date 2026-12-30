@@ -103,6 +103,18 @@ export function tokenizeQuery(query: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * The project list's filter: true when every word of the query occurs somewhere
+ * in the fields, in any order and in any of them. A query with no word in it,
+ * such as a lone "-", is looked for as typed.
+ */
+export function containsEveryWord(fields: readonly string[], query: string): boolean {
+  const text = normalizeText(fields.join(" "));
+  const words = tokenizeQuery(query);
+  if (words.length === 0) return text.includes(normalizeText(query.trim()));
+  return words.every((word) => text.includes(word));
+}
+
 /** True for a token written in a script that does not put spaces between words. */
 const isUnspaced = (token: string): boolean => !/[a-z0-9]/.test(token);
 

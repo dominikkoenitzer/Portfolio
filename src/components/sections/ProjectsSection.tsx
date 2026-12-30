@@ -32,7 +32,7 @@ import { techChipText } from "@/lib/tech-chip";
 import { translations } from "@/lib/translations";
 import { fillTemplate } from "@/lib/fill-template";
 import { useMotionLayoutReady } from "@/lib/motion-ready";
-import { normalizeText } from "@/lib/search";
+import { containsEveryWord, normalizeText } from "@/lib/search";
 import { SectionHeading } from "../layout/SectionHeading";
 import { PrivateSource } from "./PrivateSource";
 
@@ -228,15 +228,17 @@ export function ProjectsSection() {
       }
       if (tech && !project.stack.includes(tech)) return false;
       if (!q) return true;
-      const text = [
-        project.title,
-        project.tagline,
-        project.description,
-        project.year,
-        project.dateLabel,
-        ...project.tags,
-      ].join(" ");
-      return normalizeText(text).includes(q);
+      return containsEveryWord(
+        [
+          project.title,
+          project.tagline,
+          project.description,
+          project.year,
+          project.dateLabel,
+          ...project.tags,
+        ],
+        query,
+      );
     });
     // The base array is ordered by repo creation date, oldest first.
     if (sort === "newest") return [...list].reverse();

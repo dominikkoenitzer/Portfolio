@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   clampOffset,
   clearOffsets,
+  landsInPlace,
   recallOffset,
   rememberOffset,
   targetOffsetFor,
@@ -125,5 +126,35 @@ describe("clampOffset", () => {
     expect(clampOffset(-10, 4400)).toBe(0);
     expect(clampOffset(Number.NaN, 4400)).toBe(0);
     expect(clampOffset(500, Number.NaN)).toBe(0);
+  });
+});
+
+describe("landsInPlace", () => {
+  const at = (pathname: string, search = "", hash = "") => ({ pathname, search, hash });
+
+  it("lands a link from a searched list to the plain list on the same page", () => {
+    expect(landsInPlace(at("/projects", "?q=rust"), at("/projects"))).toBe(true);
+    // And the Back that returns to the searched list.
+    expect(landsInPlace(at("/projects"), at("/projects", "?q=rust"))).toBe(true);
+    expect(landsInPlace(at("/projects", "?tag=a"), at("/projects", "?tag=b"))).toBe(true);
+  });
+
+  it("lands a Back between two entries with the same address", () => {
+    expect(landsInPlace(at("/projects", "?q=rust"), at("/projects", "?q=rust"))).toBe(true);
+  });
+
+  it("leaves another page to its exit and ready signals", () => {
+    expect(landsInPlace(at("/projects", "?q=rust"), at("/about"))).toBe(false);
+    expect(landsInPlace(at("/projects"), at("/projects/zephyr"))).toBe(false);
+  });
+
+  it("leaves an in-page anchor jump to the browser", () => {
+    expect(landsInPlace(at("/projects", "?q=rust"), at("/projects", "?q=rust", "#main-content"))).toBe(false);
+    expect(landsInPlace(at("/services", "", "#faq"), at("/services", "", "#main-content"))).toBe(false);
+  });
+
+  it("lands a menu link taken after the skip link", () => {
+    expect(landsInPlace(at("/projects", "", "#main-content"), at("/projects"))).toBe(true);
+    expect(landsInPlace(at("/projects", "?q=rust", "#main-content"), at("/projects"))).toBe(true);
   });
 });

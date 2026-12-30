@@ -10,6 +10,9 @@
 
 export type HistoryAction = "POP" | "PUSH" | "REPLACE";
 
+/** The parts of a router location that say which document is on screen. */
+export type Place = { pathname: string; search: string; hash: string };
+
 /** Entries kept before the oldest is dropped. A session loses the far past, never the recent. */
 const MAX_ENTRIES = 50;
 
@@ -62,4 +65,16 @@ export function clampOffset(offset: number, maxScroll: number): number {
   if (!Number.isFinite(offset) || offset <= 0) return 0;
   if (!Number.isFinite(maxScroll) || maxScroll <= 0) return 0;
   return Math.min(offset, maxScroll);
+}
+
+/**
+ * True when a navigation keeps the same page mounted, as a menu link from a
+ * filtered list to the plain one does: no page exit and no route-ready signal
+ * follow it, so the scroll has to land without them. A move to another hash
+ * alone is an in-page jump, such as the skip link, which the browser scrolls
+ * for itself.
+ */
+export function landsInPlace(from: Place, to: Place): boolean {
+  if (from.pathname !== to.pathname) return false;
+  return from.search !== to.search || from.hash === to.hash || to.hash === "";
 }
