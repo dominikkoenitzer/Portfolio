@@ -74,7 +74,8 @@ function toRegExp(source) {
 const redirects = (config.redirects ?? []).map((r) => ({
   match: toRegExp(r.source),
   to: r.destination,
-  status: r.permanent ? 308 : 307,
+  // The host makes a rule without `permanent` a permanent one.
+  status: r.permanent === false ? 307 : 308,
 }));
 
 // A destination takes the segments its source named, as `:name` or `:name+`.
@@ -178,7 +179,9 @@ const server = createServer((req, res) => {
   for (const r of redirects) {
     const found = r.match.exec(pathname);
     if (found) {
-      res.writeHead(r.status, { Location: destination(r.to, found.groups) }).end();
+      const to = destination(r.to, found.groups);
+      const query = url.search && (to.includes("?") ? `&${url.search.slice(1)}` : url.search);
+      res.writeHead(r.status, { Location: to + query }).end();
       return;
     }
   }
