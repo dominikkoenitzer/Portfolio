@@ -166,6 +166,14 @@ function ContributionsCalendar() {
     label: day.toLocaleDateString(localeTag, { month: "short" }),
   }));
 
+  // One formatter for every day of the grid, both pointer types.
+  const dayName = new Intl.DateTimeFormat(localeTag, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
   const getColorIntensity = (count: number): string => {
     if (count === 0) return GITHUB_COLORS["0"];
     if (count <= 3) return GITHUB_COLORS["1"];
@@ -232,6 +240,8 @@ function ContributionsCalendar() {
             {/* Heatmap: 53 equal columns fill the width with square cells, so it
                 never overflows or hijacks vertical scroll on touch. */}
             <div
+              // On touch a screen reader would stop at every one of the 365 days; the heading above holds the total.
+              aria-hidden={isCoarsePointer || undefined}
               className="grid gap-[2px]"
               onKeyDown={(e) => {
                 const step: Record<string, [number, number]> = {
@@ -296,27 +306,24 @@ function ContributionsCalendar() {
                         day.contributionCount === 1
                           ? t.contribution
                           : t.contributions;
+                      const dayValue = localDay(day.date);
+                      // A malformed date keeps its text; format() would throw where toLocaleDateString did not.
+                      const formattedDate = Number.isNaN(dayValue.getTime())
+                        ? day.date
+                        : dayName.format(dayValue);
+                      const dayLabel = `${day.contributionCount} ${countLabel}, ${formattedDate}`;
 
-                      // Touch: plain square + native title (no Radix/motion node).
+                      // Touch: plain square + native title (no Radix/motion node, no tab stop).
                       if (isCoarsePointer) {
                         return (
                           <div
                             className="aspect-square w-full rounded-[2px]"
                             key={dayIndex}
                             style={{ backgroundColor: color }}
-                            title={`${day.contributionCount} ${countLabel} · ${day.date}`}
+                            title={dayLabel}
                           />
                         );
                       }
-
-                      const formattedDate = localDay(
-                        day.date,
-                      ).toLocaleDateString(localeTag, {
-                        weekday: "long",
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      });
 
                       const isFocusDay = focusDay
                         ? day.date === focusDay
@@ -326,7 +333,7 @@ function ContributionsCalendar() {
                         <Tooltip key={dayIndex}>
                           <TooltipTrigger asChild>
                             <button
-                              aria-label={`${day.contributionCount} ${countLabel}, ${formattedDate}`}
+                              aria-label={dayLabel}
                               className="block aspect-square w-full cursor-pointer rounded-[2px] border border-transparent transition-colors duration-200 ease-out hover:border-primary/50 focus-visible:border-primary focus-visible:outline-none"
                               data-cell={`${weekIndex}:${dayIndex}`}
                               data-date={day.date}

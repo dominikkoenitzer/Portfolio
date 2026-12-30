@@ -17,6 +17,7 @@ function shownSlugs(language: Lang, query: string): string[] {
         value={{
           detectedLanguage: language,
           detectedLanguageCode: language,
+          followBrowserLanguage: () => {},
           language,
           setLanguage: () => {},
         }}

@@ -10,6 +10,8 @@ import type { Language } from "@/config/languages";
 export type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
+  /** Forgets the stored pick, so the site follows the browser language again. */
+  followBrowserLanguage: () => void;
   detectedLanguage: Language;
   detectedLanguageCode: string | null;
 };

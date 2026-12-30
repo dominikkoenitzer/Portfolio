@@ -154,6 +154,24 @@ function IntentLabel({ label }: { label: string }) {
 
 const HOUR_MS = 60 * 60 * 1000;
 
+/** Sets the validation bubble text of each refused field. */
+function complain(
+  form: HTMLFormElement | null,
+  fields: readonly TypedField[],
+  text: { emailInvalid: string; fieldEmpty: string },
+) {
+  for (const field of fields) {
+    const el = form?.elements.namedItem(field);
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+      el.setCustomValidity(
+        field === "email" && el.value.trim()
+          ? text.emailInvalid
+          : text.fieldEmpty,
+      );
+    }
+  }
+}
+
 /** The signed start time from `api/contact.js`, and when it arrived. */
 type FormToken = {
   value: string;
@@ -336,18 +354,11 @@ export function ContactSection() {
   // "try again" toast left them retrying the same typo.
   const [invalid, setInvalid] = useState<readonly TypedField[]>([]);
   const markFields = (fields: readonly TypedField[]) => {
-    for (const field of fields) {
-      const el = formRef.current?.elements.namedItem(field);
-      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
-        el.setCustomValidity(
-          field === "email" && el.value.trim()
-            ? t.form.emailInvalid
-            : t.form.fieldEmpty,
-        );
-      }
-    }
+    complain(formRef.current, fields, t.form);
     setInvalid(fields);
   };
+  // The browser shows a set complaint before `submit` runs, so a language change rewrites it.
+  useEffect(() => complain(formRef.current, invalid, t.form), [invalid, t.form]);
   // A deploy reload waits while a message stands unsent here and while the confirmation shows.
   const [unsent, setUnsent] = useState(false);
   const holding = holdsReload(unsent, status);
@@ -706,6 +717,7 @@ export function ContactSection() {
               onSubmit={submit}
               ref={formRef}
             >
+              {/* Read-only while sending, so what goes out is what the fields show. */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="grid gap-1.5 text-sm">
                   <span className="font-medium">{t.form.nameLabel}</span>
@@ -715,6 +727,7 @@ export function ContactSection() {
                     className={FIELD}
                     maxLength={120}
                     name="name"
+                    readOnly={status === "sending"}
                     required
                     type="text"
                   />
@@ -727,6 +740,7 @@ export function ContactSection() {
                     className={FIELD}
                     maxLength={254}
                     name="email"
+                    readOnly={status === "sending"}
                     required
                     type="email"
                   />
@@ -740,6 +754,7 @@ export function ContactSection() {
                   maxLength={5000}
                   name="message"
                   placeholder={t.form.messagePlaceholder}
+                  readOnly={status === "sending"}
                   required
                 />
               </label>

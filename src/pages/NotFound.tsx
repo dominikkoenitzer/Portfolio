@@ -22,6 +22,22 @@ import { translations } from "@/lib/translations";
  */
 const PATH_LIMIT = 80;
 
+/** One well-formed percent-encoded UTF-8 character. */
+const ESCAPED_CHAR =
+  /%[0-7][0-9a-f]|%[c-d][0-9a-f]%[89ab][0-9a-f]|%e[0-9a-f](?:%[89ab][0-9a-f]){2}|%f[0-7](?:%[89ab][0-9a-f]){3}/gi;
+
+/** The path as typed: each whole escape decoded, a broken one left as it stands. */
+const readablePath = (pathname: string) =>
+  pathname.replace(ESCAPED_CHAR, (escape) => {
+    try {
+      const char = decodeURI(escape);
+      // A percent sign, a control or an invisible character stays escaped, as in the address bar.
+      return char === "%" || /\p{C}/u.test(char) ? escape : char;
+    } catch {
+      return escape;
+    }
+  });
+
 /**
  * The status marker: a mono micro-label, violet rather than sage, because a
  * dead end is not something to spend the signal colour on.
@@ -89,8 +105,12 @@ export default function NotFound() {
   const reduceMotion = useReducedMotion();
   const { pathname } = useLocation();
 
+  // The browser hands the path over percent-encoded; cut whole characters and whole kept escapes.
+  const chars = readablePath(pathname).match(/%[0-9a-f]{2}|[^]/giu) ?? [];
   const requested =
-    pathname.length > PATH_LIMIT ? `${pathname.slice(0, PATH_LIMIT)}…` : pathname;
+    chars.length > PATH_LIMIT
+      ? `${chars.slice(0, PATH_LIMIT).join("")}…`
+      : chars.join("");
 
   const destinations = [
     {
