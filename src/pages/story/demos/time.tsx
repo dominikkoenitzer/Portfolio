@@ -201,6 +201,7 @@ export function SyncDemo() {
     if (!onScreen || started.current || reduced) return;
     // Counted as played only when it plays, so a quick scroll past does not use it up.
     const t = window.setTimeout(() => {
+      if (started.current) return;
       started.current = true;
       void sync();
     }, 700);
@@ -228,7 +229,14 @@ export function SyncDemo() {
           bottom={
             <>
               <BarText>{status}</BarText>
-              <Action onClick={() => void sync()} primary={phase === "off"} width="min-w-[6.5rem]">
+              <Action
+                onClick={() => {
+                  started.current = true;
+                  void sync();
+                }}
+                primary={phase === "off"}
+                width="min-w-[6.5rem]"
+              >
                 {phase === "off" ? "Sync" : "Sync again"}
               </Action>
             </>
