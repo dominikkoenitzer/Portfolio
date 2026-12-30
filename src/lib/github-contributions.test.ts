@@ -15,8 +15,12 @@ afterEach(() => {
 
 type Reply = { status: number; body: unknown };
 
+// The headers of the last answer, kept apart so the replies above compare whole.
+let headers: Record<string, string> = {};
+
 async function ask(): Promise<Reply> {
   const reply: Reply = { status: 0, body: null };
+  headers = {};
   const res = {
     end() {
       return res;
@@ -25,7 +29,9 @@ async function ask(): Promise<Reply> {
       reply.body = payload;
       return res;
     },
-    setHeader() {},
+    setHeader(name: string, value: string) {
+      headers[name.toLowerCase()] = value;
+    },
     status(code: number) {
       reply.status = code;
       return res;
@@ -186,5 +192,41 @@ describe("github-contributions recent commits", () => {
     );
 
     expect(shown(await ask())).toEqual(["open-thing: own work"]);
+  });
+});
+
+describe("github-contributions cache header", () => {
+  it("keeps a full answer for an hour", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(repositories(repo("open-thing", { isPrivate: false }, commit("own work", OWNER, 1))));
+
+    await ask();
+
+    expect(headers["cache-control"]).toBe("public, s-maxage=3600, stale-while-revalidate=86400");
+  });
+
+  it("keeps an answer whose commits query failed for a minute only", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(() => new Response("bad gateway", { status: 502 }));
+
+    const reply = await ask();
+
+    expect(reply).toEqual({ status: 200, body: { total: 3, weeks: [], recentCommits: [] } });
+    expect(headers["cache-control"]).toBe("public, s-maxage=60, stale-while-revalidate=300");
+  });
+
+  it("keeps an answer whose commits query came back with GraphQL errors for a minute only", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(
+      () =>
+        new Response(JSON.stringify({ errors: [{ type: "RATE_LIMITED", message: "API rate limit exceeded." }] }), {
+          status: 200,
+        }),
+    );
+
+    const reply = await ask();
+
+    expect(reply.status).toBe(200);
+    expect(headers["cache-control"]).toBe("public, s-maxage=60, stale-while-revalidate=300");
   });
 });
