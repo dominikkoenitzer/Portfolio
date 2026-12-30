@@ -6,13 +6,19 @@ import {
   useRef,
   useState,
 } from "react";
+import { ToastAction } from "@/components/ui/toast";
+import { toast } from "@/hooks/use-toast";
 import {
   LanguageContext,
   type LanguageContextValue,
 } from "@/lib/language-context";
 import { type Language, SUPPORTED_LANGUAGE_CODES } from "@/config/languages";
 import { reloadWhenFree } from "@/lib/reload-hold";
-import { isTranslationLoaded, loadTranslation } from "@/lib/translations";
+import {
+  isTranslationLoaded,
+  loadTranslation,
+  translations,
+} from "@/lib/translations";
 
 const STORAGE_KEY = "preferred-language";
 
@@ -63,6 +69,24 @@ const readStored = (): Language | null => {
   }
 };
 
+/** Tells the visitor, in the language still on the page, that their pick did not load. */
+const tellPickFailed = (shown: Language) => {
+  const t = translations[shown];
+  toast({
+    action: (
+      <ToastAction
+        altText={t.errorBoundary.reload}
+        onClick={() => reloadWhenFree(() => window.location.reload())}
+      >
+        {t.errorBoundary.reload}
+      </ToastAction>
+    ),
+    closeLabel: t.contact.closeNotice,
+    title: t.errorBoundary.body,
+    variant: "destructive",
+  });
+};
+
 type LanguageProviderProps = {
   children: ReactNode;
   defaultLanguage?: Language;
@@ -82,6 +106,8 @@ export function LanguageProvider({
   // resolve in either order; only the latest may take effect, or the page
   // shows one language while the other is stored.
   const latestRequest = useRef<Language>(language);
+  // The language on the page, the one a failed pick is reported in.
+  const shownLanguage = useRef<Language>(language);
 
   // Only English ships in the entry chunk; the other languages are fetched on
   // demand (see lib/translations). Nothing renders under the provider until
@@ -126,7 +152,7 @@ export function LanguageProvider({
 
   // Every path that changes the language goes through here, so the copy is
   // always loaded before the switch is visible.
-  const applyLanguage = useCallback((next: Language) => {
+  const applyLanguage = useCallback((next: Language, picked = false) => {
     latestRequest.current = next;
     loadTranslation(next).then(
       () => {
@@ -134,20 +160,27 @@ export function LanguageProvider({
       },
       () => {
         if (latestRequest.current !== next) return;
+        // Only a pick the visitor made is answered; a change from another tab or the browser stays quiet.
+        const tell = () => {
+          if (picked && latestRequest.current === next && !isTranslationLoaded(next)) {
+            tellPickFailed(shownLanguage.current);
+          }
+        };
         // A tab left open across a deploy asks for a chunk that no longer
         // exists, and every retry fails the same way. The choice is already
         // stored, so a reload picks the new build up in that language; offline,
-        // the page stays as it is and a later switch tries again.
-        if (!navigator.onLine) return;
+        // the page stays as it is, says so, and a later switch tries again.
+        if (!navigator.onLine) return tell();
         // The browser can say online while the server is out of reach, and a reload then swaps the page for the browser's error page.
         reloadWhenFree(() => {
           fetch(window.location.href, { method: "HEAD", cache: "no-store" }).then(
             (res) => {
               // A newer choice or a message begun while the check was out comes first.
-              if (res.status >= 500 || latestRequest.current !== next) return;
+              if (latestRequest.current !== next) return;
+              if (res.status >= 500) return tell();
               reloadWhenFree(() => window.location.reload());
             },
-            () => {},
+            tell,
           );
         });
       },
@@ -156,7 +189,7 @@ export function LanguageProvider({
 
   const setLanguage = useCallback(
     (next: Language) => {
-      applyLanguage(next);
+      applyLanguage(next, true);
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -174,7 +207,7 @@ export function LanguageProvider({
     }
     const next = detectFromBrowser();
     setDetected(next);
-    applyLanguage(next.resolved);
+    applyLanguage(next.resolved, true);
   }, [applyLanguage]);
 
   // Mirror the choice across open tabs.
@@ -208,6 +241,7 @@ export function LanguageProvider({
   // Keep <html lang> accurate for SEO and assistive tech.
   useEffect(() => {
     document.documentElement.lang = language;
+    shownLanguage.current = language;
   }, [language]);
 
   const value = useMemo<LanguageContextValue>(
