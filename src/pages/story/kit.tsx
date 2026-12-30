@@ -2,6 +2,7 @@ import { AnimatePresence, m as motion } from "framer-motion";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, useId, useState } from "react";
 import { Lightbox, type LightboxOrigin } from "@/components/effects/project-effects";
 import { useLanguage } from "@/lib/language-context";
+import { isBrowserShortcut } from "@/lib/list-keys";
 import { translations } from "@/lib/translations";
 import { useMotionSafe } from "./motion";
 import { RING } from "./style";
@@ -84,7 +85,7 @@ export function Pills<T extends string>({
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
     const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
     const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
-    if (!forward && !back) return;
+    if ((!forward && !back) || isBrowserShortcut(event)) return;
     event.preventDefault();
     const at = options.findIndex((o) => o.value === value);
     const next = options[(at + (forward ? 1 : -1) + options.length) % options.length];
