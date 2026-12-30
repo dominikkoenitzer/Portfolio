@@ -128,6 +128,7 @@ function mountLightbox() {
     const image = findElement(tree, (element) => "dragElastic" in element.props)!;
     return {
       image,
+      tree,
       // Attaches a stand-in for the <img>, then commits what this render scheduled.
       commit: (element: unknown) => {
         (image.props.ref as { current: unknown }).current = element;
@@ -279,5 +280,81 @@ describe("Lightbox grow out of a crop", () => {
     first.commit(image);
     image.fail();
     expect((first.image.props.style as Record<string, { get: () => unknown }>).clipPath.get()).toBe("inset(0% 0% 0% 0% round 16px)");
+  });
+});
+
+// The text a polite live region in the viewer holds, and the language marked on each part of it.
+function spoken(tree: ReactNode) {
+  const region = findElement(tree, (element) => element.props["aria-live"] === "polite");
+  if (!region) return undefined;
+  const parts: Array<{ text: string; lang?: string }> = [];
+  const walk = (node: ReactNode, lang?: string) => {
+    if (node == null || typeof node === "boolean") return;
+    if (typeof node === "string" || typeof node === "number") {
+      parts.push({ text: String(node), lang });
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const child of node) walk(child, lang);
+      return;
+    }
+    if (React.isValidElement<Record<string, unknown>>(node)) {
+      walk(node.props.children as ReactNode, (node.props.lang as string | undefined) ?? lang);
+    }
+  };
+  walk(region.props.children as ReactNode);
+  return {
+    text: parts.map((part) => part.text).join("").trim(),
+    marked: parts.filter((part) => part.lang).map((part) => [part.text, part.lang]),
+  };
+}
+
+describe("Lightbox announcements", () => {
+  const ALTS = ["First capture", "Second capture"];
+  const gallery = (index: number, images = ["/a.webp", "/b.webp"]) => ({
+    alt: ALTS[index],
+    altLang: "en",
+    images,
+    index,
+    labels: { ...LABELS, title: ALTS[index] },
+    onClose: () => {},
+    onSelect: () => {},
+  });
+
+  it("says nothing on open, where the dialog's name already says it", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    expect(spoken(render(gallery(0)).tree)).toEqual({ text: "", marked: [] });
+  });
+
+  it("says the new place and description after each step, and again when back on the first", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    render(gallery(0)).commit(fakeImage(SHOWN, 1600));
+
+    const next = render(gallery(1));
+    next.commit(fakeImage(SHOWN, 1600));
+    expect(spoken(next.tree)).toEqual({ text: "2 of 2 Second capture", marked: [["Second capture", "en"]] });
+
+    const back = render(gallery(0));
+    back.commit(fakeImage(SHOWN, 1600));
+    expect(spoken(back.tree)).toEqual({ text: "1 of 2 First capture", marked: [["First capture", "en"]] });
+
+    // A render that changes nothing leaves the same words, so nothing is said twice.
+    expect(spoken(render(gallery(0)).tree)).toEqual(spoken(back.tree));
+  });
+
+  it("marks no language on the description when it is the page's own", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    render({ ...gallery(0), altLang: undefined }).commit(fakeImage(SHOWN, 1600));
+    expect(spoken(render({ ...gallery(1), altLang: undefined }).tree)).toEqual({ text: "2 of 2 Second capture", marked: [] });
+  });
+
+  it("says nothing new in a viewer with a single capture", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    render(gallery(0, ["/a.webp"])).commit(fakeImage(SHOWN, 1600));
+    expect(spoken(render(gallery(0, ["/a.webp"])).tree)).toEqual({ text: "", marked: [] });
   });
 });
