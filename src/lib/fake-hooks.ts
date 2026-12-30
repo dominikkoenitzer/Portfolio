@@ -3,6 +3,7 @@
  * hooks, so a test can reach the key handlers it builds without a DOM. State
  * starts at the values given (in call order) or at its own initial value,
  * and effects are collected for the test to run, not run on their own.
+ * It reads React's internals, so an update of React can break these tests alone.
  */
 import * as React from "react";
 import type { ReactElement, ReactNode } from "react";
