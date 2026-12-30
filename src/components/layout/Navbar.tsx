@@ -4,13 +4,16 @@ import { Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
+import { ToastAction } from "@/components/ui/toast";
 import { NAV_LINKS } from "@/constants";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import { useOverlayLayer } from "@/hooks/use-overlay-layer";
 import { useHaptic } from "@/hooks/use-haptic";
 import { useRoutePrefetch } from "@/hooks/use-route-prefetch";
+import { toast } from "@/hooks/use-toast";
 import { allowsPrefetch, readConnection } from "@/lib/route-prefetch";
 import { isActivePath } from "@/lib/active-path";
+import { reloadWhenFree } from "@/lib/reload-hold";
 import { useLanguage } from "@/lib/language-context";
 import { DUR, EASE_OUT, SPRING_SOFT, stagger } from "@/lib/motion";
 import { useMotionLayoutReady } from "@/lib/motion-ready";
@@ -179,6 +182,8 @@ export function Navbar() {
     null,
   );
   const searchReturnFocus = useRef<HTMLElement | null>(null);
+  // Whether the visitor is waiting on the palette, read when its chunk fails to load.
+  const searchWanted = useRef(false);
   const location = useLocation();
   // Smooth-scroll driver, shared with the back-to-top control: a nav entry for
   // the page you are already on scrolls to the top rather than doing nothing.
@@ -274,7 +279,25 @@ export function Navbar() {
       .then((module) => setSearchDialog(() => module.default))
       // Offline, or a tab left open across a deploy: the panel is not coming,
       // so the stand-in must not wait for it with the page locked behind it.
-      .catch(() => setSearchOpen(false));
+      .catch(() => {
+        setSearchOpen(false);
+        // A preload nobody asked for fails quietly; a visitor who opened the palette is told.
+        if (!searchWanted.current) return;
+        searchWanted.current = false;
+        toast({
+          action: (
+            <ToastAction
+              altText={t.errorBoundary.reload}
+              onClick={() => reloadWhenFree(() => window.location.reload())}
+            >
+              {t.errorBoundary.reload}
+            </ToastAction>
+          ),
+          closeLabel: t.contact.closeNotice,
+          title: t.errorBoundary.body,
+          variant: "destructive",
+        });
+      });
     loadSearchIndex()
       .then((module) => module.buildSearchIndex(language, t))
       .catch(() => {});
@@ -282,6 +305,7 @@ export function Navbar() {
 
   const openSearch = useCallback(() => {
     haptic("medium");
+    searchWanted.current = true;
     // A cold open (before hover, focus, the modifier key or the idle window
     // have armed it) starts the load here and shows the shell until it lands.
     preloadSearch();
@@ -300,6 +324,10 @@ export function Navbar() {
   const closeSearch = useCallback(() => {
     setSearchOpen(false);
   }, []);
+
+  useEffect(() => {
+    searchWanted.current = searchOpen;
+  }, [searchOpen]);
 
   useBodyScrollLock(mobileMenuOpen || searchOpen);
   // The drawer and the palette are never open together (opening the palette
