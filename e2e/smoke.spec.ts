@@ -913,3 +913,40 @@ test.describe("diagnostics", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe("contributions calendar", () => {
+  test("a failed refresh keeps the calendar on screen and the focus in it", async ({ page }) => {
+    const days = Array.from({ length: 7 }, (_, i) => ({
+      color: "#000",
+      contributionCount: i,
+      date: `2026-12-${20 + i}`,
+      weekday: i,
+    }));
+    let calls = 0;
+    await page.route("**/api/github-contributions**", (route) => {
+      calls += 1;
+      return calls === 1
+        ? route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            body: JSON.stringify({ total: 21, weeks: [{ contributionDays: days }], recentCommits: [] }),
+          })
+        : route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"upstream"}' });
+    });
+    await page.clock.install();
+    await page.goto("/about");
+    await expectRendered(page);
+    const count = page.locator("h2", { hasText: "21" });
+    await count.scrollIntoViewIfNeeded();
+    await expect(count).toBeVisible();
+    const day = page.locator("[data-cell]").first();
+    await day.focus();
+    // An hour later the data is stale and coming back to the tab refreshes it.
+    await page.clock.fastForward("01:01:00");
+    await page.evaluate(() => window.dispatchEvent(new Event("visibilitychange")));
+    await expect.poll(() => calls).toBe(2);
+    await page.clock.runFor(2000);
+    await expect(count).toBeVisible();
+    await expect(day).toBeFocused();
+  });
+});
