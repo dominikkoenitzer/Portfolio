@@ -171,4 +171,20 @@ describe("github-contributions recent commits", () => {
 
     expect(shown(await ask())).toEqual(["open-thing: public work"]);
   });
+
+  it("lists only the owner's own commits, not those of other authors", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(
+      repositories(
+        repo(
+          "open-thing",
+          { isPrivate: false },
+          commit("own work", OWNER, 1),
+          commit("someone else's work", "another-person", 2),
+        ),
+      ),
+    );
+
+    expect(shown(await ask())).toEqual(["open-thing: own work"]);
+  });
 });
