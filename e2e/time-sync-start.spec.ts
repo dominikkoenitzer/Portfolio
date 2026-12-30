@@ -11,11 +11,12 @@ const leave = (demo: Locator) =>
 test("the sync demo still plays its moment after being scrolled past quickly", async ({ page }) => {
   // The demo's timers run on a made-up clock that moves only when the test says so.
   await page.clock.install({ time: new Date("2026-10-28T16:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-10-28T16:05:00Z"));
   await page.goto("/projects/time");
   const demo = page.getByRole("figure", { name: "Time correcting a wrong device clock with five round trips to its server" });
   const status = demo.locator("[data-bar] p");
   await expect(status).toHaveText(/^The device is /);
+  // Stopped only once the demo is there: the page loads it by timers of its own.
+  await page.clock.pauseAt(new Date("2026-10-28T16:05:00Z"));
   await leave(demo);
   await page.waitForTimeout(300);
   // In view for 0.3 s, less than the 0.7 s the demo waits before it plays.

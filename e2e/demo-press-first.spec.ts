@@ -14,9 +14,11 @@ const sorted = (values: number[]) => [...values].sort((a, b) => a - b);
 /** Opens a page on a made-up clock that moves only when the test says so, and brings the demo into view. */
 async function open(page: Page, path: string, name: string) {
   await page.clock.install({ time: new Date("2026-10-28T16:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-10-28T16:05:00Z"));
   await page.goto(path);
   const demo = page.getByRole("figure", { name });
+  await demo.waitFor({ state: "attached" });
+  // Stopped only once the demo is there: the page loads it by timers of its own.
+  await page.clock.pauseAt(new Date("2026-10-28T16:05:00Z"));
   await demo.scrollIntoViewIfNeeded();
   // Lets the demo see that it is in view; its own start is then due, but the clock stands still.
   await page.waitForTimeout(300);
