@@ -66,6 +66,9 @@ export function useScrollRestoration() {
   // The address last shown, and whether the navigation to the current one kept its page mounted.
   const place = useRef({ pathname: location.pathname, search: location.search, hash: location.hash });
   const inPlace = useRef(false);
+  // The offset at the last scroll event. On a page that stays mounted the new list is already
+  // in the document when the layout effect runs, and a shorter one has clamped the live offset.
+  const lastOffset = useRef(0);
 
   // Lenis owns the real window scroll, so a bare window.scrollTo would move the
   // page without telling it and its next frame would snap back to the stale
@@ -110,10 +113,19 @@ export function useScrollRestoration() {
       return;
     }
 
-    rememberOffset(leaving, currentOffset());
-    pending.current = targetOffsetFor(navigationType, location.key);
     inPlace.current = landsInPlace(from, place.current);
+    rememberOffset(leaving, inPlace.current ? lastOffset.current : currentOffset());
+    pending.current = targetOffsetFor(navigationType, location.key);
   }, [location.key, location.pathname, location.search, location.hash, navigationType]);
+
+  useEffect(() => {
+    const track = () => {
+      lastOffset.current = currentOffset();
+    };
+    track();
+    window.addEventListener("scroll", track, { passive: true });
+    return () => window.removeEventListener("scroll", track);
+  }, []);
 
   useEffect(() => () => cancelAnimationFrame(settling.current), []);
 
@@ -183,14 +195,9 @@ export function useScrollRestoration() {
   useEffect(() => {
     if (!inPlace.current) return;
     inPlace.current = false;
-    if (pending.current !== 0) onRouteReady(location.pathname);
-    else if (lenis?.isSmooth) {
-      // Lenis is gliding, as after the menu entry for the open page; glide home with it rather than jump.
-      pending.current = null;
-      rememberOffset(entryKey.current, 0);
-      lenis.scrollTo(0);
-    } else land(0);
-  }, [land, lenis, location.key, location.pathname, onRouteReady]);
+    if (pending.current === 0) land(0);
+    else onRouteReady(location.pathname);
+  }, [land, location.key, location.pathname, onRouteReady]);
 
   return { onExitComplete, onRouteReady };
 }
