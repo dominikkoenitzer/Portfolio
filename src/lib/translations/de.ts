@@ -1,5 +1,7 @@
 export const de = {
   nav: {
+    languageFailed:
+      "Die Sprache konnte nicht geladen werden. Prüf die Verbindung und versuch es nochmals.",
     home: "Start",
     about: "Über mich",
     experience: "Werdegang",
@@ -24,6 +26,10 @@ export const de = {
     useSystem: "Systemsprache verwenden",
   },
   search: {
+    loadFailed:
+      "Die Suche konnte nicht geladen werden. Prüf die Verbindung und versuch es nochmals.",
+    loadFailedReload:
+      "Die Suche konnte nicht geladen werden. Neu laden behebt das meistens.",
     open: "Suche",
     label: "Seitensuche",
     resultsLabel: "Vorschläge",

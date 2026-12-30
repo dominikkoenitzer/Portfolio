@@ -1,5 +1,7 @@
 export const zh = {
   nav: {
+    languageFailed:
+      "语言加载失败。请检查网络连接后重试。",
     home: "首页",
     about: "关于",
     experience: "履历",
@@ -24,6 +26,10 @@ export const zh = {
     useSystem: "使用系统语言",
   },
   search: {
+    loadFailed:
+      "搜索加载失败。请检查网络连接后重试。",
+    loadFailedReload:
+      "搜索加载失败。重新加载页面通常就能解决。",
     open: "搜索",
     label: "站内搜索",
     resultsLabel: "建议",

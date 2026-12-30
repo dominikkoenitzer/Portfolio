@@ -1,5 +1,7 @@
 export const fr = {
   nav: {
+    languageFailed:
+      "La langue n’a pas pu être chargée. Vérifiez la connexion et réessayez.",
     home: "Accueil",
     about: "À propos",
     experience: "Parcours",
@@ -24,6 +26,10 @@ export const fr = {
     useSystem: "Utiliser la langue du système",
   },
   search: {
+    loadFailed:
+      "La recherche n’a pas pu être chargée. Vérifiez la connexion et réessayez.",
+    loadFailedReload:
+      "La recherche n’a pas pu être chargée. Recharger la page suffit généralement.",
     open: "Recherche",
     label: "Recherche sur le site",
     resultsLabel: "Suggestions",

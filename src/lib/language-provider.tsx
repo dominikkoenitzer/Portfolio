@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ToastAction } from "@/components/ui/toast";
 import { toast } from "@/hooks/use-toast";
 import {
   LanguageContext,
@@ -14,6 +13,7 @@ import {
 } from "@/lib/language-context";
 import { type Language, SUPPORTED_LANGUAGE_CODES } from "@/config/languages";
 import { reloadWhenFree } from "@/lib/reload-hold";
+import { serverAnswers } from "@/lib/server-answers";
 import {
   isTranslationLoaded,
   loadTranslation,
@@ -72,17 +72,9 @@ const readStored = (): Language | null => {
 /** Tells the visitor, in the language still on the page, that their pick did not load. */
 const tellPickFailed = (shown: Language) => {
   const t = translations[shown];
-  toast({
-    action: (
-      <ToastAction
-        altText={t.errorBoundary.reload}
-        onClick={() => reloadWhenFree(() => window.location.reload())}
-      >
-        {t.errorBoundary.reload}
-      </ToastAction>
-    ),
+  return toast({
     closeLabel: t.contact.closeNotice,
-    title: t.errorBoundary.body,
+    title: t.nav.languageFailed,
     variant: "destructive",
   });
 };
@@ -108,6 +100,7 @@ export function LanguageProvider({
   const latestRequest = useRef<Language>(language);
   // The language on the page, the one a failed pick is reported in.
   const shownLanguage = useRef<Language>(language);
+  const failedNotice = useRef<ReturnType<typeof toast> | null>(null);
 
   // Only English ships in the entry chunk; the other languages are fetched on
   // demand (see lib/translations). Nothing renders under the provider until
@@ -156,14 +149,17 @@ export function LanguageProvider({
     latestRequest.current = next;
     loadTranslation(next).then(
       () => {
-        if (latestRequest.current === next) setLanguageState(next);
+        if (latestRequest.current !== next) return;
+        setLanguageState(next);
+        failedNotice.current?.dismiss();
+        failedNotice.current = null;
       },
       () => {
         if (latestRequest.current !== next) return;
         // Only a pick the visitor made is answered; a change from another tab or the browser stays quiet.
         const tell = () => {
           if (picked && latestRequest.current === next && !isTranslationLoaded(next)) {
-            tellPickFailed(shownLanguage.current);
+            failedNotice.current = tellPickFailed(shownLanguage.current);
           }
         };
         // A tab left open across a deploy asks for a chunk that no longer
@@ -171,17 +167,13 @@ export function LanguageProvider({
         // stored, so a reload picks the new build up in that language; offline,
         // the page stays as it is, says so, and a later switch tries again.
         if (!navigator.onLine) return tell();
-        // The browser can say online while the server is out of reach, and a reload then swaps the page for the browser's error page.
         reloadWhenFree(() => {
-          fetch(window.location.href, { method: "HEAD", cache: "no-store" }).then(
-            (res) => {
-              // A newer choice or a message begun while the check was out comes first.
-              if (latestRequest.current !== next) return;
-              if (res.status >= 500) return tell();
-              reloadWhenFree(() => window.location.reload());
-            },
-            tell,
-          );
+          void serverAnswers().then((reachable) => {
+            // A newer choice or a message begun while the check was out comes first.
+            if (latestRequest.current !== next) return;
+            if (reachable) reloadWhenFree(() => window.location.reload());
+            else tell();
+          });
         });
       },
     );

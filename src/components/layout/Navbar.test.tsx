@@ -3,12 +3,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { callComponent, findElement } from "@/lib/fake-hooks";
 
-const toast = vi.hoisted(() => vi.fn());
+const dismiss = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => vi.fn((_shown: unknown) => ({ dismiss })));
 const reload = vi.hoisted(() => vi.fn());
+const fetch = vi.fn();
+let online = true;
+
+type Shown = {
+  title: string;
+  closeLabel: string;
+  action?: ReactElement<{ altText: string; onClick: () => void; children: string }>;
+};
 
 // The palette's chunk fails the way it does offline, or in a tab left open across a deploy.
+const palette = vi.hoisted(() => ({ gone: true }));
 vi.mock("@/components/search/SearchDialog", () => {
-  throw new Error("Failed to fetch dynamically imported module");
+  if (palette.gone) throw new Error("Failed to fetch dynamically imported module");
+  return { default: () => null };
 });
 vi.mock("@/components/search/search-index", () => ({ buildSearchIndex: () => {} }));
 vi.mock("@/hooks/use-toast", () => ({ toast }));
@@ -33,9 +44,9 @@ vi.mock("@/lib/prefers-reduced-motion", () => ({ prefersReducedMotion: () => fal
 vi.mock("@/lib/language-context", () => ({ useLanguage: () => ({ language: "de" }) }));
 const de = {
   contact: { closeNotice: "Hinweis schließen" },
-  errorBoundary: { body: "Seite nicht geladen.", reload: "Neu laden" },
+  errorBoundary: { reload: "Neu laden" },
   nav: { closeMenu: "Menü schließen", home: "Start", navigation: "Navigation", openMenu: "Menü öffnen" },
-  search: { label: "Suche", open: "Suche öffnen", placeholder: "Suchen" },
+  search: { label: "Suche", loadFailed: "Suche nicht geladen, Verbindung?", loadFailedReload: "Suche nicht geladen, neu laden", open: "Suche öffnen", placeholder: "Suchen" },
 };
 vi.mock("@/lib/translations", () => ({ translations: { de, en: de } }));
 
@@ -45,13 +56,23 @@ const { SearchTrigger } = await import("@/components/search/SearchTrigger");
 
 beforeEach(() => {
   vi.stubGlobal("document", { activeElement: null, body: { style: {} } });
-  vi.stubGlobal("window", { location: { reload } });
+  vi.stubGlobal("window", { location: { href: "https://example.invalid/", reload } });
+  vi.stubGlobal("navigator", {
+    get onLine() {
+      return online;
+    },
+  });
+  vi.stubGlobal("fetch", fetch);
+  online = true;
+  fetch.mockResolvedValue({ status: 200 });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   resetReloadHold();
   toast.mockClear();
+  dismiss.mockClear();
   reload.mockClear();
+  fetch.mockReset();
 });
 
 /** The header's search button, as the bar renders it. */
@@ -64,16 +85,48 @@ function trigger() {
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
 describe("a search palette that cannot load", () => {
-  it("tells the visitor who opened it, in the page's language, and offers a reload", async () => {
+  it("offline tells the visitor who opened it, in the page's language, and offers no reload", async () => {
+    online = false;
     trigger().onOpen();
     await settle();
     expect(toast).toHaveBeenCalledTimes(1);
-    const shown = toast.mock.calls[0][0] as { title: string; closeLabel: string; action: ReactElement<{ altText: string; onClick: () => void; children: string }> };
-    expect(shown.title).toBe("Seite nicht geladen.");
+    const shown = toast.mock.calls[0][0] as Shown;
+    expect(shown.title).toBe("Suche nicht geladen, Verbindung?");
     expect(shown.closeLabel).toBe("Hinweis schließen");
-    expect(shown.action.props.children).toBe("Neu laden");
-    expect(shown.action.props.altText).toBe("Neu laden");
-    shown.action.props.onClick();
+    expect(shown.action).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("offers no reload either while the server is out of reach or answers with an error", async () => {
+    fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const { onOpen } = trigger();
+    onOpen();
+    await settle();
+    fetch.mockResolvedValueOnce({ status: 503 });
+    onOpen();
+    await settle();
+    expect(toast).toHaveBeenCalledTimes(2);
+    for (const [shown] of toast.mock.calls as [Shown][]) {
+      expect(shown.title).toBe("Suche nicht geladen, Verbindung?");
+      expect(shown.action).toBeUndefined();
+    }
+  });
+
+  it("offers a reload when the server answers, and reloads only if it still does", async () => {
+    trigger().onOpen();
+    await settle();
+    const shown = toast.mock.calls[0][0] as Shown;
+    expect(shown.title).toBe("Suche nicht geladen, neu laden");
+    expect(shown.action!.props.children).toBe("Neu laden");
+    expect(shown.action!.props.altText).toBe("Neu laden");
+    online = false;
+    shown.action!.props.onClick();
+    await settle();
+    expect(reload).not.toHaveBeenCalled();
+    expect((toast.mock.calls[1][0] as Shown).title).toBe("Suche nicht geladen, Verbindung?");
+    online = true;
+    shown.action!.props.onClick();
+    await settle();
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
@@ -81,11 +134,25 @@ describe("a search palette that cannot load", () => {
     const letGo = holdReload();
     trigger().onOpen();
     await settle();
-    const shown = toast.mock.calls[0][0] as { action: ReactElement<{ onClick: () => void }> };
-    shown.action.props.onClick();
+    (toast.mock.calls[0][0] as Shown).action!.props.onClick();
+    await settle();
     expect(reload).not.toHaveBeenCalled();
     letGo();
+    await settle();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("speaks once when a second press fails while the first check is out", async () => {
+    let answer: (res: { status: number }) => void = () => {};
+    fetch.mockReturnValueOnce(new Promise((done) => (answer = done)));
+    const { onOpen } = trigger();
+    onOpen();
+    await settle();
+    onOpen();
+    await settle();
+    answer({ status: 200 });
+    await settle();
+    expect(toast).toHaveBeenCalledTimes(1);
   });
 
   it("says nothing about a preload nobody asked for", async () => {
@@ -99,6 +166,21 @@ describe("a search palette that cannot load", () => {
     onPreload();
     onOpen();
     await settle();
+    expect(toast).toHaveBeenCalledTimes(1);
+  });
+
+  // Last, since the palette stays loaded from here on.
+  it("takes its notice back once the palette is there", async () => {
+    online = false;
+    const { onOpen } = trigger();
+    onOpen();
+    await settle();
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(dismiss).not.toHaveBeenCalled();
+    palette.gone = false;
+    onOpen();
+    await settle();
+    expect(dismiss).toHaveBeenCalledTimes(1);
     expect(toast).toHaveBeenCalledTimes(1);
   });
 });

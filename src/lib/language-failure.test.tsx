@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callComponent } from "@/lib/fake-hooks";
 import type { LanguageContextValue } from "@/lib/language-context";
 
-const toast = vi.hoisted(() => vi.fn());
+const dismiss = vi.hoisted(() => vi.fn());
+const toast = vi.hoisted(() => vi.fn((_shown: unknown) => ({ dismiss })));
 const loaded = new Set<string>(["en"]);
 // Chinese is not fetched yet and its file cannot be had: offline, or gone after a deploy.
 const loadTranslation = vi.fn((lang: string) => {
@@ -14,7 +15,7 @@ const loadTranslation = vi.fn((lang: string) => {
 });
 const copy = (lang: string) => ({
   contact: { closeNotice: `${lang} close` },
-  errorBoundary: { body: `${lang} did not load`, reload: `${lang} reload` },
+  nav: { languageFailed: `${lang} still, the pick did not load` },
 });
 vi.mock("@/lib/translations", () => ({
   isTranslationLoaded: (lang: string) => loaded.has(lang),
@@ -24,7 +25,7 @@ vi.mock("@/lib/translations", () => ({
 vi.mock("@/hooks/use-toast", () => ({ toast }));
 
 const { LanguageProvider } = await import("./language-provider");
-const { holdReload, resetReloadHold } = await import("@/lib/reload-hold");
+const { resetReloadHold } = await import("@/lib/reload-hold");
 
 const KEY = "preferred-language";
 let store = new Map<string, string>();
@@ -66,6 +67,7 @@ afterEach(() => {
   loaded.clear();
   loaded.add("en");
   toast.mockClear();
+  dismiss.mockClear();
   reload.mockClear();
   fetch.mockReset();
   loadTranslation.mockClear();
@@ -82,7 +84,7 @@ function mount(): LanguageContextValue {
 
 const settle = () => new Promise((done) => setTimeout(done, 0));
 
-type Shown = { title: string; closeLabel: string; action: ReactElement<{ altText: string; onClick: () => void; children: string }> };
+type Shown = { title: string; closeLabel: string; action?: unknown };
 
 describe("a language picked while its file cannot load", () => {
   it("says so offline, in the page's language, and keeps the choice", async () => {
@@ -91,11 +93,10 @@ describe("a language picked while its file cannot load", () => {
     await settle();
     expect(toast).toHaveBeenCalledTimes(1);
     const shown = toast.mock.calls[0][0] as Shown;
-    expect(shown.title).toBe("en did not load");
+    expect(shown.title).toBe("en still, the pick did not load");
     expect(shown.closeLabel).toBe("en close");
-    expect(shown.action.props.children).toBe("en reload");
-    shown.action.props.onClick();
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(shown.action).toBeUndefined();
+    expect(reload).not.toHaveBeenCalled();
     expect(store.get(KEY)).toBe("zh");
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -115,16 +116,15 @@ describe("a language picked while its file cannot load", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it("waits with the reload while the contact form holds an unsent message", async () => {
+  it("takes its notice back once a language is there", async () => {
     online = false;
-    const letGo = holdReload();
-    mount().setLanguage("zh");
+    const value = mount();
+    value.setLanguage("zh");
     await settle();
-    const shown = toast.mock.calls[0][0] as Shown;
-    shown.action.props.onClick();
-    expect(reload).not.toHaveBeenCalled();
-    letGo();
-    expect(reload).toHaveBeenCalledTimes(1);
+    expect(dismiss).not.toHaveBeenCalled();
+    value.setLanguage("fr");
+    await settle();
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it("stays quiet when the same language loaded on a second pick while the first check was out", async () => {

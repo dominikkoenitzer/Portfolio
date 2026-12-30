@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import { allowsPrefetch, readConnection } from "@/lib/route-prefetch";
 import { isActivePath } from "@/lib/active-path";
 import { reloadWhenFree } from "@/lib/reload-hold";
+import { serverAnswers } from "@/lib/server-answers";
 import { useLanguage } from "@/lib/language-context";
 import { DUR, EASE_OUT, SPRING_SOFT, stagger } from "@/lib/motion";
 import { useMotionLayoutReady } from "@/lib/motion-ready";
@@ -184,6 +185,9 @@ export function Navbar() {
   const searchReturnFocus = useRef<HTMLElement | null>(null);
   // Whether the visitor is waiting on the palette, read when its chunk fails to load.
   const searchWanted = useRef(false);
+  // Counts the presses, so a slow check never speaks for an older one.
+  const searchAttempt = useRef(0);
+  const searchNotice = useRef<ReturnType<typeof toast> | null>(null);
   const location = useLocation();
   // Smooth-scroll driver, shared with the back-to-top control: a nav entry for
   // the page you are already on scrolls to the top rather than doing nothing.
@@ -276,7 +280,12 @@ export function Navbar() {
   const preloadSearch = useCallback(() => {
     loadSearchDialog()
       // The updater form, because the value is itself a function.
-      .then((module) => setSearchDialog(() => module.default))
+      .then((module) => {
+        setSearchDialog(() => module.default);
+        searchAttempt.current += 1;
+        searchNotice.current?.dismiss();
+        searchNotice.current = null;
+      })
       // Offline, or a tab left open across a deploy: the panel is not coming,
       // so the stand-in must not wait for it with the page locked behind it.
       .catch(() => {
@@ -284,19 +293,33 @@ export function Navbar() {
         // A preload nobody asked for fails quietly; a visitor who opened the palette is told.
         if (!searchWanted.current) return;
         searchWanted.current = false;
-        toast({
-          action: (
-            <ToastAction
-              altText={t.errorBoundary.reload}
-              onClick={() => reloadWhenFree(() => window.location.reload())}
-            >
-              {t.errorBoundary.reload}
-            </ToastAction>
-          ),
-          closeLabel: t.contact.closeNotice,
-          title: t.errorBoundary.body,
-          variant: "destructive",
-        });
+        const attempt = searchAttempt.current;
+        const tell = (reachable: boolean) => {
+          // A newer press answers for itself.
+          if (searchAttempt.current !== attempt) return;
+          searchNotice.current = toast({
+            // A reload only helps while the server answers; offline it would lose the page.
+            action: reachable ? (
+              <ToastAction
+                altText={t.errorBoundary.reload}
+                onClick={() =>
+                  reloadWhenFree(() => {
+                    void serverAnswers().then((still) => {
+                      if (still) reloadWhenFree(() => window.location.reload());
+                      else tell(false);
+                    });
+                  })
+                }
+              >
+                {t.errorBoundary.reload}
+              </ToastAction>
+            ) : undefined,
+            closeLabel: t.contact.closeNotice,
+            title: reachable ? t.search.loadFailedReload : t.search.loadFailed,
+            variant: "destructive",
+          });
+        };
+        void serverAnswers().then(tell);
       });
     loadSearchIndex()
       .then((module) => module.buildSearchIndex(language, t))
@@ -306,6 +329,7 @@ export function Navbar() {
   const openSearch = useCallback(() => {
     haptic("medium");
     searchWanted.current = true;
+    searchAttempt.current += 1;
     // A cold open (before hover, focus, the modifier key or the idle window
     // have armed it) starts the load here and shows the shell until it lands.
     preloadSearch();
