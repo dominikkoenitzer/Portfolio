@@ -517,6 +517,23 @@ describe("contact store messages", () => {
     expect(filed.sort()).toEqual(["a", "b", "c"]);
   });
 
+  it("files a day once when the answer to its filing was lost", async () => {
+    blobStore.write(LIMITS, JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] }));
+    blobStore.afterPutError = new Error("answer lost");
+    expect(await cap(() => WINTER_EARLY)("abc")).toBe("ok");
+    expect(blobStore.list("contact/messages/")).toEqual(["contact/messages/2026-11-01-1.json"]);
+  });
+
+  it("does not write the day over when only its filing fails", async () => {
+    const old = JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] });
+    blobStore.write(LIMITS, old);
+    blobStore.beforePut = () => {
+      throw new Error("filing refused");
+    };
+    await expect(cap(() => WINTER_EARLY)("abc")).rejects.toThrow("filing refused");
+    expect(limits()).toEqual(JSON.parse(old));
+  });
+
   it("keeps the old day when it cannot be filed", async () => {
     const old = JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] });
     blobStore.write(LIMITS, old);

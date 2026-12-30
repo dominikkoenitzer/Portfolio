@@ -169,6 +169,15 @@ describe("scroll restoration and the keyboard place", () => {
     expect(links.every((l) => l.focus.mock.calls.length === 0)).toBe(true);
   });
 
+  it("moves no focus after a mouse click that focused the link, as most browsers do", () => {
+    const used = atTheList();
+    doc.activeElement = used;
+    for (const click of clicks) click({ detail: 1, target: used });
+    go("/projects/far", "detail", "PUSH");
+    go("/projects", "list", "POP");
+    expect(links.every((l) => l.focus.mock.calls.length === 0)).toBe(true);
+  });
+
   it("forgets the keyboard place when the list is next left by a mouse click", () => {
     const used = atTheList();
     follow(used, 0);
