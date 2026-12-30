@@ -199,8 +199,11 @@ export function SyncDemo() {
   // Plays its moment once, the first time it is on screen; then it is the reader's.
   useEffect(() => {
     if (!onScreen || started.current || reduced) return;
-    started.current = true;
-    const t = window.setTimeout(() => void sync(), 700);
+    // Counted as played only when it plays, so a quick scroll past does not use it up.
+    const t = window.setTimeout(() => {
+      started.current = true;
+      void sync();
+    }, 700);
     return () => window.clearTimeout(t);
   }, [onScreen, reduced, sync]);
 
