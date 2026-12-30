@@ -138,7 +138,18 @@ export function LanguageProvider({
         // exists, and every retry fails the same way. The choice is already
         // stored, so a reload picks the new build up in that language; offline,
         // the page stays as it is and a later switch tries again.
-        if (navigator.onLine) reloadWhenFree(() => window.location.reload());
+        if (!navigator.onLine) return;
+        // The browser can say online while the server is out of reach, and a reload then swaps the page for the browser's error page.
+        reloadWhenFree(() => {
+          fetch(window.location.href, { method: "HEAD", cache: "no-store" }).then(
+            (res) => {
+              // A newer choice or a message begun while the check was out comes first.
+              if (res.status >= 500 || latestRequest.current !== next) return;
+              reloadWhenFree(() => window.location.reload());
+            },
+            () => {},
+          );
+        });
       },
     );
   }, []);
