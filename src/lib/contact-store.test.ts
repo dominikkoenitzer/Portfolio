@@ -4,16 +4,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@vercel/blob", () => import("./fake-blob"));
 
-const mail = vi.hoisted(() => ({ sent: 0, fails: false, hold: null as null | Promise<void> }));
+const mail = vi.hoisted(() => ({
+  sent: 0,
+  fails: false,
+  hold: null as null | Promise<void>,
+  options: null as null | object,
+}));
 vi.mock("nodemailer", () => ({
   default: {
-    createTransport: () => ({
-      sendMail: async () => {
-        if (mail.hold) await mail.hold;
-        if (mail.fails) throw new Error("Invalid login");
-        mail.sent += 1;
-      },
-    }),
+    createTransport: (options: object) => {
+      mail.options = options;
+      return {
+        sendMail: async () => {
+          if (mail.hold) await mail.hold;
+          if (mail.fails) throw new Error("Invalid login");
+          mail.sent += 1;
+        },
+      };
+    },
   },
 }));
 
@@ -84,6 +92,7 @@ beforeEach(async () => {
   mail.sent = 0;
   mail.fails = false;
   mail.hold = null;
+  mail.options = null;
   vi.stubEnv("GMAIL_USER", "someone@example.com");
   vi.stubEnv("GMAIL_APP_PASSWORD", "app-password");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -465,6 +474,13 @@ describe("contact store messages", () => {
     expect(limits()).toMatchObject({ day: "2026-11-02", count: 1 });
   });
 
+  it("never writes a later filing over an earlier one of the same name", async () => {
+    blobStore.write("contact/messages/2026-11-01-1.json", JSON.stringify([{ subject: "filed first" }]));
+    blobStore.write(LIMITS, JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "filed later" }] }));
+    expect(await cap(() => WINTER_EARLY)("abc")).toBe("ok");
+    expect(blobStore.read("contact/messages/2026-11-01-1.json")).toEqual([{ subject: "filed first" }]);
+  });
+
   it("keeps the old day when it cannot be filed", async () => {
     const old = JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] });
     blobStore.write(LIMITS, old);
@@ -678,6 +694,72 @@ describe("contact store operations per request", () => {
     expect(reply.status).toBe(503);
     expect(Date.now() - start).toBeLessThan(700);
     expect(mail.sent).toBe(0);
+  });
+});
+
+describe("contact address hash", () => {
+  /** Loads the handler afresh on an empty store, the way a new function instance starts. */
+  const newInstance = async () => {
+    vi.resetModules();
+    handler = (await import("../../api/contact.js")).default;
+    blobStore.reset();
+  };
+  const storedHash = async () => {
+    expect((await post({}, "198.51.100.23")).status).toBe(200);
+    const kept = Object.keys(limits().addresses);
+    expect(kept).toHaveLength(1);
+    return kept[0];
+  };
+
+  it("keys the stored value of an address with the server secret", async () => {
+    vi.stubEnv("CONTACT_HASH_SECRET", "first-made-up-secret");
+    const first = await storedHash();
+    await newInstance();
+    expect(await storedHash()).toBe(first);
+    await newInstance();
+    vi.stubEnv("CONTACT_HASH_SECRET", "second-made-up-secret");
+    expect(await storedHash()).not.toBe(first);
+  });
+
+  it("keys it without the secret with a fallback that differs from one load to the next", async () => {
+    vi.stubEnv("CONTACT_HASH_SECRET", "");
+    const first = await storedHash();
+    await newInstance();
+    expect(await storedHash()).not.toBe(first);
+  });
+});
+
+describe("contact notice transport", () => {
+  it("sends the notice to Gmail on port 465 over a connection encrypted from the start", async () => {
+    expect((await post()).status).toBe(200);
+    expect(mail.options).toMatchObject({ host: "smtp.gmail.com", port: 465, secure: true });
+  });
+});
+
+describe("contact default deadlines", () => {
+  // The form gives up on the answer after 20 s (timeoutSignal in ContactSection.tsx).
+  const BROWSER_WAIT_MS = 20_000;
+
+  it("answers a stalled notice before the browser gives up, even after the store used its whole deadline", async () => {
+    vi.stubEnv("CONTACT_STORE_DEADLINE_MS", "");
+    vi.stubEnv("CONTACT_MAIL_DEADLINE_MS", "");
+    blobStore.instant = true;
+    mail.hold = new Promise(() => {});
+    const storeDeadline = vi.spyOn(AbortSignal, "timeout");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const replies: Reply[] = [];
+    const answer = post().then((reply) => replies.push(reply));
+    // The fake store answers without timers, so a few turns store the message.
+    for (let turn = 0; turn < 100 && messages().length === 0; turn += 1) {
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    expect(messages()).toHaveLength(1);
+    expect(storeDeadline).toHaveBeenCalledTimes(1);
+    const storeMs = storeDeadline.mock.calls[0][0];
+    expect(storeMs).toBeLessThan(BROWSER_WAIT_MS);
+    await vi.advanceTimersByTimeAsync(BROWSER_WAIT_MS - storeMs - 1);
+    expect(replies.map((r) => r.status)).toEqual([502]);
+    await answer;
   });
 });
 
