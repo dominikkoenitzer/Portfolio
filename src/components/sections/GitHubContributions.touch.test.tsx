@@ -47,12 +47,18 @@ function touchCalendar() {
 }
 
 describe("contributions calendar on a touch screen", () => {
-  it("names each day with the same localized words as the mouse calendar", () => {
+  it("titles each day with the same localized words as the mouse calendar", () => {
     const tree = touchCalendar();
-    const sunday = findElement(tree, (el) => el.props["aria-label"] === "3 Beiträge, Sonntag, 1. März 2026");
-    expect(sunday?.props.role).toBe("img");
-    const monday = findElement(tree, (el) => el.props["aria-label"] === "0 Beiträge, Montag, 2. März 2026");
-    expect(monday?.props.role).toBe("img");
+    for (const title of ["3 Beiträge, Sonntag, 1. März 2026", "0 Beiträge, Montag, 2. März 2026"]) {
+      expect(findElement(tree, (el) => el.props.title === title)).toBeDefined();
+    }
+  });
+
+  it("is one skipped picture for a screen reader, not 365 stops", () => {
+    const tree = touchCalendar();
+    const grid = findElement(tree, (el) => el.props["aria-hidden"] === true && typeof el.props.onKeyDown === "function");
+    expect(grid).toBeDefined();
+    expect(findElement(tree, (el) => el.props.role === "img")).toBeUndefined();
   });
 
   it("shows no raw ISO date and adds no tab stop", () => {

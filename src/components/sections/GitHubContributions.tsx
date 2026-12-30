@@ -240,6 +240,8 @@ function ContributionsCalendar() {
             {/* Heatmap: 53 equal columns fill the width with square cells, so it
                 never overflows or hijacks vertical scroll on touch. */}
             <div
+              // On touch a screen reader would stop at every one of the 365 days; the heading above holds the total.
+              aria-hidden={isCoarsePointer || undefined}
               className="grid gap-[2px]"
               onKeyDown={(e) => {
                 const step: Record<string, [number, number]> = {
@@ -311,14 +313,12 @@ function ContributionsCalendar() {
                         : dayName.format(dayValue);
                       const dayLabel = `${day.contributionCount} ${countLabel}, ${formattedDate}`;
 
-                      // Touch: plain named square + native title (no Radix/motion node, no tab stop).
+                      // Touch: plain square + native title (no Radix/motion node, no tab stop).
                       if (isCoarsePointer) {
                         return (
                           <div
-                            aria-label={dayLabel}
                             className="aspect-square w-full rounded-[2px]"
                             key={dayIndex}
-                            role="img"
                             style={{ backgroundColor: color }}
                             title={dayLabel}
                           />
