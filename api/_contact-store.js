@@ -97,22 +97,28 @@ function settle(value, at, tokenMaxAgeMs) {
 /**
  * Files a finished day's messages. A day can be filed more than once when a
  * late message lands after the first filing; each filing is named by how many
- * messages it holds, so a later one never overwrites an earlier one and the
- * largest is the whole day.
+ * messages it holds, and a name already taken by other messages moves on to a
+ * further name, so a later one never overwrites an earlier one.
  */
 async function archive(stale, signal) {
-  const pathname = `${ARCHIVE_PREFIX}${stale.day}-${stale.messages.length}.json`;
-  try {
-    await put(pathname, JSON.stringify(stale.messages), {
-      access: "private",
-      contentType: "application/json",
-      allowOverwrite: false,
-      abortSignal: signal,
-    });
-  } catch (err) {
-    // Another request filed the same messages first.
-    if (await readJson(pathname, signal)) return;
-    throw err;
+  const body = JSON.stringify(stale.messages);
+  const base = `${ARCHIVE_PREFIX}${stale.day}-${stale.messages.length}`;
+  for (let n = 1; ; n += 1) {
+    const pathname = n === 1 ? `${base}.json` : `${base}-${n}.json`;
+    try {
+      await put(pathname, body, {
+        access: "private",
+        contentType: "application/json",
+        allowOverwrite: false,
+        abortSignal: signal,
+      });
+      return;
+    } catch (err) {
+      const found = await readJson(pathname, signal);
+      if (!found) throw err;
+      // Another request filed the same messages first.
+      if (JSON.stringify(found.value) === body) return;
+    }
   }
 }
 

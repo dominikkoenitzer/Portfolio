@@ -481,6 +481,42 @@ describe("contact store messages", () => {
     expect(blobStore.read("contact/messages/2026-11-01-1.json")).toEqual([{ subject: "filed first" }]);
   });
 
+  it("loses no message when two instances whose clocks differ file the same day twice", async () => {
+    const MIDNIGHT = Date.parse("2026-11-01T23:00:00Z");
+    let clock = MIDNIGHT - 60_000;
+    const ahead = cap(() => clock);
+    const behind = cap(() => clock - 2000);
+    const accepted: string[] = [];
+    const send = async (slot: typeof ahead, subject: string) => {
+      expect(await slot(null, { row: { subject } })).toBe("ok");
+      accepted.push(subject);
+    };
+    await send(ahead, "before midnight");
+    clock = MIDNIGHT + 500;
+    await send(ahead, "first of the new day");
+    await send(behind, "late by the slow clock");
+    await send(ahead, "second of the new day");
+    const kept = [
+      ...messages(),
+      ...blobStore.list("contact/messages/").flatMap((name) => blobStore.read(name)),
+    ].map((m: { subject: string }) => m.subject);
+    expect(kept.sort()).toEqual(accepted.sort());
+  });
+
+  it("files a different day under a further name and leaves the one already there", async () => {
+    blobStore.write("contact/messages/2026-11-01-1.json", JSON.stringify([{ subject: "a" }]));
+    blobStore.write(LIMITS, JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "b" }] }));
+    expect(await cap(() => WINTER_EARLY)("abc")).toBe("ok");
+    blobStore.write(LIMITS, JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "c" }] }));
+    expect(await cap(() => WINTER_EARLY)("def")).toBe("ok");
+    expect(blobStore.read("contact/messages/2026-11-01-1.json")).toEqual([{ subject: "a" }]);
+    const filed = blobStore
+      .list("contact/messages/")
+      .flatMap((name) => blobStore.read(name))
+      .map((m: { subject: string }) => m.subject);
+    expect(filed.sort()).toEqual(["a", "b", "c"]);
+  });
+
   it("keeps the old day when it cannot be filed", async () => {
     const old = JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] });
     blobStore.write(LIMITS, old);
