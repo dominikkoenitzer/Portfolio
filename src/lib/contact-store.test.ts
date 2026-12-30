@@ -715,6 +715,8 @@ describe("contact address hash", () => {
     vi.stubEnv("CONTACT_HASH_SECRET", "first-made-up-secret");
     const first = await storedHash();
     await newInstance();
+    expect(await storedHash()).toBe(first);
+    await newInstance();
     vi.stubEnv("CONTACT_HASH_SECRET", "second-made-up-secret");
     expect(await storedHash()).not.toBe(first);
   });
