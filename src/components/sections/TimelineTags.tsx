@@ -12,7 +12,7 @@ import { fitTags } from "@/lib/fit-tags";
  *
  * The chips are the stack a role was actually built on, so the row shows as
  * many as the card is wide enough to hold: measured, not capped at a number,
- * and hands the rest to a "+N" chip that reveals them on hover, focus or tap.
+ * and hands the rest to a "+N" chip that reveals them on hover, click, tap or Enter.
  * Nothing is dropped: what does not fit is one interaction away.
  *
  * Only the "+N" chip is interactive, so it is the only one with a hover state.
@@ -135,7 +135,9 @@ export function TimelineTags({
             <PopoverTrigger asChild>
               <button
                 className={MORE_CHIP}
-                onClick={() => {
+                onClick={(event) => {
+                  // The hover already opened it: keep Radix's toggle from closing it under the pointer.
+                  if (hoverOpened.current && open) event.preventDefault();
                   hoverOpened.current = false;
                 }}
                 onPointerEnter={(event) => {

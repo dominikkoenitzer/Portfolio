@@ -47,7 +47,8 @@ export function ProjectTechLoop({ project }: { project: PortfolioProject }) {
   if (reduceMotion) return <StaticTechList label={label} logos={logos} />;
   return (
     <ErrorBoundary fallback={<StaticTechList label={label} logos={logos} />}>
-      <div className="relative overflow-hidden text-foreground/75 [-webkit-mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)] [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
+      {/* Clip, not hidden: a browser scrolls a hidden box to show a focused logo, and nothing scrolls it back. */}
+      <div className="relative overflow-clip text-foreground/75 [-webkit-mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)] [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]">
         <LogoLoop
           ariaLabel={label}
           gap={48}

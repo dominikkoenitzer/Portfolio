@@ -1,4 +1,4 @@
-import { animate, m as motion, type TargetAndTransition, useMotionValue } from "framer-motion";
+import { animate, m as motion, type TargetAndTransition, useIsPresent, useMotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -212,35 +212,58 @@ export function Lightbox({
   const morphY = useMotionValue(0);
   const morphScale = useMotionValue(1);
   const morphClip = useMotionValue("inset(0% 0% 0% 0% round 16px)");
-  // Once per picture: `index` is the key the image remounts on.
+  // Once per open: arrowing back to the picture it was opened on does not grow it again.
+  const grown = useRef(false);
+  const present = useIsPresent();
   useLayoutEffect(() => {
     const el = imageRef.current;
-    if (!morph || !el) return;
-    const box = el.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const [x0, y0, x1, y1] = morph.crop;
-    const width = morph.rect.width / (x1 - x0);
-    const height = morph.rect.height / (y1 - y0);
-    const left = morph.rect.left - x0 * width;
-    const top = morph.rect.top - y0 * height;
-    const scale = width / box.width;
-    const from = {
-      x: left + width / 2 - (box.left + box.width / 2),
-      y: top + height / 2 - (box.top + box.height / 2),
-      scale,
-      clipPath: `inset(${(y0 * 100).toFixed(3)}% ${((1 - x1) * 100).toFixed(3)}% ${((1 - y1) * 100).toFixed(3)}% ${(x0 * 100).toFixed(3)}% round ${(morph.radius / scale).toFixed(2)}px)`,
+    if (!morph || !el || grown.current || !present) return;
+    grown.current = true;
+    let measured = false;
+    const reveal = () => morphClip.set("inset(0% 0% 0% 0% round 16px)");
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      if (!box.width || !box.height) return reveal();
+      measured = true;
+      const [x0, y0, x1, y1] = morph.crop;
+      const width = morph.rect.width / (x1 - x0);
+      const height = morph.rect.height / (y1 - y0);
+      const left = morph.rect.left - x0 * width;
+      const top = morph.rect.top - y0 * height;
+      const scale = width / box.width;
+      const from = {
+        x: left + width / 2 - (box.left + box.width / 2),
+        y: top + height / 2 - (box.top + box.height / 2),
+        scale,
+        clipPath: `inset(${(y0 * 100).toFixed(3)}% ${((1 - x1) * 100).toFixed(3)}% ${((1 - y1) * 100).toFixed(3)}% ${(x0 * 100).toFixed(3)}% round ${(morph.radius / scale).toFixed(2)}px)`,
+      };
+      morphX.set(from.x);
+      morphY.set(from.y);
+      morphScale.set(scale);
+      morphClip.set(from.clipPath);
+      animate(morphX, 0, SPRING_FLUID);
+      animate(morphY, 0, SPRING_FLUID);
+      animate(morphScale, 1, SPRING_FLUID);
+      animate(morphClip, "inset(0% 0% 0% 0% round 16px)", { duration: 0.45, ease: EASE_OUT });
+      setReturnTo({ ...from, transition: { ...SPRING_FLUID, clipPath: { duration: 0.35, ease: EASE_OUT } } });
     };
-    morphX.set(from.x);
-    morphY.set(from.y);
-    morphScale.set(scale);
-    morphClip.set(from.clipPath);
-    animate(morphX, 0, SPRING_FLUID);
-    animate(morphY, 0, SPRING_FLUID);
-    animate(morphScale, 1, SPRING_FLUID);
-    animate(morphClip, "inset(0% 0% 0% 0% round 16px)", { duration: 0.45, ease: EASE_OUT });
-    setReturnTo({ ...from, transition: { ...SPRING_FLUID, clipPath: { duration: 0.35, ease: EASE_OUT } } });
+    if (el.naturalWidth) {
+      measure();
+      return;
+    }
+    // Until its file arrives the image is only its border, so its box says nothing yet.
+    // It stays clipped away meanwhile: a file drawn as it arrives would show at full size.
+    morphClip.set("inset(50% 50% 50% 50%)");
+    el.addEventListener("load", measure, { once: true });
+    el.addEventListener("error", reveal, { once: true });
+    // Arrowing away or closing first drops the grow and gives the picture back.
+    return () => {
+      el.removeEventListener("load", measure);
+      el.removeEventListener("error", reveal);
+      if (!measured) reveal();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, present]);
 
   return createPortal(
     <motion.div
@@ -307,8 +330,8 @@ export function Lightbox({
           drag={reduced || total < 2 ? false : "x"}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.16}
-          initial={{ opacity: reduced || sharedId || morph ? 1 : 0 }}
-          exit={returnTo ?? undefined}
+          initial={{ opacity: reduced || sharedId || (morph && !returnTo) ? 1 : 0 }}
+          exit={morph ? (returnTo ?? undefined) : undefined}
           key={images[index]}
           layoutId={sharedId}
           ref={imageRef}
