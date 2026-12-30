@@ -17,6 +17,7 @@ import { SITE_CONFIG } from "@/constants";
 import { revealOnScroll, revealStagger } from "@/lib/framer-animations";
 import { useLanguage } from "@/lib/language-context";
 import { DATE_FNS_LOCALE, LOCALE_TAG } from "@/lib/locale";
+import { monthLabelWeeks } from "@/lib/month-labels";
 import { REVEAL, stagger } from "@/lib/motion";
 import { translations } from "@/lib/translations";
 
@@ -153,24 +154,16 @@ function ContributionsCalendar() {
   const latestDate = lastWeekDays[lastWeekDays.length - 1]?.date ?? null;
 
   // Get month labels for the top row (localized to the active language)
-  const monthLabels: { index: number; label: string }[] = [];
-  let lastMonth = -1;
-
-  weeks.forEach((week, weekIndex) => {
-    if (week.contributionDays.length > 0) {
-      const firstDay = localDay(week.contributionDays[0].date);
-      const month = firstDay.getMonth();
-
-      // Show label at the start of each month
-      if (month !== lastMonth) {
-        monthLabels.push({
-          index: weekIndex,
-          label: firstDay.toLocaleDateString(localeTag, { month: "short" }),
-        });
-        lastMonth = month;
-      }
-    }
-  });
+  const monthLabels = monthLabelWeeks(
+    weeks.map((week) =>
+      week.contributionDays.length > 0
+        ? localDay(week.contributionDays[0].date)
+        : null,
+    ),
+  ).map(({ index, day }) => ({
+    index,
+    label: day.toLocaleDateString(localeTag, { month: "short" }),
+  }));
 
   const getColorIntensity = (count: number): string => {
     if (count === 0) return GITHUB_COLORS["0"];
