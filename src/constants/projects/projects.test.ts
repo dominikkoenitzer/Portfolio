@@ -384,8 +384,16 @@ describe("facts about the apps", () => {
   });
 
   it("counts Oxidize's commands and tests", () => {
-    for (const stats of values("oxidize")) expect(stats).toEqual(expect.arrayContaining(["10", "694"]));
-    expect(llmsFull).toContain("10 commands, 694 tests");
+    for (const stats of values("oxidize")) expect(stats).toEqual(expect.arrayContaining(["10", "1230"]));
+    expect(llmsFull).toContain("10 commands, 1230 tests");
+  });
+
+  it("gives Flow's size and test count", () => {
+    for (const stats of values("flow")) {
+      expect(stats).toContain("186");
+      expect(stats.some((value) => /^3[.,]7 M[Bo]$/.test(value))).toBe(true);
+    }
+    expect(llmsFull).toContain("3.7 MB static exe, 186 tests");
   });
 
   it("says when Entropy locks, where it offers a login and what it types", () => {

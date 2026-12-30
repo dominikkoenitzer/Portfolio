@@ -76,7 +76,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "front-ends, one engine" },
       { value: "3", label: "registry views scanned" },
       { value: "10", label: "commands" },
-      { value: "694", label: "tests" },
+      { value: "1230", label: "tests" },
     ],
   },
   de: {
@@ -130,7 +130,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "Front-Ends, eine Engine" },
       { value: "3", label: "Registry-Ansichten" },
       { value: "10", label: "Befehle" },
-      { value: "694", label: "Tests" },
+      { value: "1230", label: "Tests" },
     ],
   },
   fr: {
@@ -184,7 +184,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "front-ends, un moteur" },
       { value: "3", label: "vues de registre" },
       { value: "10", label: "commandes" },
-      { value: "694", label: "tests" },
+      { value: "1230", label: "tests" },
     ],
   },
   zh: {
@@ -237,7 +237,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "前端，一个引擎" },
       { value: "3", label: "注册表视图" },
       { value: "10", label: "条命令" },
-      { value: "694", label: "测试" },
+      { value: "1230", label: "测试" },
     ],
   },
 };
