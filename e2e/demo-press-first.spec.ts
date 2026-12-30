@@ -56,3 +56,27 @@ test("a sync pressed as the time demo comes into view is not started over by the
   expect(trips.length).toBeGreaterThan(0);
   expect(trips).toEqual(sorted(trips));
 });
+
+const TIMER = "Zephyr's focus timer drawn as a sun crossing the sky";
+
+test("a timer started and paused as the demo comes into view stays paused", async ({ page }) => {
+  const demo = await open(page, "/projects/zephyr", TIMER);
+  await demo.getByRole("button", { name: "Start", exact: true }).click();
+  await demo.getByRole("button", { name: "Pause", exact: true }).click();
+  await play(page, 2500);
+  await expect(demo).toContainText("25:00");
+});
+
+test("a break picked as the timer demo comes into view waits for Start", async ({ page }) => {
+  const demo = await open(page, "/projects/zephyr", TIMER);
+  await demo.getByRole("radio", { name: "Break, 5 min" }).click();
+  await play(page, 2500);
+  await expect(demo).toContainText("05:00");
+});
+
+test("a device clock set by hand as the time demo comes into view waits for Sync", async ({ page }) => {
+  const demo = await open(page, "/projects/time", "Time correcting a wrong device clock with five round trips to its server");
+  await demo.getByRole("slider").press("ArrowRight");
+  await play(page, 3000);
+  await expect(demo.locator("[data-bar] p")).toHaveText(/^The device is /);
+});
