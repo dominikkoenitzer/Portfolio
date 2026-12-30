@@ -950,3 +950,25 @@ test.describe("contributions calendar", () => {
     await expect(day).toBeFocused();
   });
 });
+
+test.describe("print", () => {
+  test("a project page prints its whole story, not only the first screen", async ({ page }) => {
+    await page.goto([...PROJECT_TITLES.keys()][0]);
+    await expectRendered(page);
+    await settle(page);
+    // The story arrives in its own chunk; without it there is nothing below the fold to check.
+    await expect(page.locator('main section[id^="story-"]').first()).toBeAttached();
+    await page.emulateMedia({ media: "print" });
+    // Text under a scroll reveal that never ran stays invisible on paper.
+    const unseen = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("main h1, main h2, main h3, main p")].filter((el) => {
+          for (let e: Element | null = el; e; e = e.parentElement) {
+            if (getComputedStyle(e).opacity === "0") return true;
+          }
+          return false;
+        }).length,
+    );
+    expect(unseen).toBe(0);
+  });
+});

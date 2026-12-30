@@ -792,3 +792,14 @@ section h4 {
   user-select: text;
   -webkit-touch-callout: default;
 }
+
+/* Printing lays out no viewport, so a scroll reveal that never ran left the rest of the page blank on paper. */
+@media print {
+  /* The hidden states of REVEAL (lib/motion.ts) and of the title line (SectionHeading) only. */
+  [data-reveal],
+  [data-reveal] [style*="translateY(20px)"],
+  [data-reveal] [style*="translateY(110%)"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

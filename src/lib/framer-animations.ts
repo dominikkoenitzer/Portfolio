@@ -29,10 +29,12 @@ export const revealStagger = (
 export const revealOnScroll = (
   reduceMotion: boolean | null,
   variants: Variants = REVEAL,
-): MotionProps =>
+): MotionProps & { "data-reveal"?: "" } =>
   reduceMotion
     ? { initial: "show", variants }
     : {
+        // Marks what paper must show even if it was never scrolled to (see index.css).
+        "data-reveal": "",
         initial: "hidden",
         variants,
         viewport: VIEWPORT,
