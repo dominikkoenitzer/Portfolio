@@ -112,3 +112,63 @@ describe("github-contributions when GitHub does not answer", () => {
     expect(await answer).toEqual({ status: 200, body: { total: 7, weeks: [], recentCommits: [] } });
   });
 });
+
+const OWNER = "dominikkoenitzer";
+const calendarReply = {
+  data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: 3, weeks: [] } } } },
+};
+const commit = (message: string, login: string, day: number) => ({
+  message,
+  committedDate: `2026-03-0${day}T10:00:00Z`,
+  url: `https://example.com/commit/${day}`,
+  oid: `oid${day}`,
+  author: { user: { login } },
+});
+const repo = (name: string, visibility: { isPrivate?: boolean }, ...commits: ReturnType<typeof commit>[]) => ({
+  name,
+  ...visibility,
+  defaultBranchRef: { target: { history: { nodes: commits } } },
+});
+
+/** Answers the calendar query, and the commits query with `commits`, as GitHub would. */
+function gitHub(commits: () => Response) {
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) =>
+    String(init?.body).includes("contributionCalendar")
+      ? new Response(JSON.stringify(calendarReply), { status: 200 })
+      : commits()) as typeof fetch;
+}
+const repositories = (...nodes: ReturnType<typeof repo>[]) => () =>
+  new Response(JSON.stringify({ data: { user: { repositories: { nodes } } } }), { status: 200 });
+const shown = (reply: Reply) =>
+  (reply.body as { recentCommits: { message: string; repository: string }[] }).recentCommits.map(
+    (c) => `${c.repository}: ${c.message}`,
+  );
+
+describe("github-contributions recent commits", () => {
+  it("publishes no commit of a private repository, even when GitHub hands one over", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(
+      repositories(
+        repo("open-thing", { isPrivate: false }, commit("public work", OWNER, 1)),
+        repo("secret-thing", { isPrivate: true }, commit("private work", OWNER, 2)),
+      ),
+    );
+
+    const reply = await ask();
+
+    expect(reply.status).toBe(200);
+    expect(shown(reply)).toEqual(["open-thing: public work"]);
+  });
+
+  it("publishes no commit of a repository whose visibility is not given", async () => {
+    env.GITHUB_TOKEN = "stand-in";
+    gitHub(
+      repositories(
+        repo("open-thing", { isPrivate: false }, commit("public work", OWNER, 1)),
+        repo("unknown-thing", {}, commit("unmarked work", OWNER, 2)),
+      ),
+    );
+
+    expect(shown(await ask())).toEqual(["open-thing: public work"]);
+  });
+});
