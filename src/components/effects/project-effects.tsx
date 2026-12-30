@@ -205,7 +205,7 @@ export function Lightbox({
     .replace("{total}", String(total));
 
   const control =
-    "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground";
+    "pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground";
 
   const morph = !reduced && origin && originIndex === index ? origin : null;
   const sharedId =
@@ -286,8 +286,11 @@ export function Lightbox({
       role="dialog"
       transition={{ duration: DUR.fast, ease: EASE_OUT }}
     >
-      {/* The backdrop closes on click; the header and the image sit above it
-          and do not. It is not tabbable, so Escape and the close button stay
+      {/* The backdrop closes on click, but not on the second one of the
+          double-click that opened the viewer: until the picture is there, that
+          one lands here. The header and the picture's row fill the
+          screen above it, so they let a click through, and only their buttons
+          and the picture take one. It is not tabbable, so Escape and the close button stay
           the keyboard route out. `data-cursor-ignore` for the same reason as
           the CV preview's: a viewport-sized button would pull the custom
           cursor's magnet onto the whole page. */}
@@ -295,7 +298,9 @@ export function Lightbox({
         aria-hidden
         className="absolute inset-0 cursor-zoom-out"
         data-cursor-ignore
-        onClick={onClose}
+        onClick={(e) => {
+          if (e.detail < 2) onClose();
+        }}
         tabIndex={-1}
         type="button"
       />
@@ -308,7 +313,7 @@ export function Lightbox({
         ) : null}
       </p>
 
-      <div className="relative flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="pointer-events-none relative flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <p className="text-muted-foreground text-sm tabular-nums">{counter}</p>
         <button
           aria-label={labels.close}
@@ -323,7 +328,7 @@ export function Lightbox({
       {/* The arrows overlay the frame rather than sitting beside it: as flex
           siblings they competed with the image for width, and on a phone that
           pushed both of them off the screen. */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-4 sm:px-16 sm:pb-8">
+      <div className="pointer-events-none relative flex min-h-0 flex-1 items-center justify-center px-3 pb-4 sm:px-16 sm:pb-8">
         {total > 1 ? (
           <button
             aria-label={labels.previous}
@@ -339,7 +344,7 @@ export function Lightbox({
           alt={alt}
           lang={altLang}
           animate={{ opacity: 1 }}
-          className="max-h-full min-h-0 w-auto max-w-full border border-border/60 object-contain"
+          className="pointer-events-auto max-h-full min-h-0 w-auto max-w-full border border-border/60 object-contain"
           drag={reduced || total < 2 ? false : "x"}
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.16}
