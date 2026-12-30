@@ -81,12 +81,14 @@ export function NavbarMobileMenu({
         previous !== document.documentElement;
       if (usable) {
         previous.focus();
-        return;
+        if (document.activeElement === previous) return;
       }
-      const triggers = [
-        ...document.querySelectorAll<HTMLElement>("header [data-menu-trigger]"),
-      ];
-      triggers.find((el) => el.getBoundingClientRect().width > 0)?.focus();
+      // A window grown past 1024px hides the menu button, so the header's search button takes focus.
+      const shown = (selector: string) =>
+        [...document.querySelectorAll<HTMLElement>(selector)].find(
+          (el) => el.getBoundingClientRect().width > 0,
+        );
+      (shown("header [data-menu-trigger]") ?? shown("header [data-search-trigger]"))?.focus();
     };
   }, [open]);
 
