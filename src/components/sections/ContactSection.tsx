@@ -706,6 +706,7 @@ export function ContactSection() {
               onSubmit={submit}
               ref={formRef}
             >
+              {/* Read-only while sending, so what goes out is what the fields show. */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="grid gap-1.5 text-sm">
                   <span className="font-medium">{t.form.nameLabel}</span>
@@ -715,6 +716,7 @@ export function ContactSection() {
                     className={FIELD}
                     maxLength={120}
                     name="name"
+                    readOnly={status === "sending"}
                     required
                     type="text"
                   />
@@ -727,6 +729,7 @@ export function ContactSection() {
                     className={FIELD}
                     maxLength={254}
                     name="email"
+                    readOnly={status === "sending"}
                     required
                     type="email"
                   />
@@ -740,6 +743,7 @@ export function ContactSection() {
                   maxLength={5000}
                   name="message"
                   placeholder={t.form.messagePlaceholder}
+                  readOnly={status === "sending"}
                   required
                 />
               </label>
