@@ -474,6 +474,13 @@ describe("contact store messages", () => {
     expect(limits()).toMatchObject({ day: "2026-11-02", count: 1 });
   });
 
+  it("never writes a later filing over an earlier one of the same name", async () => {
+    blobStore.write("contact/messages/2026-11-01-1.json", JSON.stringify([{ subject: "filed first" }]));
+    blobStore.write(LIMITS, JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "filed later" }] }));
+    expect(await cap(() => WINTER_EARLY)("abc")).toBe("ok");
+    expect(blobStore.read("contact/messages/2026-11-01-1.json")).toEqual([{ subject: "filed first" }]);
+  });
+
   it("keeps the old day when it cannot be filed", async () => {
     const old = JSON.stringify({ day: "2026-11-01", count: 1, messages: [{ subject: "a" }] });
     blobStore.write(LIMITS, old);
