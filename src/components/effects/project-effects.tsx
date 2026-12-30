@@ -195,6 +195,15 @@ export function Lightbox({
     };
   }, []);
 
+  // A step leaves focus where it was, so a polite region says the new place; not on open, where the dialog's name says it.
+  const [openedAt] = useState(index);
+  const [stepped, setStepped] = useState(false);
+  const moved = stepped || index !== openedAt;
+  if (moved && !stepped) setStepped(true);
+  const counter = labels.counter
+    .replace("{index}", String(index + 1))
+    .replace("{total}", String(total));
+
   const control =
     "inline-flex h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/80 transition-colors duration-200 ease-out hover:text-foreground";
 
@@ -291,12 +300,16 @@ export function Lightbox({
         type="button"
       />
 
+      <p aria-atomic="true" aria-live="polite" className="sr-only">
+        {moved ? (
+          <>
+            {counter} <span lang={altLang}>{alt}</span>
+          </>
+        ) : null}
+      </p>
+
       <div className="relative flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <p className="text-muted-foreground text-sm tabular-nums">
-          {labels.counter
-            .replace("{index}", String(index + 1))
-            .replace("{total}", String(total))}
-        </p>
+        <p className="text-muted-foreground text-sm tabular-nums">{counter}</p>
         <button
           aria-label={labels.close}
           className={control}
