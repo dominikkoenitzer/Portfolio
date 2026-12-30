@@ -1,4 +1,4 @@
-import { animate, m as motion, type TargetAndTransition, useMotionValue } from "framer-motion";
+import { animate, m as motion, type TargetAndTransition, useIsPresent, useMotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -214,13 +214,17 @@ export function Lightbox({
   const morphClip = useMotionValue("inset(0% 0% 0% 0% round 16px)");
   // Once per open: arrowing back to the picture it was opened on does not grow it again.
   const grown = useRef(false);
+  const present = useIsPresent();
   useLayoutEffect(() => {
     const el = imageRef.current;
-    if (!morph || !el || grown.current) return;
+    if (!morph || !el || grown.current || !present) return;
     grown.current = true;
+    let measured = false;
+    const reveal = () => morphClip.set("inset(0% 0% 0% 0% round 16px)");
     const measure = () => {
       const box = el.getBoundingClientRect();
-      if (!box.width || !box.height) return;
+      if (!box.width || !box.height) return reveal();
+      measured = true;
       const [x0, y0, x1, y1] = morph.crop;
       const width = morph.rect.width / (x1 - x0);
       const height = morph.rect.height / (y1 - y0);
@@ -248,10 +252,18 @@ export function Lightbox({
       return;
     }
     // Until its file arrives the image is only its border, so its box says nothing yet.
+    // It stays clipped away meanwhile: a file drawn as it arrives would show at full size.
+    morphClip.set("inset(50% 50% 50% 50%)");
     el.addEventListener("load", measure, { once: true });
-    return () => el.removeEventListener("load", measure);
+    el.addEventListener("error", reveal, { once: true });
+    // Arrowing away or closing first drops the grow and gives the picture back.
+    return () => {
+      el.removeEventListener("load", measure);
+      el.removeEventListener("error", reveal);
+      if (!measured) reveal();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
+  }, [index, present]);
 
   return createPortal(
     <motion.div

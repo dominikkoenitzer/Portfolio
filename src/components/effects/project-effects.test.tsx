@@ -10,7 +10,9 @@ vi.mock("@/hooks/use-body-scroll-lock", () => ({ useBodyScrollLock: () => {} }))
 vi.mock("@/hooks/use-overlay-layer", () => ({ useOverlayLayer: () => () => true }));
 // The grow is read from the values it starts at; the springs themselves are not run.
 const animate = vi.hoisted(() => vi.fn(() => ({ stop: () => {} })));
-vi.mock("framer-motion", async (actual) => ({ ...(await actual<object>()), animate }));
+// Whether AnimatePresence still holds the viewer: false once it is closing.
+const presence = vi.hoisted(() => ({ present: true }));
+vi.mock("framer-motion", async (actual) => ({ ...(await actual<object>()), animate, useIsPresent: () => presence.present }));
 
 const { Lightbox } = await import("./project-effects");
 
@@ -153,6 +155,10 @@ function fakeImage(box: { left: number; top: number; width: number; height: numb
       element.naturalWidth = 1600;
       for (const listener of listeners.load ?? []) listener();
     },
+    // The file fails: no size, and `error` fires.
+    fail() {
+      for (const listener of listeners.error ?? []) listener();
+    },
   };
   return element;
 }
@@ -218,5 +224,60 @@ describe("Lightbox grow out of a crop", () => {
     expect(animate.mock.calls.length).toBe(grows);
     expect(back.image.props.initial).toEqual({ opacity: 0 });
     expect(back.image.props.exit).toMatchObject({ scale: 0.75, x: 250 - 640 });
+  });
+
+  it("keeps a picture whose file is on the way out of sight until it can grow", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    const first = render(viewer(0));
+    const image = fakeImage({ left: 639, top: 349, width: 2, height: 2 }, 0);
+    first.commit(image);
+    const style = first.image.props.style as Record<string, { get: () => unknown }>;
+    // A file drawn as it arrives already has its full size before `load`.
+    expect(style.clipPath.get()).toBe("inset(50% 50% 50% 50%)");
+    image.load(SHOWN);
+    expect(style.scale.get()).toBe(0.75);
+  });
+
+  it("drops a pending grow when the viewer closes before the file arrives", () => {
+    stubViewerDocument();
+    animate.mockClear();
+    const render = mountLightbox();
+    const image = fakeImage({ left: 639, top: 349, width: 2, height: 2 }, 0);
+    const first = render(viewer(0));
+    first.commit(image);
+    presence.present = false;
+    try {
+      render(viewer(0)).commit(image);
+      image.load(SHOWN);
+    } finally {
+      presence.present = true;
+    }
+    expect(animate).not.toHaveBeenCalled();
+    expect((first.image.props.style as Record<string, { get: () => unknown }>).scale.get()).toBe(1);
+  });
+
+  it("drops a pending grow when arrowing away, and shows the picture again on the way back", () => {
+    stubViewerDocument();
+    animate.mockClear();
+    const render = mountLightbox();
+    const image = fakeImage({ left: 639, top: 349, width: 2, height: 2 }, 0);
+    const first = render(viewer(0));
+    first.commit(image);
+    render(viewer(1)).commit(fakeImage(SHOWN, 1600));
+    image.load(SHOWN);
+    render(viewer(0)).commit(fakeImage(SHOWN, 1600));
+    expect(animate).not.toHaveBeenCalled();
+    expect((first.image.props.style as Record<string, { get: () => unknown }>).clipPath.get()).toBe("inset(0% 0% 0% 0% round 16px)");
+  });
+
+  it("shows a picture whose file fails instead of keeping it clipped away", () => {
+    stubViewerDocument();
+    const render = mountLightbox();
+    const image = fakeImage({ left: 639, top: 349, width: 2, height: 2 }, 0);
+    const first = render(viewer(0));
+    first.commit(image);
+    image.fail();
+    expect((first.image.props.style as Record<string, { get: () => unknown }>).clipPath.get()).toBe("inset(0% 0% 0% 0% round 16px)");
   });
 });
