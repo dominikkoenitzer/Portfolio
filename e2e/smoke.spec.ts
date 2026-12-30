@@ -972,3 +972,19 @@ test.describe("print", () => {
     expect(unseen).toBe(0);
   });
 });
+
+test.describe("print in the dark theme", () => {
+  test("a project page prints dark text, not the night colours", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto([...PROJECT_TITLES.keys()][0]);
+    await expectRendered(page);
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await page.emulateMedia({ media: "print" });
+    const [r, g, b] = (
+      await page.locator("main h1").first().evaluate((el) => getComputedStyle(el).color)
+    )
+      .match(/\d+/g)!
+      .map(Number);
+    expect((r + g + b) / 3).toBeLessThan(128);
+  });
+});
