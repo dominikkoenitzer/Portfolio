@@ -460,6 +460,39 @@ test.describe("keyboard", () => {
       .toBe(true);
   });
 
+  test("a key typed after the list was scrolled keeps the highlighted first row in view", async ({ page }) => {
+    await page.goto("/");
+    await expectRendered(page);
+    await settle(page);
+    await page.locator("header [data-search-trigger]:visible").first().click();
+    const field = page.getByRole("combobox");
+    await expect(field).toBeFocused();
+    const dialog = page.getByRole("dialog", { name: "Site search" });
+    const options = dialog.getByRole("option");
+    const scroller = dialog.locator("[data-lenis-prevent]");
+    await page.keyboard.type("e");
+    await expect(options.first()).toBeVisible();
+    // Up from the first row wraps to the last, which scrolls the list to its end.
+    await page.keyboard.press("ArrowUp");
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollTop), { message: "the list scrolled to its last row" })
+      .toBeGreaterThan(0);
+    // A space leaves the results as they are and puts the highlight back on the first row.
+    await page.keyboard.type(" ");
+    const first = options.first();
+    await expect(field).toHaveAttribute("aria-activedescendant", (await first.getAttribute("id")) ?? "");
+    await expect
+      .poll(
+        async () => {
+          const row = await first.boundingBox();
+          const view = await scroller.boundingBox();
+          return !!row && !!view && row.y >= view.y - 1 && row.y + row.height <= view.y + view.height + 1;
+        },
+        { message: "the highlighted row is inside the list", timeout: 3000 },
+      )
+      .toBe(true);
+  });
+
   test("the search answers when opened before it has been armed", async ({ page }) => {
     // A saved-data connection never arms the palette, so only the open itself can load it.
     await page.addInitScript(() =>

@@ -445,6 +445,10 @@ export default function SearchDialog({
                   onChange={(event) => {
                     setQuery(event.target.value);
                     setActive(0);
+                    // The highlight goes back to the first row, so the list goes back to its top.
+                    const lenis = lenisRef.current;
+                    if (lenis) lenis.scrollTo(0, { immediate: true });
+                    else if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
                   }}
                   placeholder={copy.placeholder}
                   ref={inputRef}
