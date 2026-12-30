@@ -96,7 +96,7 @@ export function DonateSection() {
                 <motion.a
                   aria-label={`${t.currency} ${tier.amount}: ${data.label}`}
                   className={cn(TILE, "border-border/60 hover:border-primary/30")}
-                  href={`${PAYPAL}/${tier.amount}`}
+                  href={`${PAYPAL}/${tier.amount}${t.currency}`}
                   key={tier.amount}
                   rel="noopener noreferrer"
                   target="_blank"
