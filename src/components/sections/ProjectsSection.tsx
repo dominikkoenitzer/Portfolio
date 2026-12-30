@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Download,
@@ -30,6 +30,7 @@ import { REVEAL, SPRING_FLUID, stagger } from "@/lib/motion";
 import { techChipText } from "@/lib/tech-chip";
 import { translations } from "@/lib/translations";
 import { fillTemplate } from "@/lib/fill-template";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { normalizeText } from "@/lib/search";
 import { SectionHeading } from "../layout/SectionHeading";
 import { PrivateSource } from "./PrivateSource";
@@ -96,6 +97,7 @@ function SegmentedControl<Key extends string>({
   // motion gets the highlight in place, without the slide.
   const pillId = useId();
   const reduceMotion = useReducedMotion();
+  const layoutReady = useMotionLayoutReady();
 
   // A radiogroup is a single tab stop: Tab lands on the checked option and the
   // arrow keys move between (and select) the rest, which is what a native radio
@@ -152,6 +154,7 @@ function SegmentedControl<Key extends string>({
               <motion.span
                 aria-hidden
                 className="absolute inset-0 rounded-full bg-card shadow-sm"
+                key={String(layoutReady)}
                 layoutId={reduceMotion ? undefined : pillId}
                 transition={SPRING_FLUID}
               />

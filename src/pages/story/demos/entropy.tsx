@@ -1,4 +1,4 @@
-import { animate, motion, useMotionValue, useMotionValueEvent } from "framer-motion";
+import { animate, m as motion, useMotionValue, useMotionValueEvent } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { keepFocus } from "../keep-focus";
 import { Action, BarText, Demo, Frame, Pills } from "../kit";

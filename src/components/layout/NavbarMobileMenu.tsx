@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { AnimatePresence, m as motion, useDragControls } from "framer-motion";
 import { ChevronRight, X } from "lucide-react";
 import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";

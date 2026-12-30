@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, useId, useState } from "react";
 import { Lightbox, type LightboxOrigin } from "@/components/effects/project-effects";
 import { useLanguage } from "@/lib/language-context";
@@ -6,6 +6,7 @@ import { translations } from "@/lib/translations";
 import { useMotionSafe } from "./motion";
 import { RING } from "./style";
 import type { Code, Point, Still } from "./types";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 
 /** The shared controls of the project pages' live demos: one demo box, pills and actions. */
 
@@ -79,6 +80,7 @@ export function Pills<T extends string>({
 }) {
   const id = useId();
   const { spring } = useMotionSafe();
+  const layoutReady = useMotionLayoutReady();
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
     const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
     const back = event.key === "ArrowLeft" || event.key === "ArrowUp";
@@ -116,6 +118,7 @@ export function Pills<T extends string>({
               <motion.span
                 aria-hidden
                 className={`absolute inset-0 rounded-full ${dark ? "bg-white/12" : "bg-foreground/[0.07] dark:bg-foreground/[0.1]"}`}
+                key={String(layoutReady)}
                 layoutId={`pill-${id}`}
                 transition={spring}
               />

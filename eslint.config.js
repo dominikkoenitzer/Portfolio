@@ -52,6 +52,19 @@ export default tseslint.config(
       "react-hooks/refs": "error",
       "react-hooks/set-state-in-effect": "error",
       "react-hooks/immutability": "error",
+      // `motion` carries every feature into the entry; `m` takes them from App's LazyMotion.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "framer-motion",
+              importNames: ["motion"],
+              message: 'Import `m as motion`: the entry carries only the small feature set (see App.tsx).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

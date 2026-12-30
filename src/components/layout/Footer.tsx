@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 import { Bot, FileText, Mail } from "lucide-react";
 import { Github } from "@/components/ui/github-icon";
 import { Link } from "react-router-dom";

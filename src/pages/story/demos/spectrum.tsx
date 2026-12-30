@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { BarText, Demo, Frame, Pills } from "../kit";
 import { useMotionSafe } from "../motion";

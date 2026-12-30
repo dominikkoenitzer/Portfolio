@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";

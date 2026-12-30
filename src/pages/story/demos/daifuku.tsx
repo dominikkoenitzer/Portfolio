@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { useMotionLayoutReady } from "@/lib/motion-ready";
 import { Action, BarText, Demo, Frame, Pills } from "../kit";
 import { useMotionSafe, useSeenOnce, wait } from "../motion";
 import { RING } from "../style";
@@ -186,11 +187,13 @@ function Terminal({ index, state, focused, flash = 0 }: { index: number; state: 
 /** A monitor of the given orientation, as large as the space allows. */
 function Monitor({ portrait, children, grey = false }: { portrait: boolean; children: ReactNode; grey?: boolean }) {
   const { spring } = useMotionSafe();
+  const layoutReady = useMotionLayoutReady();
   const ratio = portrait ? `${SCREEN.h} / ${SCREEN.w}` : `${SCREEN.w} / ${SCREEN.h}`;
   return (
     <div aria-hidden className="absolute inset-0 flex items-center justify-center [container-type:size]">
       <motion.div
         className="relative rounded-lg ring-1 ring-black/40 transition-[filter] duration-300 ease-bloom dark:ring-white/25"
+        key={String(layoutReady)}
         layout
         style={{
           background: TERM.desk,
