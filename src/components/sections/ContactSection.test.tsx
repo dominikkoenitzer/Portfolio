@@ -128,3 +128,47 @@ describe("ContactSection while the message is on its way", () => {
     });
   });
 });
+
+describe("ContactSection field complaints", () => {
+  it("speaks the new language after a switch", () => {
+    const fake = fakePage({ name: "Test Person", email: "a@b", message: "Hello there." });
+    const english = render(fake.form);
+    void (formOf(english).props.onSubmit as (event: unknown) => Promise<void>)({
+      currentTarget: fake.form,
+      preventDefault: () => {},
+    });
+    const email = fake.fields.get("email") as Field;
+    expect(email.validationMessage).toBe("en emailInvalid");
+
+    page.language = "de";
+    render(fake.form, "idle", ["email"]);
+    expect(email.validationMessage).toBe("de emailInvalid");
+  });
+
+  it("follows every switch for each field still refused, and leaves one no longer refused clear", () => {
+    const fake = fakePage({ name: "", email: "a@b", message: "" });
+    const english = render(fake.form);
+    void (formOf(english).props.onSubmit as (event: unknown) => Promise<void>)({
+      currentTarget: fake.form,
+      preventDefault: () => {},
+    });
+    const [name, email, message] = ["name", "email", "message"].map((key) => fake.fields.get(key) as Field);
+
+    page.language = "de";
+    const german = render(fake.form, "idle", ["name", "email", "message"]);
+    expect([name, email, message].map((field) => field.validationMessage)).toEqual([
+      "de fieldEmpty",
+      "de emailInvalid",
+      "de fieldEmpty",
+    ]);
+
+    type(german, name, "Test Person");
+    page.language = "en";
+    render(fake.form, "idle", ["email", "message"]);
+    expect([name, email, message].map((field) => field.validationMessage)).toEqual([
+      "",
+      "en emailInvalid",
+      "en fieldEmpty",
+    ]);
+  });
+});
