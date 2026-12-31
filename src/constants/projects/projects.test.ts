@@ -384,8 +384,8 @@ describe("facts about the apps", () => {
   });
 
   it("counts Oxidize's commands and tests", () => {
-    for (const stats of values("oxidize")) expect(stats).toEqual(expect.arrayContaining(["10", "1230"]));
-    expect(llmsFull).toContain("10 commands, 1230 tests");
+    for (const stats of values("oxidize")) expect(stats).toEqual(expect.arrayContaining(["10", "1282"]));
+    expect(llmsFull).toContain("10 commands, 1282 tests");
   });
 
   it("gives Flow's size and test count", () => {
@@ -441,8 +441,8 @@ describe("facts about the apps", () => {
       expect(text, code).toContain("onlyCopy");
       expect(text, code).not.toContain("201");
     }
-    for (const stats of values("jester")) expect(stats).toContain("442");
-    expect(llmsFull).toContain("442 tests");
+    for (const stats of values("jester")) expect(stats).toContain("1012");
+    expect(llmsFull).toContain("1012 tests");
   });
 
   it("counts nine Spectrum tools", () => {

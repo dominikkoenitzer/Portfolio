@@ -24,11 +24,12 @@ export const story: Story = {
         "Most of the work went into the scanner, and most of that was taking matches away. I listed every High match for every program on a machine, read the whole list, and turned each wrong one into a rule.",
         {
           points: [
-            { term: "Exact name", text: "A key or folder named exactly like the program is High. Only High goes unless you ask." },
-            { term: "Part of the name", text: "Medium. A folder no installed program claims is Low." },
+            { term: "Two proofs", text: "The program's name and a second proof, such as lying in its install folder, make High. Only High goes unless you ask." },
+            { term: "Name alone", text: "Medium. A match on part of the name is Low." },
             { term: "One word", text: "Counts as a program's name only if the name is that one word, four letters or more." },
             { term: "Shared folder", text: "A folder with another program installed inside it is left alone." },
-            { term: "Vendor folder", text: "Searched for the program's own folders, never removed whole." },
+            { term: "Vendor folder", text: "Searched for the program's own folders, and listed whole only when nothing else of that vendor is installed." },
+            { term: "Your own files", text: "A program folder that may hold some is kept unless you ask, and the file is named." },
           ],
         },
       ],
@@ -46,27 +47,24 @@ export const story: Story = {
       id: "waiting",
       heading: "An exit code is only a hint",
       blocks: [
-        "Plenty of uninstallers copy themselves to the temp folder, start the copy and exit at once with a zero. So Oxidize waits for evidence: while the program's uninstall entry exists and its own uninstaller still runs, it keeps waiting. The first version matched processes by name and could wait for a launcher that never ends.",
+        "Plenty of uninstallers copy themselves to the temp folder, start the copy and exit at once with a zero. So Oxidize waits for evidence: it keeps waiting while anything of the uninstaller still runs, and only then looks whether the program's uninstall entry is gone. The first version matched processes by name and could wait for a launcher that never ends.",
         {
           code: {
-            file: "src/uninstall.rs",
-            text: `while start.elapsed() < max {
-    // A running process is only ours if it runs from the program's own
-    // folder or is the uninstaller's copy of itself in %TEMP%.
-    let alive = system::running_exes().into_iter().any(|exe| {
-        install_dir
-            .as_deref()
-            .map(|d| system::path_under(&exe, d))
-            .unwrap_or(false)
-            || is_temp_uninstaller(&exe)
-    });
-    if !alive {
-        break;
+            file: "src/uninstall/wait.rs",
+            text: `let start = Instant::now();
+// A list that cannot be read tells nothing, so the wait goes on.
+while alive() != Some(false) {
+    if start.elapsed() >= max {
+        return Done::Running;
     }
-    std::thread::sleep(Duration::from_millis(500));
+    std::thread::sleep(pause);
 }
-!still_installed(program)`,
-            caption: "Done means the uninstall entry is gone, not that the first process exited.",
+if registered() {
+    Done::Registered
+} else {
+    Done::Gone
+}`,
+            caption: "Gone means that nothing of the uninstaller runs and its entry has left the registry.",
           },
         },
       ],

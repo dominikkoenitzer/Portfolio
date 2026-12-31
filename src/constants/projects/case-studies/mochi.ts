@@ -65,7 +65,7 @@ const en: CaseStudy = {
   ],
   stats: [
     { value: "8", label: "crates" },
-    { value: "1196", label: "tests", liveTests: "mochi" },
+    { value: "1926", label: "tests", liveTests: "mochi" },
     { value: "7", label: "layouts" },
     { value: "1", label: "key to stop" },
   ],
@@ -120,7 +120,7 @@ const de: CaseStudy = {
   ],
   stats: [
     { value: "8", label: "Crates" },
-    { value: "1196", label: "Tests", liveTests: "mochi" },
+    { value: "1926", label: "Tests", liveTests: "mochi" },
     { value: "7", label: "Layouts" },
     { value: "1", label: "Taste zum Anhalten" },
   ],
@@ -174,7 +174,7 @@ const fr: CaseStudy = {
   ],
   stats: [
     { value: "8", label: "crates" },
-    { value: "1196", label: "tests", liveTests: "mochi" },
+    { value: "1926", label: "tests", liveTests: "mochi" },
     { value: "7", label: "dispositions" },
     { value: "1", label: "touche pour arrêter" },
   ],
@@ -228,7 +228,7 @@ const zh: CaseStudy = {
   ],
   stats: [
     { value: "8", label: "个 crate" },
-    { value: "1196", label: "个测试", liveTests: "mochi" },
+    { value: "1926", label: "个测试", liveTests: "mochi" },
     { value: "7", label: "种布局" },
     { value: "1", label: "个键即可停止" },
   ],
