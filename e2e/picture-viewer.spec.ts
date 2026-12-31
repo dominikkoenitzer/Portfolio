@@ -14,7 +14,12 @@ async function open(page: Page) {
   await expect
     .poll(async () => {
       const box = JSON.stringify(await picture.boundingBox());
-      const still = box === last;
+      // Full size and in its place, not only between two frames of its way there.
+      const there = await picture.evaluate((el: HTMLImageElement) => {
+        const move = new DOMMatrix(getComputedStyle(el).transform);
+        return el.naturalWidth > 0 && move.isIdentity;
+      });
+      const still = there && box === last;
       last = box;
       return still;
     }, { intervals: [150] })
