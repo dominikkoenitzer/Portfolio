@@ -65,7 +65,7 @@ test("a search whose file is gone while the server answers offers a reload", asy
   await page.goto(`${origin}/about`);
   await searchButton(page).click();
   await expect(page.getByText("Search could not load. Reloading the page usually fixes it.").first()).toBeVisible();
-  await page.unrouteAll();
+  // The file stays gone: once it answers, the pointer resting on the search button fetches it and the notice goes before the click.
   const loaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Reload page" }).click();
   await loaded;
