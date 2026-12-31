@@ -9,7 +9,7 @@
   <!-- Homepage -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -21,7 +21,7 @@
   <!-- About -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/about</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -29,7 +29,7 @@
   <!-- Experience -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/experience</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -37,7 +37,7 @@
   <!-- Skills -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/skills</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -45,7 +45,7 @@
   <!-- Services -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/services</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -53,7 +53,7 @@
   <!-- Projects -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -61,7 +61,7 @@
   <!-- Project: Zephyr -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/zephyr</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -73,7 +73,7 @@
   <!-- Project: Portfolio -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/portfolio</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -85,7 +85,7 @@
   <!-- Project: Entropy -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/entropy</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -97,7 +97,7 @@
   <!-- Project: Spectrum -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/spectrum</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -109,7 +109,7 @@
   <!-- Project: Remnants -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/remnants</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -121,7 +121,7 @@
   <!-- Project: Time -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/time</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -133,7 +133,7 @@
   <!-- Project: Jester -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/jester</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -145,7 +145,7 @@
   <!-- Project: Flow -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/flow</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -157,7 +157,7 @@
   <!-- Project: Shrine -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/punds</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -169,7 +169,7 @@
   <!-- Project: Senbon -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/senbon</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -181,7 +181,7 @@
   <!-- Project: Oxidize -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/oxidize</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -193,7 +193,7 @@
   <!-- Project: Inkling -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/inkling</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -205,7 +205,7 @@
   <!-- Project: Mochi -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/mochi</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -217,7 +217,7 @@
   <!-- Project: Daifuku -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/daifuku</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -229,7 +229,7 @@
   <!-- Project: Psyche -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/psyche</loc>
-    <lastmod>2026-10-07</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -241,7 +241,7 @@
   <!-- Contact -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/contact</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -249,7 +249,7 @@
   <!-- Donate -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/donate</loc>
-    <lastmod>2026-09-27</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -257,7 +257,7 @@
   <!-- Privacy -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/privacy</loc>
-    <lastmod>2026-11-01</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

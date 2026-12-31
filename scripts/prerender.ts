@@ -8,8 +8,9 @@
  * /projects/oxidize previewed as the homepage.
  *
  * This writes dist/<route>/index.html for each route with that route's own
- * metadata patched into the head. The body is left exactly as Vite emitted it,
- * so React still mounts normally: there is no hydration mismatch to reason
+ * metadata patched into the head. The root element is left exactly as Vite emitted
+ * it, with the page's words and links in a <noscript> beside it, so React
+ * still mounts normally: there is no hydration mismatch to reason
  * about, and no SSR-safety requirement on any component.
  *
  * Run: bun scripts/prerender.ts   (wired into `bun run build`)
@@ -17,6 +18,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { SITE_CONFIG } from "../src/constants";
 import {
@@ -44,6 +46,7 @@ import {
   getDefaultCitations,
 } from "../src/lib/seo-utils";
 import { translations } from "../src/lib/translations";
+import type { Story } from "../src/pages/story/types";
 import {
   esc,
   NOT_FOUND_DESCRIPTION,
@@ -53,6 +56,7 @@ import {
   UNLISTED_ROUTES,
   unlistedHead,
 } from "./head-meta";
+import { pageText, siteLinks } from "./page-text";
 
 const DIST = join(process.cwd(), "dist");
 const seo = translations.en.seo;
@@ -93,8 +97,8 @@ const citations = getDefaultCitations();
  * Everything a page passes to `<SEO>` is emitted by Helmet, i.e. only after
  * React has run. Google renders JS and sees it; the crawlers that do not
  * (Bingbot's non-render pass, LinkedIn, Slack, and every AI crawler) see the
- * head of this file and nothing else, because the body they receive is an empty
- * `<div id="root">`. So the highest-value graphs are emitted here too.
+ * head of this file and nothing else, because the root they receive is
+ * empty. So the highest-value graphs are emitted here too.
  *
  * Both copies come from the same helpers the pages call, so the static tag and
  * the Helmet-appended one are the same object rather than two disagreeing ones.
@@ -233,45 +237,45 @@ const escJsonLd = (data: object): string =>
   JSON.stringify(data).replace(/<\//g, "<\\/");
 
 /**
- * The no-JavaScript fallback.
- *
- * React renders into an empty `<div id="root">`, so with scripting off every
- * URL on this site is a blank cream page: no title on screen, no way out, no
- * hint that anything is wrong. This is the standard `<noscript>` answer to
- * that, and it repeats only what the head of the same document already says
- * (this route's title and description), plus links to the handful of things
- * here that genuinely work without scripting. /projects and /contact are
- * deliberately *not* linked: they are blank without JS too, so sending someone
- * there would be a dead end.
- *
- * Side effect worth having: the crawlers that do not run JS (GPTBot,
- * ClaudeBot, PerplexityBot, CCBot) currently read every route as an empty
- * body. This gives them the same two sentences a human with JS off gets.
+ * The no-JavaScript fallback: the page's own words and a link to every other
+ * page, inside <noscript> beside the empty root React renders into. It is what
+ * a reader without scripting sees, and all the text and links a crawler gets
+ * before it renders the page, or ever if it runs no scripts.
  */
-const noscriptBlock = (title: string, description: string): string =>
+const noscriptBlock = (body: string): string =>
   `    <noscript>
       <div class="no-js">
-        <p><strong>${esc(title)}</strong></p>
-        <p>${esc(description)}</p>
-        <p>The rest of this page is rendered with JavaScript, which is switched off in your browser. These do not need it:</p>
-        <ul>
-          <li><a href="/cv/curriculum-vitae.html">My CV, in English</a></li>
-          <li><a href="/cv/lebenslauf.html">Mein Lebenslauf, auf Deutsch</a></li>
-          <li><a href="/sitemap.xml">Every page on this site</a></li>
-        </ul>
+${body}
       </div>
     </noscript>`;
 
 /** Insert the fallback straight after the mount point React owns. */
-const withNoscript = (
-  html: string,
-  title: string,
-  description: string,
-): string =>
+const withNoscript = (html: string, body: string): string =>
+  // A function, so that a "$" in the text is not read as a pattern.
   html.replace(
     /<div id="root"><\/div>/i,
-    `<div id="root"></div>\n${noscriptBlock(title, description)}`,
+    () => `<div id="root"></div>\n${noscriptBlock(body)}`,
   );
+
+const NEEDS_SCRIPT =
+  "<p>Pictures, live demos and the contact form need JavaScript, which is switched off in your browser.</p>";
+
+/** For a document that stands for no listed page: its title, one sentence and the way out. */
+const shortText = (title: string, description: string): string =>
+  [
+    `<p><strong>${esc(title)}</strong></p>`,
+    `<p>${esc(description)}</p>`,
+    siteLinks("", projects),
+  ].join("\n");
+
+const projects = getProjects("en");
+
+const storyOf = async (route: string): Promise<Story | undefined> => {
+  const slug = /^\/projects\/(.+)$/.exec(route)?.[1];
+  const file = join(process.cwd(), "src", "pages", "story", "stories", `${slug}.ts`);
+  if (!slug || !existsSync(file)) return undefined;
+  return ((await import(pathToFileURL(file).href)) as { story: Story }).story;
+};
 
 const shell = await readFile(join(DIST, "index.html"), "utf8");
 
@@ -371,7 +375,14 @@ for (const page of pages) {
     );
   }
 
-  html = withNoscript(html, fullTitle, page.description);
+  html = withNoscript(
+    html,
+    [
+      pageText(page.route, projects, await storyOf(page.route)),
+      NEEDS_SCRIPT,
+      siteLinks(page.route, projects),
+    ].join("\n"),
+  );
 
   if (!html.includes("<noscript>")) {
     console.error(
@@ -402,8 +413,7 @@ for (const page of pages) {
  */
 const notFound = withNoscript(
   notFoundHead(shell, SITE_CONFIG.name),
-  notFoundTitle(SITE_CONFIG.name),
-  NOT_FOUND_DESCRIPTION,
+  shortText(notFoundTitle(SITE_CONFIG.name), NOT_FOUND_DESCRIPTION),
 );
 await writeFile(join(DIST, "404.html"), notFound);
 
@@ -415,7 +425,7 @@ for (const [route, page] of Object.entries(UNLISTED_ROUTES)) {
   await mkdir(dirname(out), { recursive: true });
   await writeFile(
     out,
-    withNoscript(unlistedHead(shell, title, page.description), title, page.description),
+    withNoscript(unlistedHead(shell, title, page.description), shortText(title, page.description)),
   );
   written++;
 }
