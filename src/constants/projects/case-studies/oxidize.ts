@@ -55,8 +55,8 @@ export const oxidize: Record<Language, CaseStudy> = {
       {
         heading: "Grading what it finds before touching any of it",
         body: [
-          "Every leftover gets a confidence. An exact name match is high, a partial one medium, and a folder no installed program claims is low. --remove takes the high ones only; --medium and --all have to be asked for.",
-          "A vendor folder or key can hold other products from the same publisher, so the scanner descends into it and never flags it as a whole. It only goes once the removal has left it empty. Windows' own folders, drive roots and the user profile roots are refused outright.",
+          "Every leftover gets a confidence. High needs the program's name and a second proof, such as lying in its install folder. A name alone is medium, and a match on part of the name is low. --remove takes the high ones only; --medium and --all have to be asked for.",
+          "A vendor folder or key can hold other products from the same publisher, so the scanner descends into it. The whole folder is only listed when nothing else of that publisher is installed, and it is never taken by default while it holds something Oxidize cannot place. The same goes for a program's own folder with files in it that may be yours: it is kept unless you ask, and the file is named. Windows' own folders, drive roots and the user profile roots are refused outright.",
           "That guard compares paths the way Windows will read them at delete time. C:/Windows, C:\\PROGRA~1 and C:\\Windows. all name protected folders, so the path is resolved to its real name and stripped of the forward slashes, the extended-length prefix and the trailing dots and spaces Windows ignores before it is compared.",
         ],
       },
@@ -64,7 +64,7 @@ export const oxidize: Record<Language, CaseStudy> = {
         heading: "Leftovers of programs that are already gone",
         body: [
           "Most junk is found after the fact, so oxidize scan works on a program Windows no longer lists, by name alone. It takes the publisher, which tells vendor folders apart, from an earlier removal's backup or from the names Windows cached for the program's files, and needs --publisher only when neither knows it. oxidize orphans looks for PATH entries, autostart values, services and scheduled tasks whose executable no longer exists, plus folders no installed program claims. Those folders are a list to look at, since portable tools show up there too.",
-          "oxidize trace goes the other way: given a running process or a stray exe, it finds the installed program it belongs to, matching on the install folder first. Store apps are not covered.",
+          "oxidize trace goes the other way: given a running process or a stray exe, it finds the installed program it belongs to, matching on the install folder first. A path inside a Store app names that app.",
         ],
       },
     ],
@@ -76,7 +76,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "front-ends, one engine" },
       { value: "3", label: "registry views scanned" },
       { value: "10", label: "commands" },
-      { value: "1230", label: "tests" },
+      { value: "1282", label: "tests" },
     ],
   },
   de: {
@@ -109,8 +109,8 @@ export const oxidize: Record<Language, CaseStudy> = {
       {
         heading: "Erst einstufen, dann anfassen",
         body: [
-          "Jeder Rest bekommt eine Sicherheit. Ein exakter Namenstreffer ist hoch, ein teilweiser mittel, und ein Ordner, den kein installiertes Programm beansprucht, tief. --remove nimmt nur die hohen; --medium und --all muss man ausdrücklich verlangen.",
-          "Ein Hersteller-Ordner oder -Schlüssel kann weitere Produkte desselben Herstellers enthalten, also steigt der Scanner hinein und markiert ihn nie als Ganzes. Er verschwindet erst, wenn die Entfernung ihn leer zurückgelassen hat. Die Ordner von Windows selbst, Laufwerkswurzeln und die Wurzeln des Benutzerprofils werden rundweg verweigert.",
+          "Jeder Rest bekommt eine Sicherheit. Hoch verlangt den Namen des Programms und einen zweiten Beleg, etwa dass der Fund in dessen Installationsordner liegt. Der Name allein ist mittel, und ein Treffer auf nur einen Teil des Namens tief. --remove nimmt nur die hohen; --medium und --all muss man ausdrücklich verlangen.",
+          "Ein Hersteller-Ordner oder -Schlüssel kann weitere Produkte desselben Herstellers enthalten, also steigt der Scanner hinein. Der ganze Ordner steht nur auf der Liste, wenn sonst nichts von diesem Hersteller installiert ist, und er geht nie von selbst mit, solange etwas darin liegt, das Oxidize nicht zuordnen kann. Dasselbe gilt für den Ordner eines Programms mit Dateien, die dir gehören könnten: Er bleibt, ausser du verlangst es, und die Datei wird genannt. Die Ordner von Windows selbst, Laufwerkswurzeln und die Wurzeln des Benutzerprofils werden rundweg verweigert.",
           "Dieser Schutz vergleicht Pfade so, wie Windows sie beim Löschen liest. C:/Windows, C:\\PROGRA~1 und C:\\Windows. benennen alle geschützte Ordner, also wird der Pfad auf seinen echten Namen aufgelöst und von Schrägstrichen, dem Extended-Length-Präfix und den Punkten und Leerzeichen am Ende befreit, die Windows ignoriert, bevor er verglichen wird.",
         ],
       },
@@ -118,7 +118,7 @@ export const oxidize: Record<Language, CaseStudy> = {
         heading: "Reste von Programmen, die schon weg sind",
         body: [
           "Der meiste Müll fällt erst später auf, deshalb funktioniert oxidize scan auch bei einem Programm, das Windows nicht mehr auflistet, allein über den Namen. Den Hersteller, an dem es Hersteller-Ordner erkennt, nimmt es aus dem Backup einer früheren Entfernung oder aus den Namen, die Windows für die Dateien des Programms zwischengespeichert hat; --publisher braucht es nur, wenn keine der beiden Quellen ihn kennt. oxidize orphans sucht PATH-Einträge, Autostart-Werte, Dienste und geplante Aufgaben, deren Programmdatei nicht mehr existiert, dazu Ordner, die kein installiertes Programm beansprucht. Diese Ordner sind eine Liste zum Anschauen, denn portable Werkzeuge tauchen dort auch auf.",
-          "oxidize trace geht den umgekehrten Weg: Zu einem laufenden Prozess oder einer herumliegenden exe findet es das installierte Programm, zu dem sie gehört, zuerst über den Installationsordner. Store-Apps deckt Oxidize nicht ab.",
+          "oxidize trace geht den umgekehrten Weg: Zu einem laufenden Prozess oder einer herumliegenden exe findet es das installierte Programm, zu dem sie gehört, zuerst über den Installationsordner. Liegt der Pfad in einer Store-App, nennt es diese App.",
         ],
       },
     ],
@@ -130,7 +130,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "Front-Ends, eine Engine" },
       { value: "3", label: "Registry-Ansichten" },
       { value: "10", label: "Befehle" },
-      { value: "1230", label: "Tests" },
+      { value: "1282", label: "Tests" },
     ],
   },
   fr: {
@@ -163,8 +163,8 @@ export const oxidize: Record<Language, CaseStudy> = {
       {
         heading: "Classer ce qu'il trouve avant d'y toucher",
         body: [
-          "Chaque reste reçoit une confiance. Une correspondance exacte du nom est haute, une correspondance partielle moyenne, et un dossier qu'aucun programme installé ne réclame est bas. --remove ne prend que les hauts ; --medium et --all doivent être demandés.",
-          "Un dossier ou une clé d'éditeur peut contenir d'autres produits du même éditeur, alors le scanner y descend et ne le signale jamais en bloc. Il ne part qu'une fois que la suppression l'a laissé vide. Les dossiers de Windows lui-même, les racines de lecteur et les racines du profil utilisateur sont refusés d'office.",
+          "Chaque reste reçoit une confiance. Haute demande le nom du programme et une seconde preuve, par exemple se trouver dans son dossier d'installation. Le nom seul donne moyenne, et une correspondance sur une partie du nom, basse. --remove ne prend que les hauts ; --medium et --all doivent être demandés.",
+          "Un dossier ou une clé d'éditeur peut contenir d'autres produits du même éditeur, alors le scanner y descend. Le dossier entier n'est listé que si rien d'autre de cet éditeur n'est installé, et il n'est jamais pris par défaut tant qu'il contient quelque chose qu'Oxidize ne sait pas situer. Il en va de même pour le dossier d'un programme où se trouvent des fichiers qui pourraient être les vôtres : il est gardé sauf demande, et le fichier est nommé. Les dossiers de Windows lui-même, les racines de lecteur et les racines du profil utilisateur sont refusés d'office.",
           "Cette protection compare les chemins comme Windows les lira au moment de supprimer. C:/Windows, C:\\PROGRA~1 et C:\\Windows. désignent tous des dossiers protégés, donc le chemin est résolu vers son vrai nom et débarrassé des barres obliques, du préfixe de longueur étendue et des points et espaces finaux que Windows ignore, avant d'être comparé.",
         ],
       },
@@ -172,7 +172,7 @@ export const oxidize: Record<Language, CaseStudy> = {
         heading: "Les restes de programmes déjà partis",
         body: [
           "La plupart des restes se découvrent après coup, alors oxidize scan fonctionne aussi pour un programme que Windows ne liste plus, par le nom seul. L'éditeur, qui permet de reconnaître ses dossiers, il le tire de la sauvegarde d'une suppression précédente ou des noms que Windows a mis en cache pour les fichiers du programme, et --publisher n'est nécessaire que si aucune des deux sources ne le connaît. oxidize orphans cherche les entrées PATH, valeurs de démarrage automatique, services et tâches planifiées dont l'exécutable n'existe plus, ainsi que les dossiers qu'aucun programme installé ne réclame. Ces dossiers sont une liste à examiner, car les outils portables y apparaissent aussi.",
-          "oxidize trace fait le chemin inverse : à partir d'un processus en cours ou d'un exe égaré, il retrouve le programme installé auquel il appartient, en regardant d'abord le dossier d'installation. Les applications du Store ne sont pas couvertes.",
+          "oxidize trace fait le chemin inverse : à partir d'un processus en cours ou d'un exe égaré, il retrouve le programme installé auquel il appartient, en regardant d'abord le dossier d'installation. Un chemin situé dans une application du Store donne le nom de cette application.",
         ],
       },
     ],
@@ -184,7 +184,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "front-ends, un moteur" },
       { value: "3", label: "vues de registre" },
       { value: "10", label: "commandes" },
-      { value: "1230", label: "tests" },
+      { value: "1282", label: "tests" },
     ],
   },
   zh: {
@@ -216,8 +216,8 @@ export const oxidize: Record<Language, CaseStudy> = {
       {
         heading: "动手之前，先给找到的东西分级",
         body: [
-          "每一处残留都有一个置信度。名称完全匹配是高，部分匹配是中，没有任何已安装程序认领的文件夹是低。--remove 只处理高的；--medium 和 --all 要明确指定才会生效。",
-          "一个厂商文件夹或注册表项里可能还放着同一厂商的其他产品，所以扫描器会往里走，而不会把它整个标出来。只有在删除之后它变空了，它才会一起被删。Windows 自己的文件夹、驱动器根目录和用户配置文件的根目录一律拒绝。",
+          "每一处残留都有一个置信度。高需要程序的名称再加一项证据，比如它就在程序的安装文件夹里。只有名称相符是中，只对上名称的一部分是低。--remove 只处理高的；--medium 和 --all 要明确指定才会生效。",
+          "一个厂商文件夹或注册表项里可能还放着同一厂商的其他产品，所以扫描器会往里走。只有当这个厂商没有别的产品安装着时，整个文件夹才会列出来；只要里面还有 Oxidize 认不出归属的东西，默认就不会删它。程序自己的文件夹里如果有可能属于你的文件，也是一样：除非你要求，否则保留，并且会说出是哪个文件。Windows 自己的文件夹、驱动器根目录和用户配置文件的根目录一律拒绝。",
           "这道保护按 Windows 删除时实际读取路径的方式来比较。C:/Windows、C:\\PROGRA~1 和 C:\\Windows. 指的都是受保护的文件夹，所以比较之前，路径会先解析成真实名称，再去掉正斜杠、长路径前缀，以及 Windows 自己会忽略的末尾句点和空格。",
         ],
       },
@@ -225,7 +225,7 @@ export const oxidize: Record<Language, CaseStudy> = {
         heading: "已经卸掉的程序留下的东西",
         body: [
           "大多数垃圾都是事后才发现的，所以 oxidize scan 对 Windows 已经不再列出的程序也有效，只凭名称就能扫。用来认出厂商文件夹的厂商名，它会从之前一次卸载留下的备份里取，或者从 Windows 为程序文件缓存的名称里取；只有两边都不知道时，才需要 --publisher。oxidize orphans 查找可执行文件已经不存在的 PATH 条目、自启动值、服务和计划任务，以及没有任何已安装程序认领的文件夹。这些文件夹只是一份供人查看的清单，因为便携工具也会出现在里面。",
-          "oxidize trace 反过来走：给它一个正在运行的进程或一个来路不明的 exe，它会找出这个文件属于哪个已安装的程序，先按安装目录匹配。应用商店的应用不在覆盖范围内。",
+          "oxidize trace 反过来走：给它一个正在运行的进程或一个来路不明的 exe，它会找出这个文件属于哪个已安装的程序，先按安装目录匹配。如果路径在某个应用商店应用里，它会说出是哪个应用。",
         ],
       },
     ],
@@ -237,7 +237,7 @@ export const oxidize: Record<Language, CaseStudy> = {
       { value: "2", label: "前端，一个引擎" },
       { value: "3", label: "注册表视图" },
       { value: "10", label: "条命令" },
-      { value: "1230", label: "测试" },
+      { value: "1282", label: "测试" },
     ],
   },
 };

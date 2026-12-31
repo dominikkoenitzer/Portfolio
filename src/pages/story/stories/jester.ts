@@ -52,7 +52,7 @@ export const story: Story = {
           code: {
             file: "MainWindow.Files.cs",
             text: SAFE_WRITE,
-            caption: "The whole text lands in the temporary file first; only files.Replace touches the original.",
+            caption: "The whole text lands in the temporary file first; only files.Replace touches the original. The error messages are left out.",
           },
         },
         "Unsaved and untitled tabs go to the session two seconds after the last change, so their text survives closing the window, signing out of Windows or a crash.",

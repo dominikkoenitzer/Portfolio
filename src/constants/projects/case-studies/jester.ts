@@ -1,10 +1,11 @@
 import type { Language } from "@/config/languages";
 import type { CaseStudy } from "../types";
 
-const SAFE_WRITE = `string full = Path.GetFullPath(path);
+const SAFE_WRITE = `// A symbolic link stays a link: the save goes to the file it leads to, with the temp file beside that.
+string full = FileIdentity.Target(path);
 string directory = Path.GetDirectoryName(full) ?? Directory.GetCurrentDirectory();
-string temp = Path.Combine(directory,
-    "." + Path.GetFileName(full) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+// Not named after the file: a name near the 255-character limit would leave no room for the rest.
+string temp = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".tmp");
 
 bool onlyCopy = false;
 try
@@ -54,7 +55,7 @@ export const jester: Record<Language, CaseStudy> = {
           language: "csharp",
           text: SAFE_WRITE,
           caption:
-            "The body of SafeWrite in MainWindow.Files.cs. The text only ever lands in a temporary file beside the real one, and File.Replace swaps it in, so a failed write leaves the old file whole.",
+            "The body of SafeWrite in MainWindow.Files.cs, without its two error messages. The text only ever lands in a temporary file beside the real one, and File.Replace swaps it in, so a failed write leaves the old file whole.",
         },
       },
       {
@@ -76,7 +77,7 @@ export const jester: Record<Language, CaseStudy> = {
       {
         heading: "Search that can be tested without a window",
         body: [
-          "The find and replace arithmetic lives in TextSearch.cs, which knows nothing about the editor. The 442 xUnit tests cover that file, settings persistence, the command table, encodings and line endings, the session that keeps unsaved tabs, and the editor's own edits and gutter, laid out with no window. CI runs them on every push to main. The rest of the WPF views I check by running the app.",
+          "The find and replace arithmetic lives in TextSearch.cs, which knows nothing about the editor. The 1012 xUnit tests cover that file, settings persistence, the command table, encodings and line endings, the session that keeps unsaved tabs, and the editor's own edits and gutter, laid out with no window. CI runs them on every push to main. The rest of the WPF views I check by running the app.",
           "Find in Files has to survive whatever folder it is pointed at. It skips hidden and system files, ignores folders it may not read, and builds the file list before the search starts, so a protected subfolder cannot throw halfway through. Files over 4 MB and files that fail to read are passed over, and the results stop at 5000.",
         ],
       },
@@ -87,7 +88,7 @@ export const jester: Record<Language, CaseStudy> = {
     stats: [
       { value: "1", label: "portable exe" },
       { value: "2", label: "themes that follow Windows" },
-      { value: "442", label: "tests" },
+      { value: "1012", label: "tests" },
       { value: "A4", label: "PDF export" },
     ],
   },
@@ -107,7 +108,7 @@ export const jester: Record<Language, CaseStudy> = {
           language: "csharp",
           text: SAFE_WRITE,
           caption:
-            "Der Rumpf von SafeWrite in MainWindow.Files.cs. Der Text landet immer zuerst in einer temporären Datei neben der echten, File.Replace tauscht sie ein, und ein fehlgeschlagener Schreibvorgang lässt die alte Datei ganz.",
+            "Der Rumpf von SafeWrite in MainWindow.Files.cs, ohne seine zwei Fehlermeldungen. Der Text landet immer zuerst in einer temporären Datei neben der echten, File.Replace tauscht sie ein, und ein fehlgeschlagener Schreibvorgang lässt die alte Datei ganz.",
         },
       },
       {
@@ -129,7 +130,7 @@ export const jester: Record<Language, CaseStudy> = {
       {
         heading: "Suche, die sich ohne Fenster testen lässt",
         body: [
-          "Die Rechnerei hinter Suchen und Ersetzen steckt in TextSearch.cs, das nichts vom Editor weiss. Die 442 xUnit-Tests decken diese Datei, das Speichern der Einstellungen, die Befehlstabelle, Kodierungen und Zeilenenden, die Sitzung mit den ungespeicherten Tabs und die eigenen Bearbeitungen und die Zeilennummern des Editors ab, ganz ohne Fenster aufgebaut. Die CI lässt sie bei jedem Push auf main laufen. Die übrigen WPF-Ansichten prüfe ich, indem ich die App starte.",
+          "Die Rechnerei hinter Suchen und Ersetzen steckt in TextSearch.cs, das nichts vom Editor weiss. Die 1012 xUnit-Tests decken diese Datei, das Speichern der Einstellungen, die Befehlstabelle, Kodierungen und Zeilenenden, die Sitzung mit den ungespeicherten Tabs und die eigenen Bearbeitungen und die Zeilennummern des Editors ab, ganz ohne Fenster aufgebaut. Die CI lässt sie bei jedem Push auf main laufen. Die übrigen WPF-Ansichten prüfe ich, indem ich die App starte.",
           "Die Suche im Ordner muss jeden Ordner überstehen, auf den man sie ansetzt. Sie überspringt versteckte und Systemdateien, ignoriert Ordner ohne Leserecht und stellt die Dateiliste vor der Suche zusammen, damit ein geschützter Unterordner nicht mittendrin einen Fehler wirft. Dateien über 4 MB und Dateien, die sich nicht lesen lassen, fallen weg, und bei 5000 Treffern ist Schluss.",
         ],
       },
@@ -140,7 +141,7 @@ export const jester: Record<Language, CaseStudy> = {
     stats: [
       { value: "1", label: "portable Exe" },
       { value: "2", label: "Themes nach Windows-Modus" },
-      { value: "442", label: "Tests" },
+      { value: "1012", label: "Tests" },
       { value: "A4", label: "PDF-Export" },
     ],
   },
@@ -160,7 +161,7 @@ export const jester: Record<Language, CaseStudy> = {
           language: "csharp",
           text: SAFE_WRITE,
           caption:
-            "Le corps de SafeWrite dans MainWindow.Files.cs. Le texte n'arrive jamais que dans un fichier temporaire à côté du vrai, File.Replace fait l'échange, et une écriture ratée laisse l'ancien fichier entier.",
+            "Le corps de SafeWrite dans MainWindow.Files.cs, sans ses deux messages d'erreur. Le texte n'arrive jamais que dans un fichier temporaire à côté du vrai, File.Replace fait l'échange, et une écriture ratée laisse l'ancien fichier entier.",
         },
       },
       {
@@ -182,7 +183,7 @@ export const jester: Record<Language, CaseStudy> = {
       {
         heading: "Une recherche qui se teste sans fenêtre",
         body: [
-          "Le calcul derrière rechercher-remplacer vit dans TextSearch.cs, qui ne sait rien de l'éditeur. Les 442 tests xUnit couvrent ce fichier, l'enregistrement des réglages, la table des commandes, les encodages et les fins de ligne, la session qui garde les onglets non enregistrés, et les modifications et la gouttière de l'éditeur, mis en page sans fenêtre. La CI les lance à chaque push sur main. Le reste des vues WPF, je le vérifie en lançant l'application.",
+          "Le calcul derrière rechercher-remplacer vit dans TextSearch.cs, qui ne sait rien de l'éditeur. Les 1012 tests xUnit couvrent ce fichier, l'enregistrement des réglages, la table des commandes, les encodages et les fins de ligne, la session qui garde les onglets non enregistrés, et les modifications et la gouttière de l'éditeur, mis en page sans fenêtre. La CI les lance à chaque push sur main. Le reste des vues WPF, je le vérifie en lançant l'application.",
           "La recherche dans les fichiers doit survivre à n'importe quel dossier. Elle saute les fichiers cachés et système, ignore les dossiers qu'elle n'a pas le droit de lire, et dresse la liste des fichiers avant de chercher, pour qu'un sous-dossier protégé ne lève pas d'erreur à mi-chemin. Les fichiers de plus de 4 Mo et ceux qui ne se lisent pas sont laissés de côté, et les résultats s'arrêtent à 5000.",
         ],
       },
@@ -193,7 +194,7 @@ export const jester: Record<Language, CaseStudy> = {
     stats: [
       { value: "1", label: "exe portable" },
       { value: "2", label: "thèmes qui suivent Windows" },
-      { value: "442", label: "tests" },
+      { value: "1012", label: "tests" },
       { value: "A4", label: "export PDF" },
     ],
   },
@@ -213,7 +214,7 @@ export const jester: Record<Language, CaseStudy> = {
           language: "csharp",
           text: SAFE_WRITE,
           caption:
-            "MainWindow.Files.cs 中 SafeWrite 的函数体。文字只会先落进真实文件旁边的临时文件，再由 File.Replace 换进去，所以写入失败时旧文件完好无损。",
+            "MainWindow.Files.cs 中 SafeWrite 的函数体，省略了两条错误信息。文字只会先落进真实文件旁边的临时文件，再由 File.Replace 换进去，所以写入失败时旧文件完好无损。",
         },
       },
       {
@@ -235,7 +236,7 @@ export const jester: Record<Language, CaseStudy> = {
       {
         heading: "不开窗口也能测试的查找",
         body: [
-          "查找与替换的计算都在 TextSearch.cs 里，它对编辑器一无所知。442 个 xUnit 测试覆盖这个文件、设置的保存、命令表、编码和行尾、保留未保存标签页的会话，以及编辑器自己的编辑操作和行号栏，全部在没有窗口的情况下排版测试。每次推送到 main，CI 都会运行它们。其余的 WPF 界面则由我亲自运行程序来检查。",
+          "查找与替换的计算都在 TextSearch.cs 里，它对编辑器一无所知。1012 个 xUnit 测试覆盖这个文件、设置的保存、命令表、编码和行尾、保留未保存标签页的会话，以及编辑器自己的编辑操作和行号栏，全部在没有窗口的情况下排版测试。每次推送到 main，CI 都会运行它们。其余的 WPF 界面则由我亲自运行程序来检查。",
           "跨文件查找必须扛得住它被指向的任何文件夹。它跳过隐藏文件和系统文件，忽略没有读取权限的文件夹，并在开始搜索前先列出全部文件，这样受保护的子文件夹就不会在半路抛出错误。超过 4 MB 的文件和读不出来的文件会被跳过，结果最多 5000 条。",
         ],
       },
@@ -246,7 +247,7 @@ export const jester: Record<Language, CaseStudy> = {
     stats: [
       { value: "1", label: "便携 exe" },
       { value: "2", label: "套随 Windows 切换的主题" },
-      { value: "442", label: "测试" },
+      { value: "1012", label: "测试" },
       { value: "A4", label: "PDF 导出" },
     ],
   },
