@@ -2,6 +2,7 @@ import { Component, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
+import { fetchFailedFiles } from "@/lib/server-answers";
 import { translations } from "@/lib/translations";
 
 interface Props {
@@ -71,7 +72,9 @@ function RecoveryCard() {
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button onClick={() => window.location.reload()} variant="cta">
+        <Button onClick={() =>
+            void fetchFailedFiles().finally(() => window.location.reload())
+          } variant="cta">
           {t.reload}
         </Button>
         <Button asChild variant="outline">

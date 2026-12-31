@@ -278,7 +278,15 @@ export function Navbar() {
    * this the index module has it cached and opening is one frame.
    */
   const preloadSearch = useCallback(() => {
+    let answer: Promise<boolean> | undefined;
     loadSearchDialog()
+      .catch(async (error: unknown) => {
+        // Once the server is back a second try is enough, also where the browser keeps the failed file.
+        if (!searchWanted.current) throw error;
+        answer = serverAnswers();
+        if (!(await answer)) throw error;
+        return loadSearchDialog();
+      })
       // The updater form, because the value is itself a function.
       .then((module) => {
         setSearchDialog(() => module.default);
@@ -319,7 +327,7 @@ export function Navbar() {
             variant: "destructive",
           });
         };
-        void serverAnswers().then(tell);
+        void (answer ?? serverAnswers()).then(tell);
       });
     loadSearchIndex()
       .then((module) => module.buildSearchIndex(language, t))
