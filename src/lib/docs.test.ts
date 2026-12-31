@@ -2,9 +2,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 // @ts-expect-error As above.
 import { join } from "node:path";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (file: string) => readFileSync(join(root, file), "utf8");
 
 const scripts: Record<string, string> = JSON.parse(read("package.json")).scripts;

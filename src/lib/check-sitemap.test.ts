@@ -6,9 +6,11 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 // @ts-expect-error As above.
 import { join } from "node:path";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const script = join(root, "scripts/check-sitemap.ts");
 const sitemap = readFileSync(join(root, "public/sitemap.xml"), "utf8");
 const base = "https://portfolio-izanagi.vercel.app";

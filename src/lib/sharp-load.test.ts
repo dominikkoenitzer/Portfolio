@@ -6,9 +6,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 // @ts-expect-error As above.
 import { join } from "node:path";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("../..", import.meta.url));
 
 /** A stand-in for sharp: every picture is 2000 px wide and every output is one byte. */
 const sharpStandIn = (settle: string) => `const { writeFileSync } = require("node:fs");
@@ -66,8 +68,9 @@ function start(
   return spawnSync("bun", [join("scripts", script), ...args], {
     cwd: dir,
     encoding: "utf8",
+    // Windows reads TEMP, the rest TMPDIR.
     // @ts-expect-error As above.
-    env: { ...process.env, TMPDIR: join(dir, "tmp") },
+    env: { ...process.env, TMPDIR: join(dir, "tmp"), TEMP: join(dir, "tmp") },
     timeout: 10_000,
   });
 }
