@@ -57,7 +57,7 @@ export const portfolio: Record<Language, CaseStudy> = {
       { value: "4", label: "languages" },
       { value: "3", label: "languages loaded on demand" },
       { value: "24", label: "prerendered routes" },
-      { value: "255", label: "tests" },
+      { value: "956", label: "tests" },
     ],
   },
   de: {
@@ -115,7 +115,7 @@ export const portfolio: Record<Language, CaseStudy> = {
       { value: "4", label: "Sprachen" },
       { value: "3", label: "Sprachen auf Abruf geladen" },
       { value: "24", label: "vorgerenderte Routen" },
-      { value: "255", label: "Tests" },
+      { value: "956", label: "Tests" },
     ],
   },
   fr: {
@@ -173,7 +173,7 @@ export const portfolio: Record<Language, CaseStudy> = {
       { value: "4", label: "langues" },
       { value: "3", label: "langues chargées à la demande" },
       { value: "24", label: "routes prérendues" },
-      { value: "255", label: "tests" },
+      { value: "956", label: "tests" },
     ],
   },
   zh: {
@@ -230,7 +230,7 @@ export const portfolio: Record<Language, CaseStudy> = {
       { value: "4", label: "语言" },
       { value: "3", label: "种语言按需加载" },
       { value: "24", label: "预渲染路由" },
-      { value: "255", label: "测试" },
+      { value: "956", label: "测试" },
     ],
   },
 };
