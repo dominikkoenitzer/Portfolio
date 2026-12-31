@@ -370,6 +370,7 @@ export const fr = {
       failed: "Ça n'est pas passé. Réessayez, ou écrivez-moi directement.",
       full: "Le formulaire est complet pour aujourd'hui. Écrivez-moi directement.",
       fieldEmpty: "Ce champ ne peut pas être vide.",
+      messageLong: "Le formulaire accepte 5000 caractères au maximum.",
       emailInvalid: "Cette adresse semble incomplète. Une faute de frappe ?",
       orDirect: "Ou écrivez-moi directement :",
     },

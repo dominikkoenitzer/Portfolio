@@ -43,7 +43,7 @@ function fakePage(values: Record<string, string>) {
   }
   class FakeTextArea extends FakeInput {}
   const fields = new Map<string, Field>();
-  for (const name of ["name", "email", "message", "website"]) {
+  for (const name of ["name", "email", "message", "q7"]) {
     const field = name === "message" ? new FakeTextArea() : new FakeInput();
     Object.assign(field, { name, value: values[name] ?? "" });
     fields.set(name, field);
@@ -126,6 +126,48 @@ describe("ContactSection while the message is on its way", () => {
       email: field("email").value,
       message: field("message").value,
     });
+  });
+});
+
+describe("ContactSection when nothing may get lost", () => {
+  const send = (tree: Tree, form: object) =>
+    (formOf(tree).props.onSubmit as (event: unknown) => Promise<void>)({ currentTarget: form, preventDefault: () => {} });
+
+  it("empties the trap after a refusal, so the next try goes through", async () => {
+    const fake = fakePage({ name: "Test Person", email: "someone@example.test", message: "Hello.", q7: "filled in" });
+    const sent = send(render(fake.form), fake.form);
+    for (let i = 0; i < 20 && fake.posted.length === 0; i++) await flush();
+    expect(fake.posted[0]).toMatchObject({ q7: "filled in" });
+    fake.answer(Response.json({ error: "Not sent" }, { status: 422 }));
+    await sent;
+    expect(fake.fields.get("q7")?.value).toBe("");
+    expect(fake.fields.get("message")?.value).toBe("Hello.");
+  });
+
+  it("says that a message is too long, and neither cuts nor sends it", async () => {
+    const fake = fakePage({ name: "Test Person", email: "someone@example.test", message: "x".repeat(5001) });
+    const tree = render(fake.form);
+    expect(byName(tree, "message").props.maxLength).toBeUndefined();
+    await send(tree, fake.form);
+    expect(fake.posted).toHaveLength(0);
+    expect(fake.fields.get("message")?.validationMessage).toBe("en messageLong");
+  });
+
+  it("holds the typed text for the next time the page opens, until it is sent", async () => {
+    const fake = fakePage({ name: "Test Person", email: "someone@example.test", message: "" });
+    const tree = render(fake.form);
+    type(tree, fake.fields.get("message") as Field, "Half a thought");
+    const again = render(fake.form);
+    expect(["name", "email", "message"].map((name) => byName(again, name).props.defaultValue)).toEqual([
+      "Test Person",
+      "someone@example.test",
+      "Half a thought",
+    ]);
+    const sent = send(again, fake.form);
+    for (let i = 0; i < 20 && fake.posted.length === 0; i++) await flush();
+    fake.answer(Response.json({ ok: true }));
+    await sent;
+    expect(byName(render(fake.form), "message").props.defaultValue).toBe("");
   });
 });
 

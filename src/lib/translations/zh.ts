@@ -310,6 +310,7 @@ export const zh = {
       failed: "没发出去。请再试一次，或直接给我写邮件。",
       full: "今天的留言已满，请直接给我写邮件。",
       fieldEmpty: "这一项不能为空。",
+      messageLong: "表单最多可填 5000 个字符。",
       emailInvalid: "这个地址好像不完整，是不是打错了？",
       orDirect: "或者直接给我写邮件：",
     },

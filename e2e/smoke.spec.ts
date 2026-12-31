@@ -677,6 +677,49 @@ test.describe("keyboard", () => {
     expect(posted).toEqual(["t1", "t2"]);
   });
 
+  test("a filled trap says so once, and the next press sends", async ({ page }) => {
+    let trapped = 0;
+    await page.route("**/api/contact", (route) => {
+      const json = (status: number, body: object) =>
+        route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      if (route.request().method() === "GET") return json(200, { token: "t", minAgeMs: 0, maxAgeMs: 21600000 });
+      if (!route.request().postDataJSON()?.q7) return json(200, { ok: true });
+      trapped += 1;
+      return json(422, { error: "Not sent" });
+    });
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    await page.locator('input[name="q7"]').evaluate((el: HTMLInputElement) => { el.value = "filled"; });
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText("That didn't go through.", { exact: false }).first()).toBeVisible();
+    await expect(page.locator('textarea[name="message"]')).toHaveValue("A short note.");
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText("Sent.", { exact: true })).toBeFocused();
+    expect(trapped).toBe(1);
+  });
+
+  test("a long message is refused whole, and typed text survives another page and Back", async ({ page }) => {
+    const posted = await contactApi(page, () => 200);
+    await page.goto("/contact");
+    await expectRendered(page);
+    await settle(page);
+    await fillContact(page);
+    const message = page.locator('textarea[name="message"]');
+    await message.fill("x".repeat(5001));
+    await expect(message).toHaveValue("x".repeat(5001));
+    await page.locator('button[type="submit"]').click();
+    await expect(message).toHaveAttribute("aria-invalid", "true");
+    expect(posted).toEqual([]);
+    await message.fill("Half a thought");
+    await page.locator('a[href="/projects"]').first().evaluate((el: HTMLElement) => el.click());
+    await expect(page).toHaveURL(/\/projects$/);
+    await page.goBack();
+    await expect(message).toHaveValue("Half a thought");
+    await expect(page.locator('input[name="name"]')).toHaveValue("Ada");
+  });
+
   test("a message changed after a lost answer goes with a new token", async ({ page }) => {
     // The first send is stored but its answer never arrives; a spent token stores nothing more.
     const stored: string[] = [];
