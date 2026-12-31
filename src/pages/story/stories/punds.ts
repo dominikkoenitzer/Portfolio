@@ -1,12 +1,15 @@
 import type { Story } from "../types";
 
-// From src/realm/qualityStepper.ts, its comments left out.
-const QUALITY_CODE = `export const SLOW_FPS = 30
-export const FAST_FPS = 58
+// From src/realm/quality.ts, its comments left out.
+const QUALITY_CODE = `export const STEP = 0.9
+export const MIN_SCALE = STEP ** 6
+export const WINDOW_SECONDS = 2
+export const SLOW_RATIO = 1.12
 
-export const SLOW_WINDOWS_TO_STEP_DOWN = 2
-export const FAST_WINDOWS_TO_STEP_UP = 4
-export const COOLDOWN_WINDOWS = 4`;
+export const GOOD_TO_STEP_UP = 3
+export const SETTLE_WINDOWS = 1
+export const FIRST_BACKOFF = 8
+export const MAX_BACKOFF = 64`;
 
 /** Shrine, a small project: how you move, what is generated, how it spares a weak device, the plain links. */
 export const story: Story = {
@@ -62,13 +65,13 @@ export const story: Story = {
       id: "quality",
       heading: "Stepping down fast and up slowly",
       blocks: [
-        "Frames are capped at 60, at 30 when nothing moves and on phones, and stop while the tab is hidden. Every 1.5 seconds the frame rate is sampled and the resolution moves between three tiers; the look stays the same. A device still below 14 frames a second at the lowest tier in its first half minute gets the still picture with the links instead.",
-        "The decision is a pure function, walked through made-up frame-rate traces by 18 tests.",
+        "Frames are capped at 60, at 30 when nothing moves and on phones, and stop while the tab is hidden. Every two seconds the cost of a frame is measured and the resolution moves in steps of a tenth, down to about half; the look stays the same. A device still below 14 frames a second at the lowest step in its first half minute gets the still picture with the links instead.",
+        "The decision is a pure function, walked through made-up frame times by 38 tests.",
         {
           code: {
-            file: "src/realm/qualityStepper.ts",
+            file: "src/realm/quality.ts",
             text: QUALITY_CODE,
-            caption: "Uneven on purpose: two slow windows bring relief, a step up takes four fast ones, and every change waits out four.",
+            caption: "Uneven on purpose: one slow window brings relief, a step up takes three good ones, and one that failed waits longer each time.",
           },
         },
       ],
