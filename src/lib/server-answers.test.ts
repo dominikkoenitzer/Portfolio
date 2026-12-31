@@ -54,3 +54,24 @@ describe("files that never arrived", () => {
     expect(asked()).toEqual([`${origin}/about`]);
   });
 });
+
+describe("a server that stays silent", () => {
+  it("counts as away after five seconds", async () => {
+    const limit = vi.spyOn(AbortSignal, "timeout");
+    const cut = new AbortController();
+    limit.mockReturnValue(cut.signal);
+    fetch.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(new Error("cut off")),
+          );
+        }),
+    );
+    const answer = serverAnswers();
+    expect(limit).toHaveBeenCalledWith(5000);
+    cut.abort();
+    expect(await answer).toBe(false);
+    limit.mockRestore();
+  });
+});

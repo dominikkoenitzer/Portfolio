@@ -5,6 +5,7 @@ export async function serverAnswers(): Promise<boolean> {
     const res = await fetch(window.location.href, {
       cache: "no-store",
       method: "HEAD",
+      signal: AbortSignal.timeout(5000),
     });
     if (res.status >= 500) return false;
     await fetchFailedFiles();
