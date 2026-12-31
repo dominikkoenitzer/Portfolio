@@ -14,7 +14,12 @@ async function open(page: Page) {
   await expect
     .poll(async () => {
       const box = JSON.stringify(await picture.boundingBox());
-      const still = box === last;
+      // Full size and in its place, not only between two frames of its way there.
+      const there = await picture.evaluate((el: HTMLImageElement) => {
+        const move = new DOMMatrix(getComputedStyle(el).transform);
+        return el.naturalWidth > 0 && move.isIdentity;
+      });
+      const still = there && box === last;
       last = box;
       return still;
     }, { intervals: [150] })
@@ -75,6 +80,9 @@ for (const [name, size] of [
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2 - 90, box.y + box.height, { steps: 6 });
       await page.mouse.move(box.x + box.width / 2 - 160, box.y + box.height + 8, { steps: 6 });
+      // A hand is slower than a frame: let go only once the picture has followed.
+      const picture = viewer.locator("img[class*='object-contain']");
+      await expect.poll(async () => (await picture.boundingBox())!.x).toBeLessThan(box.x - 5);
       await page.mouse.up();
       await expect(viewer.locator("p.tabular-nums")).toHaveText("2 of 2");
       await page.waitForTimeout(400);

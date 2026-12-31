@@ -1,5 +1,7 @@
 export const en = {
   nav: {
+    languageFailed:
+      "The language could not load. Check your connection and try again.",
     home: "Home",
     about: "About",
     experience: "Experience",
@@ -24,6 +26,10 @@ export const en = {
     useSystem: "Use system language",
   },
   search: {
+    loadFailed:
+      "Search could not load. Check your connection and try again.",
+    loadFailedReload:
+      "Search could not load. Reloading the page usually fixes it.",
     open: "Search",
     label: "Site search",
     resultsLabel: "Suggestions",
