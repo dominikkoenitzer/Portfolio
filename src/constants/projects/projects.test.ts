@@ -448,8 +448,8 @@ describe("facts about the apps", () => {
   it("counts nine Spectrum tools", () => {
     for (const { code, text, stats } of pages("spectrum")) {
       expect(stats.map((stat) => stat.value), code).toContain("9");
-      expect(text, code).toContain("270");
-      expect(text, code).not.toContain("126");
+      expect(text, code).toContain("788");
+      expect(text, code).not.toMatch(/\b(126|270)\b/);
     }
     expect(llmsFull).toContain("9 tools in one app");
   });
