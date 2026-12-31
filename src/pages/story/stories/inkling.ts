@@ -1,18 +1,22 @@
 import { NoteDemo, ReviewDemo } from "../demos/inkling";
 import type { Story } from "../types";
 
-// From src/main/db.ts, trimmed where it names and lists the files.
-const BACKUP = `function backup(d: Database.Database, file: string, dir: string): void {
+// From src/main/db.ts, trimmed where it clears leftovers, flushes the copy and drops old ones.
+const BACKUP = `function backup(d: Database.Database, dir: string): void {
   const backupsDir = join(dir, 'backups')
   fs.mkdirSync(backupsDir, { recursive: true })
-  d.pragma('wal_checkpoint(TRUNCATE)')
   // …
-  fs.copyFileSync(file, join(backupsDir, \`inkling-\${stamp}.db\`))
-  // …
-  while (files.length > 5) {
-    const oldest = files.shift()!
-    fs.unlinkSync(join(backupsDir, oldest))
+  const target = join(backupsDir, \`inkling-\${stamp}.db\`)
+  const partial = \`\${target}.partial\`
+  try {
+    d.prepare('VACUUM INTO ?').run(partial)
+    // …
+    fs.renameSync(partial, target)
+  } catch (err) {
+    fs.rmSync(partial, { force: true })
+    throw err
   }
+  // …
 }`;
 
 /** Inkling: a short case study, two live demos between real captures. */
@@ -88,7 +92,7 @@ export const story: Story = {
           code: {
             file: "src/main/db.ts",
             text: BACKUP,
-            caption: "The WAL is folded into the file before the copy, so a backup holds the last write; past five, the oldest goes.",
+            caption: "SQLite writes the copy from one snapshot, so a backup holds the last write, and it gets its name only once it is whole. Five are kept.",
           },
         },
       ],

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import llmsFull from "../../../public/llms-full.txt?raw";
 import type { Story } from "./types";
 
 const stories = import.meta.glob<{ story: Story }>(["./stories/*.ts", "!./stories/*.test.ts"], { eager: true });
@@ -13,6 +14,14 @@ describe("story facts", () => {
   it("says Daifuku runs with the user's own rights by default", () => {
     expect(text("daifuku")).toContain("By default the daemon runs with your own rights");
     expect(text("daifuku")).not.toContain("The daemon runs elevated");
+  });
+
+  it("shows Inkling's backup and Shrine's resolution steps as the apps do them now", () => {
+    expect(text("inkling")).toContain("VACUUM INTO");
+    expect(text("inkling")).not.toContain("wal_checkpoint");
+    expect(text("punds")).toContain("steps of a tenth");
+    expect(text("punds")).not.toMatch(/qualityStepper|three tiers|18 tests/);
+    expect(llmsFull).not.toContain("quality tiers");
   });
 
   it("counts nine Spectrum tools", () => {
