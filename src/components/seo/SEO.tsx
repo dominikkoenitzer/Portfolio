@@ -191,13 +191,11 @@ export function SEO({
 
       {/* Structured Data */}
       {allStructuredData.map((data, index) => (
-        <script
-          // JSON-LD must be injected as raw HTML so it renders as a <script> in <head>
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-          // order-stable list within a single render, so the array index is a safe key
-          key={index}
-          type="application/ld+json"
-        />
+        // The list keeps its order within a render, so the index is a safe key.
+        // Helmet writes a script's text as raw HTML and drops one that only sets dangerouslySetInnerHTML.
+        <script key={index} type="application/ld+json">
+          {JSON.stringify(data)}
+        </script>
       ))}
 
       {/* Citations for GEO: AI engines use these for authority signals */}
