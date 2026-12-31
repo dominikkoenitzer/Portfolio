@@ -598,7 +598,7 @@ async function post(extra: object = {}, ip = "203.0.113.7"): Promise<Reply> {
         name: "Ann",
         token,
         subject: "Role",
-        website: "",
+        q7: "",
         ...extra,
       },
       headers: {
@@ -660,6 +660,20 @@ describe("contact store operations per request", () => {
     expect(mail.sent).toBe(1);
   });
 
+  it("mails a stored message when it comes back to an instance that never heard of its notice", async () => {
+    mail.fails = true;
+    const token = await formToken();
+    expect((await post({ token })).status).toBe(502);
+    vi.resetModules();
+    handler = (await import("../../api/contact.js")).default;
+    expect((await post({ token })).status).toBe(502);
+    mail.fails = false;
+    expect((await post({ token })).status).toBe(200);
+    expect((await post({ token })).status).toBe(200);
+    expect(messages()).toHaveLength(1);
+    expect(mail.sent).toBe(1);
+  });
+
   it("spends nothing on a message refused for an address the instance knows is full", async () => {
     for (let i = 0; i < 6; i += 1) await post();
     blobStore.ops = { simple: 0, advanced: 0 };
@@ -692,7 +706,7 @@ describe("contact store operations per request", () => {
   });
 
   it("spends nothing on a bot", async () => {
-    await post({ website: "https://spam.example" });
+    await post({ q7: "https://spam.example" });
     await post({ token: undefined });
     await post({ token: await formToken(500) });
     expect(blobStore.ops).toEqual({ simple: 0, advanced: 0 });
