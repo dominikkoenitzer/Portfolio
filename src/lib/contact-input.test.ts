@@ -69,7 +69,7 @@ async function post(fields: object): Promise<Reply> {
         name: "Ann",
         subject: "Role",
         token: await formToken(),
-        website: "",
+        q7: "",
         ...fields,
       },
       headers: {
@@ -142,7 +142,7 @@ describe("contact input: lengths", () => {
   const filled = (field: (typeof FIELDS)[number], length: number) =>
     field === "email" ? `${"a".repeat(length - 12)}${AT}example.com` : "x".repeat(length);
 
-  it.each(FIELDS.filter((field) => field !== "email"))(
+  it.each(FIELDS.filter((field) => field !== "email" && field !== "message"))(
     "keeps a %s up to its limit and cuts a longer one there",
     async (field) => {
       const limit = LIMITS[field];
@@ -155,6 +155,21 @@ describe("contact input: lengths", () => {
       }
     },
   );
+
+  it("keeps a message up to its limit and refuses a longer one, which would lose its end", async () => {
+    for (const length of [1, 4999, 5000]) {
+      blobStore.reset();
+      expect((await post({ message: "x".repeat(length) })).status).toBe(200);
+      expect(stored()[0].message).toHaveLength(length);
+    }
+    for (const length of [5001, 15000]) {
+      blobStore.reset();
+      const reply = await post({ message: "x".repeat(length) });
+      expect(reply).toMatchObject({ status: 400, body: { fields: ["message"] } });
+      expect(stored()).toHaveLength(0);
+    }
+    expect((await post({ message: `${"x\r\n".repeat(2500)}  ` })).status).toBe(200);
+  });
 
   it("keeps an address up to 254 characters whole", async () => {
     for (const length of [13, 253, 254]) {

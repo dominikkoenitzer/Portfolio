@@ -46,6 +46,15 @@ const FIELD =
 const TYPED_FIELDS = ["name", "email", "message"] as const;
 type TypedField = (typeof TYPED_FIELDS)[number];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// The API's limit. No `maxLength` on the field: it cuts the end off a pasted text without a word.
+const MESSAGE_MAX = 5000;
+const tooLong = (text: string) => text.trim().replace(/\r\n?/g, "\n").length > MESSAGE_MAX;
+
+/** What stands unsent in the form, so another page and Back do not lose it. In memory only, gone with the tab. */
+const draft: Record<TypedField, string> = { name: "", email: "", message: "" };
+const setDraft = (value: (field: TypedField) => string) => {
+  for (const field of TYPED_FIELDS) draft[field] = value(field);
+};
 
 // Display order of the subject options. Keys must exist under `contact.intents`
 // in every language module (typecheck enforces the shape via `Translation`).
@@ -158,7 +167,7 @@ const HOUR_MS = 60 * 60 * 1000;
 function complain(
   form: HTMLFormElement | null,
   fields: readonly TypedField[],
-  text: { emailInvalid: string; fieldEmpty: string },
+  text: { emailInvalid: string; fieldEmpty: string; messageLong: string },
 ) {
   for (const field of fields) {
     const el = form?.elements.namedItem(field);
@@ -166,7 +175,9 @@ function complain(
       el.setCustomValidity(
         field === "email" && el.value.trim()
           ? text.emailInvalid
-          : text.fieldEmpty,
+          : field === "message" && tooLong(el.value)
+            ? text.messageLong
+            : text.fieldEmpty,
       );
     }
   }
@@ -315,7 +326,7 @@ export function ContactSection() {
   // The form. The token is a start time the API signed when the page mounted,
   // and the request carries it back: the API measures the fill time on its
   // own clock and drops anything "filled in" faster than a person can type.
-  // `website` is the honeypot no person sees. Both are read by
+  // `q7` is the honeypot no person sees. Both are read by
   // `api/contact.js`.
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const token = useRef<Promise<FormToken | null> | null>(null);
@@ -360,19 +371,15 @@ export function ContactSection() {
   // The browser shows a set complaint before `submit` runs, so a language change rewrites it.
   useEffect(() => complain(formRef.current, invalid, t.form), [invalid, t.form]);
   // A deploy reload waits while a message stands unsent here and while the confirmation shows.
-  const [unsent, setUnsent] = useState(false);
+  const [unsent, setUnsent] = useState(() => TYPED_FIELDS.some((field) => draft[field].trim() !== ""));
   const holding = holdsReload(unsent, status);
   useEffect(() => (holding ? holdReload() : undefined), [holding]);
   const noteUnsent = () => {
     const form = formRef.current;
     if (!form) return;
     const data = new FormData(form);
-    setUnsent(
-      ["name", "email", "message"].some((field) => {
-        const value = data.get(field);
-        return typeof value === "string" && value.trim() !== "";
-      }),
-    );
+    setDraft((field) => String(data.get(field) ?? ""));
+    setUnsent(TYPED_FIELDS.some((field) => draft[field].trim() !== ""));
   };
 
   const clearMark = (event: FormEvent<HTMLFormElement>) => {
@@ -395,7 +402,9 @@ export function ContactSection() {
     const data = new FormData(event.currentTarget);
     const typed = (field: TypedField) => String(data.get(field) ?? "").trim();
     const refused = TYPED_FIELDS.filter((field) =>
-      field === "email" ? !EMAIL_RE.test(typed(field)) : !typed(field),
+      field === "email"
+        ? !EMAIL_RE.test(typed(field))
+        : !typed(field) || (field === "message" && tooLong(typed(field))),
     );
     if (refused.length) {
       markFields(refused);
@@ -436,7 +445,7 @@ export function ContactSection() {
           name: data.get("name"),
           email: data.get("email"),
           message: data.get("message"),
-          website: data.get("website"),
+          q7: data.get("q7"),
           subject: selected.formSubject ?? selected.subject,
           intent: effectiveIntent,
           language,
@@ -481,6 +490,9 @@ export function ContactSection() {
         // other failure keeps it: a resend with the same token is stored once.
         if ([403, 502, 503].includes(res.status)) token.current = null;
         if ([403, 429, 502, 503].includes(res.status)) sentWith.current.delete(text);
+        // Something filled the trap, and a person cannot see it to empty it.
+        const trap = formRef.current?.elements.namedItem("q7");
+        if (trap instanceof HTMLInputElement) trap.value = "";
         toast({
           closeLabel: t.closeNotice,
           title: res.status === 429 ? t.form.full : t.form.failed,
@@ -497,6 +509,7 @@ export function ContactSection() {
       // confirmation shows. Focus goes to its title, so a screen reader reads
       // "Sent." instead of only the button, and Tab reaches the button next.
       afterSend.current = () => sentRef.current?.focus();
+      setDraft(() => "");
       setUnsent(false);
       setStatus("sent");
     } catch {
@@ -725,6 +738,7 @@ export function ContactSection() {
                     aria-invalid={invalid.includes("name") || undefined}
                     autoComplete="name"
                     className={FIELD}
+                    defaultValue={draft.name}
                     maxLength={120}
                     name="name"
                     readOnly={status === "sending"}
@@ -738,6 +752,7 @@ export function ContactSection() {
                     aria-invalid={invalid.includes("email") || undefined}
                     autoComplete="email"
                     className={FIELD}
+                    defaultValue={draft.email}
                     maxLength={254}
                     name="email"
                     readOnly={status === "sending"}
@@ -751,7 +766,7 @@ export function ContactSection() {
                 <textarea
                   aria-invalid={invalid.includes("message") || undefined}
                   className={cn(FIELD, "min-h-36 resize-y leading-relaxed")}
-                  maxLength={5000}
+                  defaultValue={draft.message}
                   name="message"
                   placeholder={t.form.messagePlaceholder}
                   readOnly={status === "sending"}
@@ -760,11 +775,12 @@ export function ContactSection() {
               </label>
               {/* Honeypot: off-screen rather than display:none, so the bots
                   that skip hidden fields still fill this one. Out of the tab
-                  order and the accessibility tree for everyone else. */}
+                  order and the accessibility tree for everyone else. Its name
+                  and label say nothing a form filler has an answer for. */}
               <div aria-hidden className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden">
                 <label>
-                  Website
-                  <input autoComplete="off" name="website" tabIndex={-1} type="text" />
+                  Leave this empty
+                  <input autoComplete="off" name="q7" tabIndex={-1} type="text" />
                 </label>
               </div>
               <div>

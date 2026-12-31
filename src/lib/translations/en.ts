@@ -367,6 +367,7 @@ export const en = {
       failed: "That didn't go through. Try again, or write to me directly.",
       full: "The form is full for today, so write to me directly.",
       fieldEmpty: "This can't be empty.",
+      messageLong: "The form takes 5000 characters at most.",
       emailInvalid: "That address looks incomplete. Maybe a typo?",
       orDirect: "Or write to me directly:",
     },

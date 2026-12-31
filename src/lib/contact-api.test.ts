@@ -103,7 +103,7 @@ const message = (extra: object = {}) => ({
   message: "Hello, a real message.",
   name: "Ann",
   subject: "Role",
-  website: "",
+  q7: "",
   ...extra,
 });
 
@@ -252,16 +252,25 @@ describe("contact API form token", () => {
     expect(stored()).toHaveLength(1);
   });
 
-  it("drops a message sent faster than a person types", async () => {
+  it("refuses a message sent faster than a person types, and never calls it sent", async () => {
     const reply = await post(message({ token: await formToken(2_000) }));
-    expect(reply.status).toBe(200);
+    expect(reply.status).toBe(403);
     expect(stored()).toHaveLength(0);
   });
 
-  it("drops a token stamped in the future", async () => {
+  it("refuses a token stamped in the future", async () => {
     const reply = await post(message({ token: await formToken(-60_000) }));
-    expect(reply.status).toBe(200);
+    expect(reply.status).toBe(403);
     expect(stored()).toHaveLength(0);
+  });
+
+  it.each(["q7", "website"])("says that a message with the trap %s filled was not sent", async (trap) => {
+    const token = await formToken();
+    const reply = await post(message({ token, [trap]: "https://example.com" }));
+    expect(reply.status).toBe(422);
+    expect(stored()).toHaveLength(0);
+    expect((await post(message({ token }))).status).toBe(200);
+    expect(stored()).toHaveLength(1);
   });
 
   it("refuses a message without a token, whatever fill time the browser reports", async () => {

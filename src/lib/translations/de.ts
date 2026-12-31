@@ -372,6 +372,7 @@ export const de = {
       failed: "Das hat nicht geklappt. Versuch es nochmals oder schreib mir direkt.",
       full: "Das Formular ist für heute voll. Schreib mir direkt.",
       fieldEmpty: "Das darf nicht leer sein.",
+      messageLong: "Das Formular nimmt höchstens 5000 Zeichen.",
       emailInvalid: "Die Adresse sieht unvollständig aus. Vielleicht ein Tippfehler?",
       orDirect: "Oder schreib mir direkt:",
     },

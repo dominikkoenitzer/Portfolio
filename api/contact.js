@@ -20,8 +20,9 @@ import { createCap } from "./_contact-store.js";
  *
  * Spam: a honeypot field, a minimum fill time measured on the server, a token
  * that stores one message only, a cap per address and day (a /48 for IPv6),
- * and a ceiling on the messages stored per day. Bots that trip the first two
- * get a 200 with nothing stored, so they learn nothing.
+ * and a ceiling on the messages stored per day. Whatever trips one of them is
+ * told that nothing was sent: a form filler can fill the trap for a person,
+ * who would otherwise read "Sent." over a lost message.
  */
 
 const LIMITS = { name: 120, email: 254, subject: 200, message: 5000 };
@@ -43,9 +44,11 @@ const CAPS = {
   tokenMaxAgeMs: TOKEN_MAX_AGE_MS,
 };
 const takeSlot = createCap(CAPS);
-// Form tokens whose message may be stored without anyone having been told: the
-// notice still running, or null once it failed or was never tried. A resend
-// waits for that notice or tries it again, and is not simply told it arrived.
+// The notice of each form token this instance has handled: true once it went
+// out, the notice still running, or null once it failed or was never tried. A
+// resend is only told it arrived when this instance knows so. Another instance
+// may have stored the message and failed to mail it, so then it is mailed from
+// here: at worst twice, never not at all.
 const notices = new Map();
 // The store gets this long per request. With the mail's own deadline the
 // answer stays inside the 20 s the browser waits.
@@ -231,15 +234,14 @@ async function notify(row) {
 /** Sends the notice for a stored message; true once it went out. */
 function tell(nonce, row) {
   const running = notices.get(nonce);
-  if (running) return running;
+  if (running) return Promise.resolve(running);
   const notice = withDeadline(notify(row), MAIL_DEADLINE_MS())
     .catch((err) => {
       console.error("contact: notification failed", err);
       return false;
     })
     .then((heard) => {
-      if (heard) notices.delete(nonce);
-      else notices.set(nonce, null);
+      notices.set(nonce, heard || null);
       return heard;
     });
   notices.set(nonce, notice);
@@ -309,21 +311,23 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Invalid body" });
   }
 
-  // Honeypot and timing: answer as if it worked, store nothing. The fill time
-  // is the age of the signed token from GET, on this server's clock: a time
-  // the visitor's browser reports can say anything. A token younger than a
-  // person types, or one stamped ahead of this clock, counts as a bot.
+  // Honeypot and timing: store nothing and say so. The form empties the trap,
+  // so a person's second try goes through. `website` is the trap's name on a
+  // page loaded before it was renamed. The fill time is the age of the signed
+  // token from GET, on this server's clock: a time the visitor's browser
+  // reports can say anything. A token younger than a person types, or one
+  // stamped ahead of this clock, is refused like an expired one, and the form
+  // tries again with a new one by itself.
   const token = readToken(body.token, Date.now());
   const age = token ? token.age : null;
-  const tooFast = age !== null && age < MIN_FILL_MS;
-  if ((typeof body.website === "string" && body.website.trim() !== "") || tooFast) {
-    return res.status(200).json({ ok: true });
+  if ([body.q7, body.website].some((trap) => typeof trap === "string" && trap.trim() !== "")) {
+    return res.status(422).json({ error: "Not sent" });
   }
   // No token, one this server did not sign, or one past its time. The form
   // fetches a fresh one before it sends, so this is a page loaded before the
   // token existed, or a form left open too long: the answer is the general
   // failure, which points to the mail link, and the next try gets a new token.
-  if (!token || !(age <= TOKEN_MAX_AGE_MS)) {
+  if (!token || !(age >= MIN_FILL_MS && age <= TOKEN_MAX_AGE_MS)) {
     return res.status(403).json({ error: "Form expired" });
   }
 
@@ -331,7 +335,7 @@ export default async function handler(req, res) {
     name: oneLine(noC1(body.name), LIMITS.name),
     email: oneLine(body.email, LIMITS.email),
     subject: oneLine(noC1(body.subject), LIMITS.subject),
-    message: clean(noC1(body.message), LIMITS.message),
+    message: clean(noC1(body.message), Infinity),
     intent: INTENTS.has(body.intent) ? body.intent : null,
     language: LANGS.has(body.language) ? body.language : null,
     user_agent: clean(req.headers?.["user-agent"], 300) || null,
@@ -340,6 +344,10 @@ export default async function handler(req, res) {
   const missing = ["name", "email", "subject", "message"].filter((k) => !row[k].replace(INVISIBLE, ""));
   if (missing.length) {
     return res.status(400).json({ error: "Missing fields", fields: missing });
+  }
+  // Refused, not cut: the sender would never learn that the end is missing.
+  if (row.message.length > LIMITS.message) {
+    return res.status(400).json({ error: "Message too long", fields: ["message"] });
   }
   // Measured as sent, before anything is cut or taken out of it, so a longer address is refused and not turned into another one.
   const emailLength = typeof body.email === "string" ? body.email.trim().length : 0;
@@ -371,7 +379,7 @@ export default async function handler(req, res) {
     }
     // This token already stored its message: a resend after a lost answer, or
     // a replay. Nothing new is stored or mailed, and the form shows it as sent.
-    if (slot === "sent" && !notices.has(token.nonce)) {
+    if (slot === "sent" && notices.get(token.nonce) === true) {
       return res.status(200).json({ ok: true });
     }
     // Both caps get one plain answer: the form is full for today and the mail
