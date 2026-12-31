@@ -8,9 +8,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error As above.
 import { env } from "node:process";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("../..", import.meta.url));
 
 let dir = "";
 
@@ -49,7 +51,8 @@ function start({ inTemp, beside }: Setup) {
   cpSync(join(root, "scripts/gen-og.ts"), join(dir, "scripts/gen-og.ts"));
   return spawnSync("bun", ["scripts/gen-og.ts"], {
     cwd: dir,
-    env: { ...env, TMPDIR: temp },
+    // Windows reads TEMP, the rest TMPDIR.
+    env: { ...env, TMPDIR: temp, TEMP: temp },
     encoding: "utf8",
   });
 }

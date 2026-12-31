@@ -6,9 +6,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 // @ts-expect-error As above.
 import { join } from "node:path";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-const root = decodeURIComponent(new URL("../..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const script = join(root, "scripts/validate-jsonld.ts");
 const html = readFileSync(join(root, "index.html"), "utf8");
 

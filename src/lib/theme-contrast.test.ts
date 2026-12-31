@@ -1,9 +1,11 @@
 // @ts-expect-error The app tsconfig has no Node types; vitest runs this file in Node.
 import { readFileSync } from "node:fs";
+// @ts-expect-error As above.
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Not "?raw": Vitest hands out every stylesheet empty.
-const css: string = readFileSync(decodeURIComponent(new URL("../index.css", import.meta.url).pathname), "utf8");
+const css: string = readFileSync(fileURLToPath(new URL("../index.css", import.meta.url)), "utf8");
 
 type Hsl = [number, number, number];
 
