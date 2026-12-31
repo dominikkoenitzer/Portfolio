@@ -75,6 +75,9 @@ for (const [name, size] of [
       await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2 - 90, box.y + box.height, { steps: 6 });
       await page.mouse.move(box.x + box.width / 2 - 160, box.y + box.height + 8, { steps: 6 });
+      // A hand is slower than a frame: let go only once the picture has followed.
+      const picture = viewer.locator("img[class*='object-contain']");
+      await expect.poll(async () => (await picture.boundingBox())!.x).toBeLessThan(box.x - 5);
       await page.mouse.up();
       await expect(viewer.locator("p.tabular-nums")).toHaveText("2 of 2");
       await page.waitForTimeout(400);
