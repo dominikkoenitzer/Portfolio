@@ -509,9 +509,9 @@ test.describe("keyboard", () => {
     await page.locator("header [data-search-trigger]:visible").first().click();
     const field = page.getByRole("combobox");
     await expect(field).toBeFocused();
-    await field.fill("psyche");
+    await field.fill("mochi");
     const dialog = page.getByRole("dialog", { name: "Site search" });
-    await expect(dialog.getByRole("option", { name: /Psyche/ }).first()).toBeVisible();
+    await expect(dialog.getByRole("option", { name: /Mochi/ }).first()).toBeVisible();
   });
 
   test("Enter and Escape that end a composition leave the search open", async ({

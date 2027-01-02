@@ -47,7 +47,7 @@ export interface PortfolioProject {
   liveUrl?: string;
   /**
    * Where the app runs: in a browser, or installed on a computer. Set on every
-   * project, because a desktop app without a public download (Psyche) is still
+   * project, because a desktop app without a public download is still
    * a desktop app.
    */
   platform: Platform;
@@ -115,7 +115,7 @@ export type ProjectBase = {
   liveUrl?: string;
   /**
    * Where the app runs: in a browser, or installed on a computer. Set on every
-   * project, because a desktop app without a public download (Psyche) is still
+   * project, because a desktop app without a public download is still
    * a desktop app.
    */
   platform: Platform;

@@ -7,11 +7,11 @@ test.describe("a project's contents by keyboard", () => {
     await page.goto("/projects/entropy");
     await page.waitForLoadState("networkidle");
     const index = page.getByRole("navigation", { name: "On this page" });
-    const entry = index.getByRole("button", { name: "Two engines that agree to the last guess" });
+    const entry = index.getByRole("button", { name: "Random bytes, without the modulo bias" });
     await entry.focus();
     await page.keyboard.press("Enter");
     const section = page.locator("section", {
-      has: page.getByRole("heading", { name: "Two engines that agree to the last guess" }),
+      has: page.getByRole("heading", { name: "Random bytes, without the modulo bias" }),
     });
     // The page glides there; wait until the section's top has arrived under the header.
     await expect

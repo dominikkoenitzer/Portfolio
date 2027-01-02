@@ -124,15 +124,15 @@ PostgreSQL, MongoDB, Redis, SQLite, Git, pnpm, Figma, Lighthouse.
 **Professional**
 Communication, project management, direct sales, social media outreach.
 
-Where the less common ones show up in shipped work: Rust in Oxidize, Mochi and Daifuku, C# and .NET 10 in Jester and Psyche, C++17 and Win32 in Flow, Electron in Remnants, WebGL in this site's background, Web Crypto in Entropy, Canvas in Spectrum.
+Where the less common ones show up in shipped work: Rust in Oxidize, Mochi and Daifuku, C# and .NET 10 in Jester, C++17 and Win32 in Flow, Electron in Remnants, WebGL in this site's background, Web Crypto in Entropy, Canvas in Spectrum.
 
 ---
 
 ## 6. Projects
 
-Fifteen personal projects, ordered oldest first by the date the repository was created. Each has a case study at https://portfolio-izanagi.vercel.app/projects/<slug>, written in English and built around captures of the real app; most also carry live demos of the app's key moment.
+Fourteen personal projects, ordered oldest first by the date the repository was created. Each has a case study at https://portfolio-izanagi.vercel.app/projects/<slug>, written in English and built around captures of the real app; most also carry live demos of the app's key moment.
 
-A caveat the projects page states in its own words: this is "only the public-facing sliver" of what he has built. Other projects sit behind NDAs, in private repos, or on client infrastructure. Everything listed here is personal work, made in evenings and at weekends, most of it with the source public (Entropy, Spectrum, Senbon and Psyche are private).
+A caveat the projects page states in its own words: this is "only the public-facing sliver" of what he has built. Other projects sit behind NDAs, in private repos, or on client infrastructure. Everything listed here is personal work, made in evenings and at weekends, most of it with the source public (Entropy, Spectrum and Senbon are private).
 
 The page also says more are coming: "A few new projects are almost finished and will show up here soon." If your copy of this file is old, check https://portfolio-izanagi.vercel.app/projects for the current list.
 
@@ -150,17 +150,15 @@ Live: https://portfolio-izanagi.vercel.app/
 Source: https://github.com/dominikkoenitzer/Portfolio
 Stack: React 19, TypeScript, Vite
 
-This site, built as the work sample rather than a template with a name swapped in. Four languages behind a hand-rolled i18n layer with no i18n library, JSON-LD structured data on every page, framer-motion page transitions, smooth scrolling, a lazy WebGL background, and a real prerendered HTML file per route so link unfurlers and crawlers get the right metadata. Numbers: 4 languages, 3 of them loaded on demand, 24 prerendered routes, 956 tests.
+This site, built as the work sample rather than a template with a name swapped in. Four languages behind a hand-rolled i18n layer with no i18n library, JSON-LD structured data on every page, framer-motion page transitions, smooth scrolling, a lazy WebGL background, and a real prerendered HTML file per route so link unfurlers and crawlers get the right metadata. Numbers: 4 languages, 3 of them loaded on demand, 23 prerendered routes, 948 tests.
 
 ### Entropy, February 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/entropy
 Live: https://entropy-izanagi.vercel.app/
 Source: private
-Stack: Next.js, TypeScript, Web Crypto; the Windows app in C#, .NET 10, WinUI 3, Native AOT
+Stack: Next.js, TypeScript, Web Crypto
 
-A password generator and strength analyzer that runs entirely in the browser. Randomness for passwords comes from the Web Crypto API, never Math.random(), and strength is scored by a guess estimator he wrote himself, which matches dictionary words, l33t and reversed spellings, keyboard walks, repeats, sequences and dates and then searches for the cheapest attack path. Nothing leaves the tab. Numbers: 100% client-side, 7,776 words in the passphrase list, Alt+E types a login on Windows, 5 attacker models.
-
-Since October 2026 the same repository also holds a Windows app: a local password manager written in C# on .NET 10 with WinUI 3 and compiled with Native AOT. It started from the code of Psyche. Press Alt+E on a sign-in page and it reads the address of the page in front; when exactly one saved login belongs to that site and the cursor is in a text field, it types the username, Tab and the password, or the username alone where the page asks only for that, otherwise a small picker opens. The website's generator and analyzer are ported to C#, and parity tests check 704 passwords and 672 generator settings against what the website's own TypeScript computes. A Health page sorts saved passwords into found in a leak, weak, reused and old (unchanged for 12 months). The leak check is offline: a 2.26 MB binary fuse filter of about a million of the most common leaked passwords, with about 1 false alarm in 65,536. Logins keep their last ten passwords and can hold one-time codes, and secure notes and payment cards live in the same vault. The vault is encrypted with XChaCha20-Poly1305 under a key Windows protects (DPAPI) for the signed-in account, backups carry their own Argon2id password, keys are wiped when Windows locks or sleeps and after 15 minutes without use unless the main window is open, and after its own idle lock it asks for Windows Hello once before the first secret. A backup restores on any PC, in full into an empty vault and into a filled one by adding only what it lacks. A login with saved sites is offered only on those sites, their subdomains and the other addresses of a service Entropy knows, never on a look-alike address. Tests: more than 3,900 xUnit test cases for the core library and the Windows layer.
+A password generator and strength analyzer that runs entirely in the browser. Randomness for passwords comes from the Web Crypto API, never Math.random(), and strength is scored by a guess estimator he wrote himself, which matches dictionary words, l33t and reversed spellings, keyboard walks, repeats, sequences and dates and then searches for the cheapest attack path. Nothing leaves the tab. Numbers: 100% client-side, 7,776 words in the passphrase list, 70 tests for the engine, 5 attacker models.
 
 ### Spectrum, February 2026
 Case study: https://portfolio-izanagi.vercel.app/projects/spectrum
@@ -258,15 +256,6 @@ Fleets of AI agent terminals for Windows. One key opens them in a grid on a chos
 
 ---
 
-### Psyche, October 2026
-Case study: https://portfolio-izanagi.vercel.app/projects/psyche
-Source: private
-Stack: C#, .NET 10, WinUI 3, Native AOT
-
-Two-factor codes on the Windows desktop. Press Alt+P on any 2FA prompt and Psyche reads the address of the page in front through UI Automation (Brave, Chrome, Edge, Vivaldi, Opera, Arc, Firefox). When exactly one account belongs to that site and the cursor is in a text field, it types the code at once; otherwise a small picker opens. Sites are matched through the embedded Public Suffix List and a table of 151 known services, and a code with less than two seconds left is never typed. Windows that run as administrator cannot receive typed input, so the code goes to the clipboard instead, kept out of clipboard history and cloud sync and cleared after 30 seconds. The vault is encrypted with XChaCha20-Poly1305 under a key Windows protects (DPAPI) for the signed-in account; backups carry their own Argon2id password. Accounts move over from Google Authenticator through the webcam, or from Aegis, 2FAS, Proton Authenticator, Ente Auth and Bitwarden exports. Numbers: 1 hotkey, 6 apps it imports from, 151 known services, 785 tests.
-
----
-
 ## 7. Services
 
 Freelance work for small teams and businesses, described on the services page as coming "in three parts: building the thing, keeping it running, and getting it found." Prices are in Swiss francs, are starting points rather than quotes, and everything is delivered remotely. He works with clients in Switzerland and abroad, for companies and for individuals.
@@ -339,7 +328,6 @@ There is a tip jar at https://portfolio-izanagi.vercel.app/donate: PayPal, CHF 5
 - https://portfolio-izanagi.vercel.app/projects/inkling
 - https://portfolio-izanagi.vercel.app/projects/mochi
 - https://portfolio-izanagi.vercel.app/projects/daifuku
-- https://portfolio-izanagi.vercel.app/projects/psyche
 - https://portfolio-izanagi.vercel.app/services
 - https://portfolio-izanagi.vercel.app/contact
 - https://portfolio-izanagi.vercel.app/donate

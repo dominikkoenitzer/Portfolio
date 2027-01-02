@@ -8,7 +8,6 @@ import { mochi } from "./mochi";
 import { daifuku } from "./daifuku";
 import { oxidize } from "./oxidize";
 import { portfolio } from "./portfolio";
-import { psyche } from "./psyche";
 import { punds } from "./punds";
 import { remnants } from "./remnants";
 import { senbon } from "./senbon";
@@ -66,15 +65,7 @@ const PROJECT_BASE: ProjectBase[] = [
     liveUrl: "https://entropy-izanagi.vercel.app/",
     priority: 3,
     image: "/projects/entropy.jpg",
-    gallery: [
-      "/projects/entropy-2.jpg",
-      "/projects/entropy-3.jpg",
-      "/projects/entropy-4.jpg",
-      "/projects/entropy-5.jpg",
-    ],
-    // The website and, since October 2026, its Windows app in the same repo.
-    programmingLanguages: ["TypeScript", "C#"],
-    operatingSystem: "Web, Windows",
+    gallery: ["/projects/entropy-2.jpg"],
   },
   {
     slug: "spectrum",
@@ -239,20 +230,6 @@ const PROJECT_BASE: ProjectBase[] = [
     operatingSystem: "Windows",
     applicationCategory: "DeveloperApplication",
   },
-  {
-    slug: "psyche",
-    title: "Psyche",
-    platform: "desktop",
-    date: "2026-10",
-    repoUrl: "https://github.com/dominikkoenitzer/Psyche",
-    sourcePrivate: true,
-    priority: 15,
-    image: "/projects/psyche.jpg",
-    gallery: ["/projects/psyche-2.jpg"],
-    programmingLanguages: ["C#"],
-    operatingSystem: "Windows",
-    applicationCategory: "SecurityApplication",
-  },
 ];
 
 const PROJECT_CONTENT: Record<string, Record<Language, LocalizedContent>> = {
@@ -270,7 +247,6 @@ const PROJECT_CONTENT: Record<string, Record<Language, LocalizedContent>> = {
   inkling,
   mochi,
   daifuku,
-  psyche,
 };
 
 const resolveContent = (slug: string, lang: Language): LocalizedContent => {

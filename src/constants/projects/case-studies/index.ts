@@ -8,7 +8,6 @@ import { jester } from "./jester";
 import { mochi } from "./mochi";
 import { oxidize } from "./oxidize";
 import { portfolio } from "./portfolio";
-import { psyche } from "./psyche";
 import { punds } from "./punds";
 import { remnants } from "./remnants";
 import { senbon } from "./senbon";
@@ -32,5 +31,4 @@ export const CASE_STUDIES: Record<string, Record<Language, CaseStudy>> = {
   inkling,
   mochi,
   daifuku,
-  psyche,
 };

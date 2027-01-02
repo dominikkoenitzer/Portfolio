@@ -34,7 +34,7 @@ export const story: Story = {
       heading: "A real file behind every URL",
       blocks: [
         "As a single-page app, every URL first served the same index.html, with the home page's title and preview image. Link previews do not run JavaScript, so a project shared in a chat showed up as the home page.",
-        "After the build, a prerender script now writes one HTML file per route, 24 of them, each with its own title, canonical, preview image and JSON-LD. Anything without a file gets 404.html with a real 404 status.",
+        "After the build, a prerender script now writes one HTML file per route, 23 of them, each with its own title, canonical, preview image and JSON-LD. Anything without a file gets 404.html with a real 404 status.",
         {
           code: {
             file: "scripts/prerender.ts",

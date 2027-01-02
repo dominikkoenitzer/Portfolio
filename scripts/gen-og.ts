@@ -189,7 +189,6 @@ const PROJECT_CARDS: { slug: string; title: string; subtitle: string }[] = [
   { slug: "inkling", title: "Inkling", subtitle: "Study notes whose to-dos and flashcards gather on one Today page" },
   { slug: "mochi", title: "Mochi", subtitle: "Tiles your Windows desktop from the keyboard, and always gives it back" },
   { slug: "daifuku", title: "Daifuku", subtitle: "A grid of AI coding agents whose borders show which one needs you" },
-  { slug: "psyche", title: "Psyche", subtitle: "Two-factor codes on Windows: Alt+P types the right one for the site" },
 ];
 
 const fontFiles = await ensureFonts();
