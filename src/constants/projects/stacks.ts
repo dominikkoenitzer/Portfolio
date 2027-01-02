@@ -11,7 +11,7 @@
 export const PROJECT_STACKS: Record<string, readonly string[]> = {
   zephyr: ["React", "JavaScript (ES6+)", "Tailwind CSS", "shadcn/ui", "Radix UI", "Framer Motion", "Bun", "Vercel"],
   portfolio: ["React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Radix UI", "Framer Motion", "Node.js", "Bun", "Vercel", "PostgreSQL"],
-  entropy: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Bun", "Vercel", "C#"],
+  entropy: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Bun", "Vercel"],
   spectrum: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Bun", "Vercel"],
   remnants: ["TypeScript", "Node.js"],
   time: ["React", "Next.js", "TypeScript", "Tailwind CSS", "shadcn/ui", "Radix UI", "Bun", "Vercel"],
@@ -23,7 +23,6 @@ export const PROJECT_STACKS: Record<string, readonly string[]> = {
   inkling: ["React", "TypeScript", "Tailwind CSS", "Node.js", "Bun", "SQLite"],
   mochi: ["Rust"],
   daifuku: ["Rust"],
-  psyche: ["C#"],
 };
 
 /** How many projects use each skill. Skills no project uses are absent. */

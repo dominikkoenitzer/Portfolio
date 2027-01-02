@@ -28,8 +28,8 @@ describe("story facts", () => {
     expect(text("spectrum")).toContain("Nine colour tools");
   });
 
-  it("says what Alt+E types, how Zephyr reads a date and where Jester writes first", () => {
-    expect(text("entropy")).toContain("the username alone where the page asks only for that");
+  it("keeps Entropy to the web app, and says how Zephyr reads a date and where Jester writes first", () => {
+    expect(text("entropy")).not.toMatch(/Windows|Alt\+E|C#/);
     expect(text("time")).toContain("pickBestSample<T extends SyncSample>");
     expect(text("zephyr")).toContain("today and tomorrow last");
     expect(text("zephyr")).toContain("only after on, by, due, until or this");

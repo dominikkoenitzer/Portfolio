@@ -17,7 +17,7 @@ const RAND_INT = `function randInt(max: number): number {
 export const entropy: Record<Language, CaseStudy> = {
   en: {
     overview:
-      "I did not want to paste a password into a website to find out whether it was any good, and the generators that do not ask you to are usually the ones reaching for Math.random(). So I wrote my own in Next.js and TypeScript. Generation pulls its bytes from Web Crypto. The analyzer is mine too: it matches dictionary words (reversed, l33t and Russian typed on a QWERTY keyboard included), keyboard walks, repeats, sequences and dates, brute-forces whatever is left at the password's real cardinality, and runs a dynamic-programming search for the cheapest attack path. What comes out is a guess count, which becomes bits, which becomes crack times. There are no API routes, so nothing you type has anywhere to go. Since October 2026 the same engine also runs in a password manager for Windows.",
+      "I did not want to paste a password into a website to find out whether it was any good, and the generators that do not ask you to are usually the ones reaching for Math.random(). So I wrote my own in Next.js and TypeScript. Generation pulls its bytes from Web Crypto. The analyzer is mine too: it matches dictionary words (reversed, l33t and Russian typed on a QWERTY keyboard included), keyboard walks, repeats, sequences and dates, brute-forces whatever is left at the password's real cardinality, and runs a dynamic-programming search for the cheapest attack path. What comes out is a guess count, which becomes bits, which becomes crack times. There are no API routes, so nothing you type has anywhere to go.",
     roleSummary: "Just me, and the analyzer took longer than the rest of the app together.",
     sections: [
       {
@@ -56,46 +56,21 @@ export const entropy: Record<Language, CaseStudy> = {
           "The engine has a suite of 70 tests: one per pattern it recognises, the cheapest-path search, guesses rising with length and with a larger character set, and bits staying the base-2 log of the guess count.",
         ],
       },
-      {
-        heading: "A password manager for Windows on the same engine",
-        body: [
-          "The Windows app keeps logins in a local vault and types them for you. There is no server and no account to sign up for. Press Alt+E on a sign-in page and Entropy reads the address of the page in front. If exactly one saved login belongs to that site and the cursor is in a text field, it types the username, a Tab and the password, or the username alone where the page asks only for that. Otherwise a small picker opens with the site's logins on top. A login with saved sites is offered only on those sites, their subdomains and the other addresses of a service Entropy knows, never on an address that merely looks like one of them. I wrote the app in C# on .NET 10 with WinUI 3, starting from the code of Psyche, my two-factor app, and compiled it with Native AOT. Its windows use the website's Y2K poster look and fonts.",
-        ],
-        figure: 3,
-      },
-      {
-        heading: "A health check that stays on the PC",
-        body: [
-          "The Health page puts each saved password through the analyzer and sorts the problems into four groups: found in a leak, weak, reused and old. The leak check runs offline against about a million of the most common passwords from public leaks. A binary fuse filter of 2.26 MB keeps a 16-bit fingerprint of each one's SHA-256 and raises a false alarm for about 1 in 65,536 passwords that never leaked. I ported the website's generator and analyzer to C#, including randInt, the function that draws random numbers without modulo bias. A script runs the website's own TypeScript over 704 passwords and 672 generator settings and saves the results, and the C# tests have to reproduce every guess count, bit value, tier and crack time in that file. In all there are more than 3,900 xUnit test cases for the core library and the Windows layer.",
-        ],
-        figure: 4,
-      },
-      {
-        heading: "Codes, imports and the vault",
-        body: [
-          "A login keeps its last ten passwords with the date each one was replaced, and can hold a one-time code that a second Alt+E types into the code field. Secure notes and payment cards live in the same vault. An import reads the password exports of browsers and other password apps and, once every entry is saved, overwrites the export file with zeros and deletes it.",
-          "The vault is encrypted with XChaCha20-Poly1305 under a key that Windows protects for the signed-in account, so it needs no master password and opens on no other account. Entropy wipes its keys when Windows locks or sleeps, and signing back in to Windows is enough to open the vault again. After 15 minutes without use, the default, it wipes them as well, unless its main window is open. Either way, the first password, code or backup after that asks for Windows Hello once. A backup carries a password of its own, stretched with Argon2id, and restores on any PC: in full into an empty vault, and into a filled one by adding only what it lacks.",
-        ],
-        figure: 2,
-      },
     ],
     captions: [
       "The Generate tab: a 16-character password from all four character sets at 103 bits, rated maximum, with the generative art for its seed above it.",
       "The Analyze tab on a four-word passphrase: 94 bits, the five attacker scenarios, and the attack path that splits it into dictionary words and random pieces.",
-      "The vault with demo logins. One-time codes count down beside their logins, and the reused and weak labels come from the analyzer.",
-      "The Alt+E picker on a sign-in page. The top login is marked as this site, and the keys below it type, copy or close.",
-      "The Health page with demo logins, sorted into the four groups.",
     ],
     stats: [
       { value: "100%", label: "client-side" },
       { value: "7,776", label: "words in the passphrase list" },
-      { value: "Alt+E", label: "types a login on Windows" },
+      { value: "70", label: "tests for the engine" },
       { value: "5", label: "attacker models" },
     ],
   },
   de: {
     overview:
-      "Ich wollte kein Passwort in eine Website tippen, nur um zu erfahren, ob es gut ist, und die Generatoren, die das nicht verlangen, greifen meist zu Math.random(). Also schrieb ich meinen eigenen in Next.js und TypeScript. Die Erzeugung holt ihre Bytes aus Web Crypto. Die Analyse ist ebenfalls meine: Sie erkennt Wörterbuchwörter, auch rückwärts, in Leetschreibweise und als Russisch, das auf einer QWERTY-Tastatur getippt wurde, dazu Tastaturwege, Wiederholungen, Sequenzen und Datumsangaben, brute-forced den Rest mit der echten Kardinalität des Passworts und sucht per dynamischer Programmierung den billigsten Angriffspfad. Heraus kommt eine Anzahl an Versuchen, daraus Bits, daraus Knackzeiten. Es gibt keine API-Routen, also hat das Getippte gar keinen Weg nach draussen. Seit Oktober 2026 läuft dieselbe Engine auch in einem Passwortmanager für Windows.",
+      "Ich wollte kein Passwort in eine Website tippen, nur um zu erfahren, ob es gut ist, und die Generatoren, die das nicht verlangen, greifen meist zu Math.random(). Also schrieb ich meinen eigenen in Next.js und TypeScript. Die Erzeugung holt ihre Bytes aus Web Crypto. Die Analyse ist ebenfalls meine: Sie erkennt Wörterbuchwörter, auch rückwärts, in Leetschreibweise und als Russisch, das auf einer QWERTY-Tastatur getippt wurde, dazu Tastaturwege, Wiederholungen, Sequenzen und Datumsangaben, brute-forced den Rest mit der echten Kardinalität des Passworts und sucht per dynamischer Programmierung den billigsten Angriffspfad. Heraus kommt eine Anzahl an Versuchen, daraus Bits, daraus Knackzeiten. Es gibt keine API-Routen, also hat das Getippte gar keinen Weg nach draussen.",
     roleSummary: "Nur ich, und die Analyse dauerte länger als der ganze Rest der App.",
     sections: [
       {
@@ -134,46 +109,21 @@ export const entropy: Record<Language, CaseStudy> = {
           "Die Engine hat eine Suite von 70 Tests: einen pro erkanntem Muster, die Suche nach dem billigsten Pfad, mehr Versuche bei mehr Länge und grösserem Zeichensatz und Bits, die immer der Zweierlogarithmus der Versuche bleiben.",
         ],
       },
-      {
-        heading: "Ein Passwortmanager für Windows auf derselben Engine",
-        body: [
-          "Die Windows-App bewahrt Logins in einem lokalen Tresor auf und tippt sie ein. Es gibt keinen Server und kein Konto, das man eröffnen müsste. Drückt man auf einer Anmeldeseite Alt+E, liest Entropy die Adresse der Seite im Vordergrund. Gehört genau ein gespeichertes Login zu dieser Seite und steht der Cursor in einem Textfeld, tippt Entropy den Benutzernamen, einen Tab und das Passwort ein, oder nur den Benutzernamen, wenn die Seite nur ihn verlangt. Sonst öffnet sich ein kleines Auswahlfenster mit den Logins der Seite zuoberst. Ein Login mit gespeicherten Seiten wird nur auf diesen Seiten, ihren Subdomains und den weiteren Adressen eines Dienstes angeboten, den Entropy kennt, nie auf einer Adresse, die einer von ihnen bloss ähnlich sieht. Die App habe ich in C# auf .NET 10 mit WinUI 3 geschrieben, ausgehend vom Code von Psyche, meiner Zwei-Faktor-App, und mit Native AOT kompiliert. Ihre Fenster übernehmen den Y2K-Posterlook und die Schriften der Website.",
-        ],
-        figure: 3,
-      },
-      {
-        heading: "Ein Gesundheitscheck, der auf dem PC bleibt",
-        body: [
-          "Die Health-Seite schickt jedes gespeicherte Passwort durch die Analyse und ordnet die Probleme in vier Gruppen: in einem Leak gefunden, schwach, mehrfach verwendet und alt. Die Leak-Prüfung läuft offline gegen rund eine Million der häufigsten Passwörter aus öffentlichen Leaks. Ein Binary Fuse Filter von 2,26 MB hält vom SHA-256 jedes Passworts einen 16-Bit-Fingerabdruck und meldet etwa 1 von 65'536 nie geleakten Passwörtern fälschlich als gefunden. Generator und Analyse der Website habe ich nach C# portiert, samt randInt, der Funktion, die Zufallszahlen ohne Modulo-Verzerrung zieht. Ein Skript lässt das TypeScript der Website über 704 Passwörter und 672 Generator-Einstellungen laufen und speichert die Ergebnisse, und die C#-Tests müssen jede Anzahl Versuche, jeden Bitwert, jede Stufe und jede Knackzeit in dieser Datei genau treffen. Insgesamt gibt es für die Kernbibliothek und die Windows-Schicht mehr als 3900 xUnit-Testfälle.",
-        ],
-        figure: 4,
-      },
-      {
-        heading: "Codes, Importe und der Tresor",
-        body: [
-          "Ein Login behält seine letzten zehn Passwörter mit dem Datum, an dem jedes ersetzt wurde, und kann einen Einmalcode enthalten, den ein zweites Alt+E ins Codefeld tippt. Sichere Notizen und Zahlungskarten liegen im selben Tresor. Ein Import liest die Passwort-Exporte von Browsern und anderen Passwort-Apps, und sobald jeder Eintrag gespeichert ist, überschreibt er die Exportdatei mit Nullen und löscht sie.",
-          "Der Tresor ist mit XChaCha20-Poly1305 verschlüsselt, unter einem Schlüssel, den Windows für das angemeldete Konto schützt, also braucht er kein Master-Passwort und öffnet sich auf keinem anderen Konto. Entropy verwirft seine Schlüssel, wenn Windows sperrt oder in den Energiesparmodus geht, und die nächste Anmeldung bei Windows genügt, um den Tresor wieder zu öffnen. Nach 15 Minuten ohne Benutzung, so die Voreinstellung, verwirft es sie ebenfalls, ausser das Hauptfenster ist offen. In beiden Fällen fragt danach das erste Passwort, der erste Code oder das erste Backup einmal nach Windows Hello. Ein Backup hat ein eigenes Passwort, mit Argon2id gestreckt, und lässt sich auf jedem PC wiederherstellen: in einen leeren Tresor vollständig, in einen gefüllten nur mit dem, was ihm fehlt.",
-        ],
-        figure: 2,
-      },
     ],
     captions: [
       "Der Generieren-Tab: ein Passwort mit 16 Zeichen aus allen vier Zeichensätzen, 103 Bit, als maximal bewertet, darüber die generative Grafik zu seinem Seed.",
       "Der Analysieren-Tab mit einer Passphrase aus vier Wörtern: 94 Bit, die fünf Angreiferszenarien und der Angriffspfad, der sie in Wörterbuchwörter und zufällige Stücke zerlegt.",
-      "Der Tresor mit Demo-Logins. Einmalcodes laufen neben ihren Logins ab, und die Hinweise auf mehrfach verwendete und schwache Passwörter kommen von der Analyse.",
-      "Die Auswahl mit Alt+E auf einer Anmeldeseite. Das oberste Login ist als diese Seite markiert, darunter liegen die Tasten zum Tippen, Kopieren und Schliessen.",
-      "Die Health-Seite mit Demo-Logins, in die vier Gruppen sortiert.",
     ],
     stats: [
       { value: "100%", label: "im Browser" },
       { value: "7'776", label: "Wörter in der Passphrasen-Liste" },
-      { value: "Alt+E", label: "tippt ein Login unter Windows ein" },
+      { value: "70", label: "Tests für die Engine" },
       { value: "5", label: "Angreifermodelle" },
     ],
   },
   fr: {
     overview:
-      "Je ne voulais pas coller un mot de passe dans un site web pour savoir s'il valait quelque chose, et les générateurs qui ne le demandent pas sont en général ceux qui utilisent Math.random(). J'ai donc écrit le mien en Next.js et TypeScript. La génération tire ses octets de Web Crypto. L'analyseur est de moi aussi : il repère les mots du dictionnaire (à l'envers, en leet et en russe tapé sur un clavier QWERTY compris), les chemins de clavier, les répétitions, les suites et les dates, force le reste à la vraie cardinalité du mot de passe, et cherche le chemin d'attaque le moins coûteux par programmation dynamique. Il en sort un nombre d'essais, qui devient des bits, qui deviennent des temps de cassage. Il n'y a aucune route d'API, donc ce que vous tapez n'a nulle part où aller. Depuis octobre 2026, le même moteur tourne aussi dans un gestionnaire de mots de passe pour Windows.",
+      "Je ne voulais pas coller un mot de passe dans un site web pour savoir s'il valait quelque chose, et les générateurs qui ne le demandent pas sont en général ceux qui utilisent Math.random(). J'ai donc écrit le mien en Next.js et TypeScript. La génération tire ses octets de Web Crypto. L'analyseur est de moi aussi : il repère les mots du dictionnaire (à l'envers, en leet et en russe tapé sur un clavier QWERTY compris), les chemins de clavier, les répétitions, les suites et les dates, force le reste à la vraie cardinalité du mot de passe, et cherche le chemin d'attaque le moins coûteux par programmation dynamique. Il en sort un nombre d'essais, qui devient des bits, qui deviennent des temps de cassage. Il n'y a aucune route d'API, donc ce que vous tapez n'a nulle part où aller.",
     roleSummary: "Moi seul, et l'analyseur m'a pris plus de temps que tout le reste de l'app.",
     sections: [
       {
@@ -212,46 +162,21 @@ export const entropy: Record<Language, CaseStudy> = {
           "Le moteur a une suite de 70 tests : un par motif reconnu, la recherche du chemin le moins coûteux, des essais qui augmentent avec la longueur et avec un jeu de caractères plus grand, et des bits qui restent le logarithme binaire du nombre d'essais.",
         ],
       },
-      {
-        heading: "Un gestionnaire de mots de passe pour Windows sur le même moteur",
-        body: [
-          "L'app Windows garde les identifiants dans un coffre local et les tape à votre place. Il n'y a ni serveur ni compte à créer. Sur une page de connexion, Alt+E fait lire à Entropy l'adresse de la page au premier plan. Si un seul identifiant enregistré correspond à ce site et que le curseur est dans un champ de texte, il tape le nom d'utilisateur, une tabulation et le mot de passe, ou le nom d'utilisateur seul si la page ne demande que lui. Sinon, un petit sélecteur s'ouvre avec les identifiants du site en tête. Un identifiant avec des sites enregistrés n'est proposé que sur ces sites, leurs sous-domaines et les autres adresses d'un service qu'Entropy connaît, jamais sur une adresse qui ne fait que leur ressembler. J'ai écrit l'app en C# sur .NET 10 avec WinUI 3, à partir du code de Psyche, mon app de double authentification, et je l'ai compilée avec Native AOT. Ses fenêtres reprennent le style d'affiche Y2K et les polices du site.",
-        ],
-        figure: 3,
-      },
-      {
-        heading: "Un bilan de santé qui reste sur le PC",
-        body: [
-          "La page Health passe chaque mot de passe enregistré dans l'analyseur et range les problèmes en quatre groupes : trouvé dans une fuite, faible, réutilisé et ancien. La vérification des fuites se fait hors ligne, contre environ un million des mots de passe les plus courants issus de fuites publiques. Un filtre binary fuse de 2,26 Mo garde une empreinte de 16 bits du SHA-256 de chacun, et signale à tort environ 1 mot de passe sur 65 536 qui n'a jamais fuité. J'ai porté en C# le générateur et l'analyseur du site, y compris randInt, la fonction qui tire des nombres aléatoires sans biais de modulo. Un script fait tourner le TypeScript du site sur 704 mots de passe et 672 réglages du générateur et enregistre les résultats, et les tests C# doivent retrouver chaque nombre d'essais, chaque valeur en bits, chaque palier et chaque temps de cassage de ce fichier. Au total, la bibliothèque centrale et la couche Windows ont plus de 3900 cas de test xUnit.",
-        ],
-        figure: 4,
-      },
-      {
-        heading: "Codes, importations et coffre",
-        body: [
-          "Un identifiant garde ses dix derniers mots de passe avec la date où chacun a été remplacé, et peut contenir un code à usage unique qu'un second Alt+E tape dans le champ du code. Les notes sécurisées et les cartes de paiement sont dans le même coffre. Une importation lit les exports de mots de passe des navigateurs et d'autres apps de mots de passe, puis, une fois chaque entrée enregistrée, écrase le fichier d'export avec des zéros et le supprime.",
-          "Le coffre est chiffré avec XChaCha20-Poly1305 sous une clé que Windows protège pour le compte connecté : il n'a besoin d'aucun mot de passe maître et ne s'ouvre sur aucun autre compte. Entropy efface ses clés quand Windows se verrouille ou se met en veille, et se reconnecter à Windows suffit pour rouvrir le coffre. Il les efface aussi après 15 minutes d'inactivité, le réglage par défaut, sauf si sa fenêtre principale est ouverte. Dans les deux cas, le premier mot de passe, code ou sauvegarde demande ensuite Windows Hello une fois. Une sauvegarde a son propre mot de passe, étiré avec Argon2id, et se restaure sur n'importe quel PC : en entier dans un coffre vide, et dans un coffre déjà rempli en n'ajoutant que ce qui lui manque.",
-        ],
-        figure: 2,
-      },
     ],
     captions: [
       "L'onglet Générer : un mot de passe de 16 caractères issu des quatre jeux, 103 bits, noté maximal, avec au-dessus l'art génératif de sa graine.",
       "L'onglet Analyser sur une phrase de passe de quatre mots : 94 bits, les cinq scénarios d'attaque et le chemin d'attaque qui la découpe en mots du dictionnaire et en morceaux aléatoires.",
-      "Le coffre avec des identifiants de démonstration. Les codes à usage unique défilent à côté de leurs identifiants, et les mentions réutilisé et faible viennent de l'analyseur.",
-      "Le sélecteur Alt+E sur une page de connexion. L'identifiant du haut est marqué comme ce site, et les touches en dessous servent à taper, copier ou fermer.",
-      "La page Health avec des identifiants de démonstration, triés dans les quatre groupes.",
     ],
     stats: [
       { value: "100%", label: "côté client" },
       { value: "7 776", label: "mots dans la liste des phrases de passe" },
-      { value: "Alt+E", label: "tape un identifiant sous Windows" },
+      { value: "70", label: "tests pour le moteur" },
       { value: "5", label: "modèles d'attaquant" },
     ],
   },
   zh: {
     overview:
-      "我不想为了确认一个密码好不好，就把它粘进某个网站；而那些不要求你这么做的生成器，往下一翻往往在用 Math.random()。于是我用 Next.js 和 TypeScript 写了自己的一个。生成部分的每个字节都取自 Web Crypto。分析部分也是我写的：它会匹配词表里的单词（含倒写、leet 拼法，以及在 QWERTY 键盘上打出的俄语）、键盘走位、重复、递增序列和日期，剩下的按密码真实的字符空间做暴力估算，再用动态规划搜出最省力的那条攻击路径。算出来的是尝试次数，再换成比特，再换成破解时间。项目没有任何 API 路由，所以你输入的东西根本无处可去。从 2026 年 10 月起，同一套引擎也跑在一个 Windows 密码管理器里。",
+      "我不想为了确认一个密码好不好，就把它粘进某个网站；而那些不要求你这么做的生成器，往下一翻往往在用 Math.random()。于是我用 Next.js 和 TypeScript 写了自己的一个。生成部分的每个字节都取自 Web Crypto。分析部分也是我写的：它会匹配词表里的单词（含倒写、leet 拼法，以及在 QWERTY 键盘上打出的俄语）、键盘走位、重复、递增序列和日期，剩下的按密码真实的字符空间做暴力估算，再用动态规划搜出最省力的那条攻击路径。算出来的是尝试次数，再换成比特，再换成破解时间。项目没有任何 API 路由，所以你输入的东西根本无处可去。",
     roleSummary: "只有我，而分析引擎花的时间比应用其余部分加起来还多。",
     sections: [
       {
@@ -290,40 +215,15 @@ export const entropy: Record<Language, CaseStudy> = {
           "引擎有一套 70 个测试：每种识别模式一个用例，最省力路径的搜索，尝试次数随长度和更大的字符集增加，以及比特数始终等于尝试次数的二进制对数。",
         ],
       },
-      {
-        heading: "同一套引擎上的 Windows 密码管理器",
-        body: [
-          "Windows 应用把登录信息存在本地保险库里，并替你输入。没有服务器，也不用注册账号。在登录页面按下 Alt+E，Entropy 会读取前台页面的地址。如果恰好有一条已保存的登录属于这个网站，并且光标在文本框里，它就输入用户名、一个 Tab 和密码；如果页面只要求用户名，就只输入用户名。否则会弹出一个小选择窗口，这个网站的登录排在最前面。已保存网站的登录只会在这些网站、它们的子域名，以及 Entropy 认识的同一服务的其他地址上出现，绝不会出现在只是看起来相像的地址上。这个应用是我用 C# 在 .NET 10 上配合 WinUI 3 写的，以我的双重验证应用 Psyche 的代码为起点，并用 Native AOT 编译。它的窗口沿用网站的 Y2K 海报风格和字体。",
-        ],
-        figure: 3,
-      },
-      {
-        heading: "留在本机上的健康检查",
-        body: [
-          "Health 页面把每个已保存的密码交给分析器，把问题分成四组：出现在泄露中、弱、重复使用和过旧。泄露检查完全离线，对照的是公开泄露中最常见的约一百万个密码。一个 2.26 MB 的 binary fuse 过滤器为每个密码的 SHA-256 保存一个 16 位指纹，对从未泄露的密码，大约每 65,536 个会误报一个。我把网站的生成器和分析器移植到了 C#，包括不带取模偏差地抽取随机数的 randInt 函数。一个脚本用网站自己的 TypeScript 跑 704 个密码和 672 种生成器设置，把结果存成文件，C# 测试必须逐一还原其中每个尝试次数、比特值、等级和破解时间。核心库和 Windows 层共有 3900 多个 xUnit 测试用例。",
-        ],
-        figure: 4,
-      },
-      {
-        heading: "验证码、导入与保险库",
-        body: [
-          "每条登录会保留最近十个旧密码和各自被替换的日期，也可以存一个一次性验证码，再按一次 Alt+E 就会把它输入验证码框。安全笔记和支付卡放在同一个保险库里。导入功能读取浏览器和其他密码应用导出的密码文件，等每一条都保存好后，用零覆盖导出文件再把它删除。",
-          "保险库用 XChaCha20-Poly1305 加密，密钥由 Windows 为当前登录的账户保护，所以不需要主密码，换一个账户也打不开。Windows 锁屏或睡眠时，Entropy 会清除密钥，重新登录 Windows 就能再次打开保险库。闲置 15 分钟后（默认设置）它也会清除密钥，除非主窗口开着。无论哪种情况，之后第一次取用密码、验证码或备份时会要求一次 Windows Hello。备份有自己的密码，经 Argon2id 加强，可以在任何电脑上恢复：恢复到空保险库时全部导入，恢复到已有内容的保险库时只补上缺少的条目。",
-        ],
-        figure: 2,
-      },
     ],
     captions: [
       "生成页：一个取自全部四个字符集的 16 位密码，103 比特，评为最高档，上方是按它的种子画出的生成艺术。",
       "分析页里的一个四词口令短语：94 比特、五种攻击场景，以及把它拆成词表单词和随机片段的攻击路径。",
-      "保险库里的演示登录。一次性验证码在各自的登录旁倒计时，重复使用和弱密码的标签来自分析器。",
-      "登录页面上的 Alt+E 选择窗口。最上面的登录标为本站，下面的按键用来输入、复制和关闭。",
-      "Health 页面上的演示登录，已分进四个组。",
     ],
     stats: [
       { value: "100%", label: "在浏览器内" },
       { value: "7,776", label: "个口令短语词" },
-      { value: "Alt+E", label: "在 Windows 上输入登录信息" },
+      { value: "70", label: "个引擎测试" },
       { value: "5", label: "攻击者模型" },
     ],
   },

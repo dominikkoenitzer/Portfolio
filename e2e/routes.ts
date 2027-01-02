@@ -45,7 +45,7 @@ export const ROUTES: RouteCase[] = [
 
 if (
   staticPaths.length < 10 ||
-  projectPaths.length < 15 ||
+  projectPaths.length < 14 ||
   PROJECT_TITLES.size !== projectPaths.length
 ) {
   throw new Error(

@@ -103,7 +103,6 @@ describe("the project list", () => {
       expect(["web", "desktop"], project.slug).toContain(project.platform);
       if (project.downloadUrl) expect(project.platform, project.slug).toBe("desktop");
     }
-    expect(projects.find((p) => p.slug === "psyche")?.platform).toBe("desktop");
   });
 
   // Every download goes through the app's own release page, never a file.
@@ -226,7 +225,7 @@ describe("the project list", () => {
   // A figure shares its picture's layoutId with the lightbox, so the viewer
   // grows out of it and flies back into it. Two figures with one picture share
   // that id too: closing the viewer then flew the hero shot into the copy
-  // further down and left the hero's frame empty (Psyche, 8 October).
+  // further down and left the hero's frame empty.
   it("shows every picture in one figure only", () => {
     for (const code of SUPPORTED_LANGUAGE_CODES) {
       for (const project of getProjects(code)) {
@@ -396,15 +395,13 @@ describe("facts about the apps", () => {
     expect(llmsFull).toContain("3.7 MB static exe, 186 tests");
   });
 
-  it("says when Entropy locks, where it offers a login and what it types", () => {
+  it("describes Entropy as the web app alone", () => {
     for (const { code, text } of pages("entropy")) {
-      expect(text, code).not.toMatch(/59 (tests|Tests|个)|832/);
-      expect(text, code).toMatch(/main window|Hauptfenster|fenêtre principale|主窗口/);
-      expect(text, code).toMatch(/a service Entropy knows|eines Dienstes angeboten, den Entropy kennt|un service qu'Entropy connaît|Entropy 认识的同一服务/);
-      expect(text, code).toMatch(/the username alone|nur den Benutzernamen|nom d'utilisateur seul|只输入用户名/);
+      expect(text, code).not.toMatch(/59 (tests|Tests|个)/);
+      expect(text, code).not.toMatch(/Windows|Alt\+E|C#/);
     }
-    expect(llmsFull).not.toMatch(/832 xUnit|those sites and their subdomains, never/);
-    expect(llmsFull).toContain("unless the main window is open");
+    expect(getProject("entropy", "en")).toMatchObject({ platform: "web" });
+    expect(getProject("entropy", "en")?.operatingSystem).toBeUndefined();
   });
 
   it("quotes Time's and Zephyr's code as it stands and counts their tests", () => {

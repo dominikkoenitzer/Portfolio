@@ -85,7 +85,7 @@
   <!-- Project: Entropy -->
   <url>
     <loc>https://portfolio-izanagi.vercel.app/projects/entropy</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -223,18 +223,6 @@
     <image:image>
       <image:loc>https://portfolio-izanagi.vercel.app/projects/daifuku.jpg</image:loc>
       <image:title>Daifuku, a software project by Dominik Könitzer</image:title>
-    </image:image>
-  </url>
-
-  <!-- Project: Psyche -->
-  <url>
-    <loc>https://portfolio-izanagi.vercel.app/projects/psyche</loc>
-    <lastmod>2026-12-31</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://portfolio-izanagi.vercel.app/projects/psyche.jpg</image:loc>
-      <image:title>Psyche, a software project by Dominik Könitzer</image:title>
     </image:image>
   </url>
 
