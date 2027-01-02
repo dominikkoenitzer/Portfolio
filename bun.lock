@@ -6,7 +6,7 @@
       "name": "dominik-portfolio",
       "dependencies": {
         "@fontsource-variable/geist": "^5.3.0",
-        "@fontsource/kaisei-decol": "^5.3.1",
+        "@fontsource/kaisei-decol": "^6.0.1",
         "@fontsource/klee-one": "^5.3.1",
         "@fontsource/m-plus-1-code": "^5.3.1",
         "@radix-ui/react-popover": "^1.5.1",
@@ -169,7 +169,7 @@
 
     "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.0", "", {}, "sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA=="],
 
-    "@fontsource/kaisei-decol": ["@fontsource/kaisei-decol@5.3.1", "", {}, "sha512-xh0zK2I+0UzXwa2SjRjwdHpr7ph8KA5mgowdsA/XI1z0yNBhWPqrbYtsfdbrYa8vpgGv/WcxnTjXjolZwRMBLw=="],
+    "@fontsource/kaisei-decol": ["@fontsource/kaisei-decol@6.0.1", "", {}, "sha512-Erx/ezyI9wOUmzamQY2hgCBU3XC1IXZrG+4vAuw/Q0q+EuEc6v7AWMVD8V0K8Dy10nJ5FyWj61+1+rK+qU5bOQ=="],
 
     "@fontsource/klee-one": ["@fontsource/klee-one@5.3.1", "", {}, "sha512-TWW1hZylfNSpsKAIxKlCUY02gSiRhulJgfVIOlpDMZhBbssXvKBnbUREFkZuB0Hefe2xiso07JWKDxOENKwu1w=="],
 
